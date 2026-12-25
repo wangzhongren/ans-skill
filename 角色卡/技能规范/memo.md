@@ -1,5 +1,12 @@
 # 技能规范角色备忘录
 
+## 2026-12-25 — 三角色模型（规划者/执行者/验收者）入口与宣传页实施
+
+- 状态：按客户确认的 P2 三角色模型方案（闸门 1“确认全部”）与实施计划 S1–S3、S26–S29，修改 `SKILL.md`、`SKILL.zh.md`、`README.md`、`site/index.html`、`site/en/index.html` 与本 memo，并新建 `docs/change/2026-12-25_change_three-role-model.md`；未 commit/push，未宣称验收通过。
+- 依据：沟通记录 `docs/communication/2026-12-25_communication_three-role-model.md`；实施计划 `docs/scheduling/2026-12-25_three-role-model-implementation.md` 第 2.4/3.3 节；B1 标准 `角色卡/验收/docs/acceptance/2026-12-25_three-role-model-criteria.md`。
+- 自检：`git diff --check` 退出码 0；入口链接/锚点 189 个 0 错误（写盘验证时治理批次已落盘 `references/planner-role.md`、`executor-role.md`、`verifier-role.md`）；两个宣传页标签配平、步骤编号 01–04 连续；旧术语扫描仅 `README.md` 中自用角色目录名 `角色卡/统筹调度` 命中（O10 允许残留）；未运行程序测试（未改代码）。
+- 续接：共享参考 S4–S25 与治理写集 A1–A21 由并行批次负责；B2 结果待验收者写。现行入口不再链接旧五份参考；`task_ops` 字段名与默认值未改，文档要求显式配置 `schedulerRoleId: executor`、`acceptanceAuthority.roleId: verifier`。
+
 ## 2026-11-03 — P1 四类工作与修复窄快速通道实施
 
 - 状态：按客户选定的 P1 首版实施四类工作（新建/修复/变更/重构）、五条指定转换和修复窄快速通道；技能规范写集 10 个文件已修改，未 commit/push。P1 方案与复核记录本轮未改。

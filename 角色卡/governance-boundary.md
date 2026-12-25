@@ -1,6 +1,6 @@
 # 仓库本地治理边界覆盖
 
-本文件是本仓库本轮明确采用的治理 Section 1 覆盖，取代内置 ANS 人事（原团队组建/招募，原 ANS Governance）默认允许维护产品 `SKILL` 与 `references` 的范围。治理上下文固定绑定内置 ANS 人事，必须保持独立，不在同一上下文切换为项目角色。
+本文件是本仓库本轮明确采用的治理 Section 1 覆盖，取代内置 ANS 规划者的治理职责（承接原 ANS 人事）默认允许维护产品 `SKILL` 与 `references` 的范围。治理上下文固定绑定内置 ANS 规划者的治理职责（承接原 ANS 人事），必须保持独立，不在同一上下文切换为项目角色。
 
 本轮候选的其他能力不会自动激活。未来扩大治理范围仍须依据用户授权更新本边界；本覆盖不构成永久或无限授权。
 
@@ -36,25 +36,31 @@
 | 单文件 | `角色卡/策划/boundary.md` | 策划角色边界 |
 | 单文件 | `角色卡/策划/boundary.yaml` | 同名边界的同步 YAML 副本 |
 | 单文件 | `角色卡/策划/changelog.md` | 策划角色治理变更记录 |
-| 单文件 | `角色卡/招募/memo.md` | 人事治理工作备忘录：不是 worker 角色卡、不是角色定义、不是新增角色，不扩大人事“只按客户确认计划写卡”的权限 |
-| 单文件 | `references/communication-role.md` | 沟通内置管理角色定义、默认写权与工作流规则 |
-| 单文件 | `references/planning-role.md` | 策划内置管理角色定义、交付文档与协作边界 |
-| 单文件 | `references/planning-proposal-review.md` | 策划方案复核规则（OD-1 至 OD-5、MK-1 至 MK-6、L1 至 L6、轻量与完整两档、记录模板、三种建议、作者处置与复用规则；含已选 O1 调研方案轻量复核）；角色定义类参考，由人事唯一维护 |
-| 单文件 | `references/team-formation.md` | 人事内置管理角色定义与招聘职责规则 |
-| 单文件 | `references/scheduler.md` | 统筹调度内置管理角色定义、逐角色工作流与派发规则 |
-| 单文件 | `references/acceptance-role.md` | 独立验收内置管理角色定义与判断规则 |
-| 单文件 | `references/acceptance-parallel-evidence.md` | 独立验收并行取证规则（分组原则、最多 4 个、任务书与回报格式、与沟通交接、合并复核、冲突处理、阈值、回退、复用与缺口披露）；角色定义类参考，由人事唯一维护 |
-| 单文件 | `references/authority-matrix.md` | 角色权力矩阵汇总视图：不新增权限，具体以 SKILL.md、角色参考默认范围和 worker `boundary.md` Section 1 为准 |
+| 单文件 | `references/planner-role.md` | 规划者（`planner`）内置管理角色定义/角色卡、默认写范围、职责与闭环决策规则（三角色模型） |
+| 单文件 | `references/executor-role.md` | 执行者（`executor`）内置管理角色定义/角色卡、默认写范围、执行阶段自招与调度规则（三角色模型） |
+| 单文件 | `references/verifier-role.md` | 验收者（`verifier`）内置管理角色定义/角色卡、默认写范围与独立验收规则（三角色模型） |
+| 单文件 | `references/communication-role.md` | 历史指针存根（冻结；待 A4–A8 转存根；不再作为现行角色定义） |
+| 单文件 | `references/planning-role.md` | 历史指针存根（冻结；待 A4–A8 转存根；不再作为现行角色定义） |
+| 单文件 | `references/planning-proposal-review.md` | 规划者方案复核规则（OD-1 至 OD-5、MK-1 至 MK-6、L1 至 L6、轻量与完整两档、记录模板、三种建议、作者处置与复用规则；含已选 O1 调研方案轻量复核）；角色定义类参考，由规划者治理职责在客户同意的治理变更下维护 |
+| 单文件 | `references/team-formation.md` | 历史指针存根（冻结；待 A4–A8 转存根；不再作为现行角色定义） |
+| 单文件 | `references/scheduler.md` | 历史指针存根（冻结；待 A4–A8 转存根；不再作为现行角色定义） |
+| 单文件 | `references/acceptance-role.md` | 历史指针存根（冻结；待 A4–A8 转存根；不再作为现行角色定义） |
+| 单文件 | `references/acceptance-parallel-evidence.md` | 验收者并行取证规则（分组原则、最多 4 个、验收者主上下文启动与交接、任务书与回报格式、合并复核、冲突处理、阈值、回退、复用与缺口披露）；角色定义类参考，由规划者治理职责在客户同意的治理变更下维护 |
+| 单文件 | `references/authority-matrix.md` | 三角色（规划者/执行者/验收者）权力矩阵汇总视图：不新增权限，具体以 SKILL.md、角色参考默认范围和 worker `boundary.md` Section 1 为准 |
 | 单文件 | `references/project-role.md` | 项目管理 worker 角色定义、技术契约与共享代码职责 |
 | 单文件 | `references/test-role.md` | 固定测试 worker 角色定义与测试责任 |
 | 单文件 | `references/built-in-assembly.md` | 装配 worker 角色定义、构建接线与验证职责 |
-| 单文件 | `references/built-in-boundary.md` | 内置人事治理边界参考（Markdown 权威） |
-| 单文件 | `references/built-in-boundary.yaml` | 同名内置治理边界的同步 YAML 副本 |
+| 单文件 | `references/built-in-boundary.md` | 内置 ANS 规划者治理职责边界参考（Markdown 权威；三角色口径） |
+| 单文件 | `references/built-in-boundary.yaml` | 同名内置 ANS 规划者治理职责边界的同步 YAML 副本 |
 | 单文件 | `references/governance-changelog.md` | 治理变更记录规则与变更历史 |
 | 单文件 | `角色卡/governance-boundary.md` | 本仓库治理边界覆盖自身 |
 | 单文件 | `角色卡/governance-boundary.yaml` | 本治理边界的同名 YAML 副本 |
 
 仅上述文件属于本地治理写入范围。其他路径默认只读；不得借此覆盖项目角色的业务写入范围。
+
+2026-12-25 三角色模型说明：客户已确认 P2 三角色模型方案及推荐默认 O1–O14。现行内置管理角色只有规划者（`planner`）、执行者（`executor`）、验收者（`verifier`）三个，无第四个内置管理角色。过渡身份：边界批次 B1/B2 由现行绑定“内置 ANS 人事（原团队组建/招募，原 ANS Governance）”的同一固定治理上下文执行；B1/B2 生效后，同一固定上下文承接“内置 ANS 规划者的治理职责”继续后续治理写入，不切换为其他项目角色、不新增上下文身份（不构成两个治理上下文或第四个角色）。本 Section 1 新增的 `references/planner-role.md`、`references/executor-role.md`、`references/verifier-role.md` 当前仅为精确路径授权，待治理写集 A1–A3 创建；旧五份角色参考继续保留在 Section 1，待治理写集 A4–A8 改写为历史指针存根（冻结），不再作为现行角色定义。`角色卡/招募/memo.md` 按 O14 退休并移出本 Section 1，不补建。
+
+历史自用角色按 O10 不改名、不合并：`角色卡/策划`、`角色卡/统筹调度`、`角色卡/验收`、`角色卡/技能规范`、`角色卡/项目管理`、`角色卡/测试`、`角色卡/任务工具` 的目录名、`roleId` 与既有卡文保持原样；既有角色卡缺少 `归属 (owner)` 字段，在显式迁移或项目治理另行规定前保持有效。残留披露：自用角色卡、功能导航与当前功能文档仍含旧称谓与旧链接（如 `角色卡/技能规范/feature-map.md`、`角色卡/技能规范/docs/feature/role-authority-split.md`、`角色卡/策划/feature-map.md`）；`docs/communication/`、`docs/scheduling/` 既有记录由旧角色写入并原样保留；本仓库 `docs/planning/` 由 `角色卡/策划/docs/design/` 项目本地覆盖；`task_ops` 字段名与默认值未改（`schedulerRoleId`、`schedulerToken`、`acceptanceAuthority`、`acceptanceToken`）。下方历史附录段原样保留，属历史说明，不是现行规则。
 
 本轮第一阶段依据用户对角色权责拆分的确认，仅扩展项目管理、技能规范和测试角色各自边界中的定点文档授权；各路径由对应角色负责，Governance 不取得这些工作文档的写入权。项目管理上下文先完成已授权设计，再把协调职责交给新统筹上下文；上下文身份不随交接改变。第一阶段未授予程序测试路径。
 

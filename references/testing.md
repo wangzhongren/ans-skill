@@ -4,11 +4,11 @@ Use with role-card.md's Required reading. These rules retain the global mutation
 
 ### Who Owns Tests
 
-Development roles own and run their unit and layer-contract tests. An established project-management role owns the tests for `common/shared/`. The assembly role owns runner setup and startup/wiring smoke checks. The project's [fixed test role](test-role.md) owns cross-role integration, complete user-flow and regression tests. The scheduler arranges repairs and testing; the test role reports actual results instead of editing another role's code. Independent acceptance writes completion criteria from the confirmed planning proposal version and judges pass, rework, or insufficient evidence from current reports. Neither scheduler dispatch nor a self-test is an acceptance verdict. Passing unit tests does not replace required integrated tests, and a dedicated test role does not remove per-layer verification.
+Development roles own and run their unit and layer-contract tests. An established project-management role owns the tests for `common/shared/`. The assembly role owns runner setup and startup/wiring smoke checks. The project's [fixed test role](test-role.md) owns cross-role integration, complete user-flow and regression tests. The executor arranges repairs and testing; the test role reports actual results instead of editing another role's code. The verifier derives the B1 acceptance table from the planner's confirmed proposal version (never adding, removing, relaxing or tightening the planner's acceptance criteria; see [verifier-role.md](verifier-role.md)) and judges pass, rework, or insufficient evidence from current reports. Neither executor dispatch nor a self-test is an acceptance verdict. Passing unit tests does not replace required integrated tests, and a dedicated test role does not remove per-layer verification.
 
 ### Risk-Based Verification and Change Packages
 
-Acceptance is risk-based, not a full rerun by default. The scheduler gives Independent Acceptance a **change package** for the current candidate: candidate hash/version, changed paths, task nodes, evidence links and the risk tier. Acceptance reviews the change record and the acceptance table, reuses evidence that is still valid for unaffected paths, and adds only missing, invalidated or higher-risk checks. Full regression is reserved for **T3** changes — release, shared-abstraction, governance or permission change — or insufficient evidence.
+Acceptance is risk-based, not a full rerun by default. The executor gives the verifier a **change package** for the current candidate: candidate hash/version, changed paths, task nodes, evidence links and the risk tier (handed directly to the verifier main context and also reported to the planner; via the planner when the verifier main context has not been started yet). The verifier reviews the change record and the acceptance table, reuses evidence that is still valid for unaffected paths, and adds only missing, invalidated or higher-risk checks. Full regression is reserved for **T3** changes — release, shared-abstraction, governance or permission change — or insufficient evidence.
 
 | Tier | Change | Default verification |
 | --- | --- | --- |
@@ -24,7 +24,8 @@ Selection rules:
 - Reuse evidence only for unchanged paths and the same candidate/version. A changed input, dependency, contract, fixture or configuration invalidates affected evidence.
 - Do not rerun unrelated suites merely because a task exists. Do not skip a required check because another role ran something different.
 - If the change package is incomplete, the candidate hash is unclear, or evidence is missing or invalidated, classify the gap and request targeted evidence. If targeted evidence cannot establish the result, escalate to the next tier, up to full regression.
-- Record the tier, selected checks, reused evidence links and the reason for any full regression in the acceptance report.
+- The executor marks the risk tier in the change package and never lowers it to save checks; the verifier checks that the tier matches the change and requests higher-tier evidence when it does not.
+- The verifier records the tier, selected checks, reused evidence links and the reason for any full regression in the acceptance report.
 
 ### Layer Tests in `test`
 
