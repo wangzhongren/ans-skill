@@ -10,8 +10,12 @@
 | 新增或了解当前功能 | 角色的 `docs/feature/<feature-id>.md` | 功能干什么，当前完整流程怎么走，有哪些历史变化？ |
 | 改变原有行为 | `change/` | 具体哪里改了，前后有什么不同？ |
 | 修复不符合预期的行为 | `fix/` | 什么情况下出错，原因和修复是什么？ |
+| 管理角色拆分任务、派活与汇总 | 各管理角色默认目录的工作清单 `YYYY-MM-DD_work-list_<topic>.md`（规划者 `docs/planning/`、执行者 `docs/scheduling/`、验收者 `docs/acceptance/`） | 有哪些工作项、谁负责、写集与依赖、能否并行、现在到哪一步？ |
+| 起草子上下文写方案草稿 | 规划者 `docs/planning/`（本仓库 `角色卡/策划/docs/design/`）的 `YYYY-MM-DD_draft_<topic>_<item>.md` | 这一节的初稿、来源依据、假设和未覆盖范围是什么？ |
 
 每一种有自己的写法，只读当前任务需要的一篇：[设计](documentation-design.md)、[新增](documentation-feature.md)、[修改](documentation-change.md)、[修复](documentation-fix.md)。简单修复不必为了凑流程另写设计文档；一个改动也不必在四个目录各写一遍。跨类型确有不同读者时，分别写重点并互相链接，不复制相同段落。
+
+工作清单和起草草稿不是四类正式文档，而是管理角色和同角色起草子上下文的工作文档：它们不是客户确认版本、不是验收基线、不是任务状态，也不授予任何写权；字段、状态、位置与派活规则只在[工作流规则：工作清单与并行子代理](workflow.md#delegation-work-lists-and-parallel-subagents)定义，本文件只规定命名、位置与用途。
 
 **功能文档就是当前功能说明，不再分两份。**角色根目录的 `feature-map.md` 导航到 `docs/feature/<feature-id>.md`，角色卡只链接导航。每份功能文档上面讲用途，下面用 Mermaid 流程图和短句讲步骤与真实分支，末尾通过链接串起 design、change、fix 的历史记录。详细历史文档反向链接所属功能。写法见[功能点文档](feature-point.md)。功能点归属不等于文件修改权限。
 
@@ -31,6 +35,8 @@
 | **重构** | 结构方案（规划者；项目管理写实现层结构，如已建立） | 设计/修改记录 | 如结构变化影响使用说明，更新功能文档 | B1/B2（结构 + 保持行为） |
 
 文档选择沿用上面的规则：还在决定怎么实现 → 设计文档；新增或了解当前功能 → 功能文档；改变原有行为 → 修改文档；修复不符合预期的行为 → 修复文档。简单修复不必为了凑流程另写设计文档；一个改动不必在四个目录各写一遍；跨类型确有不同读者时分别写重点并互相链接，不复制相同段落。
+
+管理角色派活时的工作清单与同角色起草子上下文的草稿不属于四类工作的正式文档：工作清单记录任务拆分、派发与状态，草稿是被主上下文汇总审校的输入；二者都不是客户确认版本、不是验收基线、不是任务状态，也不替代 `design/`、`change/`、`fix/` 记录。命名与位置见下文“放在谁的目录”，规则单一来源见[工作流规则](workflow.md#delegation-work-lists-and-parallel-subagents)。
 
 **修复窄快速通道的最少文档。**修复记录或方案必须在动代码前写清：症状和触发条件、预期行为及来源、实际结果/复现、根因、修复后的行为、范围与非目标、回归场景和证据链接；不写调查流水账。客户修复指令覆盖该记录或方案的，视为同一轮完成文档级确认；方案尚不明确时先只读调查、写草稿、请客户确认，再改代码。修复指令只覆盖报告的缺陷和已确认行为，不覆盖相邻清理、新行为或更大范围。
 
@@ -87,18 +93,24 @@
     change/YYYY-MM-DD_change_*.md    # 当次行为修改
     fix/YYYY-MM-DD_fix_*.md          # 当次问题修复
 docs/planning/                       # 规划者：产品方案、实施方案、调研方案、架构设计、共有业务契约、验收标准与团队方案
+docs/planning/YYYY-MM-DD_work-list_<topic>.md     # 规划者工作清单（本仓库落 角色卡/策划/docs/design/）
+docs/planning/YYYY-MM-DD_draft_<topic>_<item>.md  # 规划者同角色起草子上下文的草稿（同上覆盖目录）
+docs/scheduling/YYYY-MM-DD_work-list_<task-or-topic>.md  # 执行者工作清单（与 task_ops 任务记录分开）
+docs/acceptance/YYYY-MM-DD_work-list_<topic>.md   # 验收者取证工作清单（可与 B1/分配矩阵/来源记录合并为同一文件的一节）
 角色卡/<项目管理角色>/docs/         # 如规划者在团队方案中建立了该角色
   architecture.md                   # 实现层架构与角色配合
   design/  change/  fix/             # 跨角色实现设计、修改与修复历史
 ```
 
-功能归属角色维护自己的当前功能和历史文档；规划者在 `docs/planning/` 中维护产品/需求方案、实施方案、调研方案、架构设计、共有业务契约、验收标准和团队方案，不把未实施计划替换成当前功能。如规划者在团队方案中建立了项目管理（技术架构）角色，它在自己的 docs 中维护实现层架构和跨角色实现设计；执行者在 `docs/scheduling/` 维护调度记录，验收者在 `docs/acceptance/` 维护 B1 标准表与 B2 结论，各参与角色链接同一份记录。已有根目录历史文档可以继续引用，不为统一形式自动搬迁；新文档先确认作者已有权限。目录有内容时再建。
+功能归属角色维护自己的当前功能和历史文档；规划者在 `docs/planning/` 中维护产品/需求方案、实施方案、调研方案、架构设计、共有业务契约、验收标准、团队方案、工作清单与起草草稿（本仓库为 `角色卡/策划/docs/design/` 覆盖目录），不把未实施计划替换成当前功能。如规划者在团队方案中建立了项目管理（技术架构）角色，它在自己的 docs 中维护实现层架构和跨角色实现设计；执行者在 `docs/scheduling/` 维护调度记录与工作清单（`YYYY-MM-DD_work-list_<task-or-topic>.md`，与 `task_ops` 任务记录分开），验收者在 `docs/acceptance/` 维护 B1 标准表、B2 结论与取证工作清单（`YYYY-MM-DD_work-list_<topic>.md`，可与 B1/分配矩阵/来源记录合并为同一文件的一节），各参与角色链接同一份记录。已有根目录历史文档可以继续引用，不为统一形式自动搬迁；新文档先确认作者已有权限。目录有内容时再建。
 
 顶层历史 `doc/`（单数）保留原样，不迁移、不改名，历史记录继续按原路径引用；三个内置管理角色分别默认写 `docs/communication/` 与 `docs/planning/`（规划者）、`docs/scheduling/`（执行者）、`docs/acceptance/`（验收者）。归属阶段上级（规划者、执行者或验收者）在团队方案范围内为本阶段下属写 `角色卡/` 治理资料。新默认 `docs/` 与历史 `doc/` 并存，不产生第二套当前文档，也不为统一形式回溯搬迁。
 
 **阶段自招与角色卡归属字段。** 团队方案写盘后，各阶段上级在团队方案范围内只为本阶段下属写角色卡和边界：规划者写 `owner: planner` 的下属，执行者写 `owner: executor` 的工作角色，验收者写 `owner: verifier` 的下属；工作角色不写自己的角色卡或边界，也不跨阶段写卡。新建或修改的工作角色卡必须在卡片头写 `归属 (owner)` 字段，取值只能是 `planner`、`executor` 或 `verifier`；既有角色卡在显式迁移或项目治理另行规定前保持有效；仅称谓/链接同步而不改职责/边界的修改不视为触发 `owner` 必填的修改。字段位置、模板与迁移规则见[角色卡规则：Owner Field and Stage Ownership](role-card.md#owner-field-and-stage-ownership)与[归属阶段上级与规划者治理职责](role-card.md#stage-supervisors-and-planner-governance-duty)；写集只写在所引用 `boundary.md` Section 1，`boundary.yaml` 只是同步副本。
 
 `feature-map.md`、`docs/feature/<feature-id>.md` 使用稳定文件名；如按团队方案建立了项目管理角色，其 `docs/architecture.md` 也使用稳定文件名。design、change、fix 的单次记录使用 `YYYY-MM-DD_<type>_<topic>.md`，例如 `2026-09-30_fix_save-draft-close.md`。日期为实际创建日，topic 写具体事情；继续处理同一件事更新原记录，另一件独立改变才新建文档。
+
+工作清单使用 `YYYY-MM-DD_work-list_<topic>.md`（执行者可用 `<task-or-topic>` 表示任务或主题），同角色起草子上下文的草稿使用 `YYYY-MM-DD_draft_<topic>_<item>.md`。二者是管理角色和起草子上下文的工作文档，不放入也不替代 `design/`、`change/`、`fix/` 四个正式历史目录中的记录，不是客户确认版本、不是验收基线、不是任务状态，也不授予写权；按所在仓库的文档规则决定是否附 YAML 元数据块（本规则不强制要求）。工作清单的字段、状态集合、存放位置与派活规则只在[工作流规则：工作清单与并行子代理](workflow.md#delegation-work-lists-and-parallel-subagents)定义，其他文件摘要并链接，不复制完整字段表。
 
 不再维护架构 JSON、角色根目录 features/ 或重复的项目理解索引。Markdown 的图和文字就是阅读来源，不要求先生成 HTML。源码、Model 与正式接口契约仍是行为依据。
 

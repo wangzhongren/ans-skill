@@ -27,6 +27,16 @@ Selection rules:
 - The executor marks the risk tier in the change package and never lowers it to save checks; the verifier checks that the tier matches the change and requests higher-tier evidence when it does not.
 - The verifier records the tier, selected checks, reused evidence links and the reason for any full regression in the acceptance report.
 
+### Delegation, Parallel Sub-Contexts and Evidence
+
+The three built-in management roles list a work list before delegating and may delegate parallelizable production work to same-role sub-contexts or stage subordinate work roles; see [workflow.md: Delegation Work Lists and Parallel Subagents](workflow.md#delegation-work-lists-and-parallel-subagents). Delegation and parallelism change none of the rules in this file:
+
+- **Risk tiers unchanged.** T0–T3 keep the single definition and selection rules above; delegation never lowers a risk tier, and a governance or permission change remains T3 even when the edited files are documentation. The executor still marks the tier in the change package and the verifier still checks that it matches the change.
+- **Evidence requirements, reuse and full regression unchanged.** Required checks, candidate/input/dependency/command matching, evidence invalidation and reuse, and the full-regression reserve for T3 or insufficient evidence are unchanged. Parallelism never relaxes a check or splits one test command into parts presented as one run ([acceptance-parallel-evidence.md](acceptance-parallel-evidence.md)).
+- **Tests and checks from sub-contexts and work roles are raw evidence.** Tests and checks produced by execution-stage worker roles, or read-only checks run by drafting or evidence sub-contexts, are raw evidence: the Executor receives them into the change package (candidate hash/version, changed paths, task nodes, evidence links, risk tier), and the Verifier checks the original output and judges B2. A sub-context summary or a draft is not a conclusion and is not acceptance evidence; the Verifier main context reads the decisive evidence itself.
+- **Acceptance evidence collection.** Parallel acceptance evidence is governed by [acceptance-parallel-evidence.md](acceptance-parallel-evidence.md): 0–4 read-only evidence sub-contexts (E1–E4), main-context merge and unique judgment, unique B2; the default single-context mode (0 evidence sub-contexts) remains allowed.
+- **Gates unchanged.** The static and dynamic gates below apply unchanged, at each affected layer milestone and for final acceptance.
+
 ### Layer Tests in `test`
 
 Use a root `test/` directory organized by role — `test/<role>/<language-native test file>` — mirroring the role structure under `角色卡/`. It is supporting verification infrastructure, not an operational layer:

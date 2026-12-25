@@ -1,5 +1,12 @@
 # 技能规范角色备忘录
 
+## 2026-12-25 — 三角色派活（工作清单 / 并行子代理 / 汇总审校）技能规范写集 S1–S19
+
+- 状态：按客户确认的 P2 三角色派活方案（闸门 1“确认全部”，O1–O9 推荐默认全部 A）与实施计划 S1–S19，完成技能规范写集 19 个文件：修改 `SKILL.md`（含小范围补充：工作清单记录实际并行数与理由、治理职责不改变执行方式）、`SKILL.zh.md`、`README.md`、`references/workflow.md`（新单一来源 `## Delegation Work Lists and Parallel Subagents`）、`role-card.md`、`module-boundary.md`、`documentation.md`、`testing.md`、`bootstrap-workflow.md`、`task-operations.md`、`action-policy.md`、`evidence.md`、`coordination.md`、`meeting.md`、`proposal-review.md`，`site/index.html`、`site/en/index.html`、本 memo，并新建 `docs/change/2026-12-25_change_three-role-delegation.md`；未 commit/push，未宣称验收通过。
+- 依据：沟通记录 `docs/communication/2026-12-25_communication_three-role-delegation.md`；实施计划 `docs/scheduling/2026-12-25_three-role-delegation-implementation.md` 第 2.4/3.3 节；P2 方案 `角色卡/策划/docs/design/2026-12-25_design_three-role-delegation.md`（SHA-256 `0b7c2ea163792ad91ab03b2e73902b3f76da03eff26fb83aaf3a1d4ab3a1349e`）；B1 标准 `角色卡/验收/docs/acceptance/2026-12-25_three-role-delegation-criteria.md`。
+- 自检：`git diff --check` 退出码 0；入口/宣传页 5 文件 205 个链接与锚点 0 未解析（S18 相对链接另查 0 未解析），C15 锚点清单全部存在；表格列数与 HTML 标签/步骤编号/`details` 配平通过；残留扫描未选选项与矛盾句 0 命中，完整工作清单字段表只在 `references/workflow.md` 新节定义一次；未运行程序测试（未改代码/测试）。
+- 续接：治理写集 A1–A14 与边界批次 BD1–BD9 由治理上下文另记（`references/governance-changelog.md`、`角色卡/技能规范/changelog.md`）；B2 结果由验收者按同一 B1 在批次齐备后另写；`references/role-delegation.md` 未创建（O2-B 未选）；详细口径、验证与缺口见 S18 变更记录。
+
 ## 2026-12-25 — 三角色模型（规划者/执行者/验收者）入口与宣传页实施
 
 - 状态：按客户确认的 P2 三角色模型方案（闸门 1“确认全部”）与实施计划 S1–S3、S26–S29，修改 `SKILL.md`、`SKILL.zh.md`、`README.md`、`site/index.html`、`site/en/index.html` 与本 memo，并新建 `docs/change/2026-12-25_change_three-role-model.md`；未 commit/push，未宣称验收通过。

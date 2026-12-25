@@ -43,6 +43,7 @@
 | 单文件 | `角色卡/技能规范/docs/change/2026-10-19_change_role-authority-split.md` | 本轮角色权责拆分技能规范变更记录 |
 | 单文件 | `角色卡/技能规范/docs/change/2026-10-22_change_five-role-model.md` | 五内置管理角色模型的技能规范实际变更记录（由技能规范写出） |
 | 单文件 | `角色卡/技能规范/docs/change/2026-12-25_change_three-role-model.md` | 三角色模型（规划者/执行者/验收者）技能规范本轮实际变更记录（由技能规范写出） |
+| 单文件 | `角色卡/技能规范/docs/change/2026-12-25_change_three-role-delegation.md` | 三角色派活（工作清单/并行子代理/汇总审校）技能规范本轮实际变更记录（由技能规范写出） |
 | 条件目录 | `角色卡/技能规范/docs/meetings/` | 已获准的技能维护组会议纪要，不包含其他角色文档 |
 | 单文件 | `角色卡/技能规范/docs/fix/2026-10-20_fix_workflow-gaps.md` | 工作流缺口的技能规范修复记录 |
 | 单文件 | `site/index.html` | 中文宣传页正文、安装命令、搜索元数据与来源链接 |
@@ -54,6 +55,8 @@
 | 单文件 | `角色卡/技能规范/docs/feature/public-landing-page.md` | 宣传页用途、页面与复制流程、发布办法及设计历史链接 |
 
 白名单路径以仓库根目录为基准。本轮列出的新参考文件及功能/变更记录仅供技能规范角色按确认方案撰写。其他文件和目录默认只读；角色定义类参考由规划者治理职责在客户同意的治理变更下维护；角色卡、边界由归属阶段上级按团队方案维护；工作角色不写自己的卡/边界；worker 角色只写自己边界内的代码、测试和工作文档。除上表明确列出的静态宣传页、复制增强脚本和 Pages 声明外，其他程序及程序测试路径不在本边界内。
+
+按 2026-12-25 客户确认的 P2 三角色派活方案及 O8-A，仅新增精确单文件 `角色卡/技能规范/docs/change/2026-12-25_change_three-role-delegation.md`（本轮技能规范实际变更记录，由技能规范在本轮边界批次生效后按确认方案写出，对应技能规范写集 S18）。这是单个精确文件，不是 `角色卡/技能规范/docs/change/` 目录级授权，不批量开放 `docs/change/`；本轮不新增独立规则参考文件路径（O2-A 已选，通用派活规则单一来源写入 `references/workflow.md` 新节 `## Delegation Work Lists and Parallel Subagents`）；不新增角色、不改名不合并、不改代码/测试，其余路径与权限不变。授权依据见 `docs/communication/2026-12-25_communication_three-role-delegation.md` 的“闸门 1 确认与实施授权（2026-12-25）”节与 `docs/scheduling/2026-12-25_three-role-delegation-implementation.md`。
 
 此前 2026-10-20 工作流缺口修复阶段的治理授权仅增加本角色工作文档；本次宣传页的精确实现权限另依下文客户确认授予，不扩展其他角色的权限。
 

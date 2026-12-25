@@ -26,6 +26,17 @@ A report links task/stage, criteria and design versions, candidate identity, ori
 
 Parallel evidence gathering does not change what counts as evidence. Evidence collected by a verifier read-only evidence sub-context (E1–E4 are context numbers of the same verifier role, not roles) counts only after the verifier main context re-checks it against the same candidate, the same environment, the same command and the original output; a sub-context's own account is not evidence. The verifier main context makes the sole judgment and writes the only B2; sub-contexts give no pass/fail and write nothing. The verifier main context starts 0–4 read-only evidence sub-contexts (E1–E4, the same verifier role's context numbers) and receives their reports directly; the planner's customer summary cites only the B2 conclusion and evidence reviewed by the verifier main context. The full rules are defined only in [acceptance parallel evidence](acceptance-parallel-evidence.md); this guide only summarizes them.
 
+## Delegated Outputs as Evidence
+
+Delegation (work lists and parallel sub-agents/sub-contexts) does not change what counts as evidence, its provenance, or the rules for staleness and reuse:
+
+- **Sub-agent and work-role outputs are raw evidence or drafts, not acceptance conclusions.** Execution-stage worker roles and verifier read-only evidence sub-contexts deliver check results, observations, file locations and original output; the responsible main context re-checks that raw evidence against the same candidate, environment, command and original output before adopting it. A sub-context's or worker's summary, self-report or account is neither evidence by itself nor an acceptance conclusion.
+- **Drafts are not evidence or a baseline.** Planner same-role drafting sub-contexts (D1–D4) produce draft files only (`YYYY-MM-DD_draft_<topic>_<item>.md`). A draft is a working document: not a confirmed version, not a verification baseline and not evidence until the main context adopts it into the final document or record; the final document is written only by the main context, which verifies facts and sources before adopting. Drafts are never cited as acceptance evidence.
+- **Verifier evidence sub-contexts are read-only and only supply evidence.** An evidence sub-context is read-only, has no write path, holds no `acceptanceToken`, gives no pass/fail and no conclusion, and does not dispatch; the verifier main context re-checks the decisive raw evidence, merges, resolves conflicts, judges each line and writes the only B2. The verifier main context starts 0–4 evidence sub-contexts; the default single context (0 sub-contexts, evidence gathered by the main context) remains allowed under the current thresholds.
+- **Main contexts verify raw evidence.** Before adopting findings or drafts, the main context opens the decisive raw evidence and checks candidate, environment, command, exit codes and original output. Parallel availability or fallback never lowers evidence requirements, grouping boundaries or risk tiers, and parallel unavailability is neither a pass nor a failure.
+
+The complete delegation rules are defined once in [Delegation Work Lists and Parallel Subagents](workflow.md#delegation-work-lists-and-parallel-subagents); the parallel evidence rules remain in [acceptance parallel evidence](acceptance-parallel-evidence.md). This section adds no new evidence class and does not change the invalidation or reuse rules above.
+
 ## Acceptance gates
 
 A verified candidate requires:

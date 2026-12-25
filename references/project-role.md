@@ -1,6 +1,6 @@
 # 项目管理角色：实现设计、技术契约与共享代码（按需建立）
 
-项目管理不是默认角色。架构设计归[规划者](planner-role.md)，写在 `docs/planning/`（本仓库为 `角色卡/策划/docs/design/` 项目本地覆盖）；只有实现确实需要独立的技术架构工作角色时，才由规划者按[五维判断与决策表](planner-role.md#五维判断与决策表)判断团队，并把项目管理作为归属 `executor` 的角色写入[团队方案](planner-role.md#团队方案与各阶段自招)，再由[执行者](executor-role.md)按团队方案创建并维护其角色卡和边界（新建或修改的卡须写卡片头字段 `归属 (owner): executor`）。该角色承接规划者已确认的产品方案、实施方案、架构设计和共有业务契约，负责实现设计、技术评审、**技术契约**、工程法案和共享基础组件；[规划者](planner-role.md)是唯一客户接口，[执行者](executor-role.md)是执行阶段工作角色唯一调度口，[验收者](verifier-role.md)判断是否完成。规划者、执行者、验收者是内置管理角色，不需要项目角色卡；各方使用各自固定的独立上下文。旧的项目管理兼调度安排须走[显式迁移](executor-role.md#交接与旧项目迁移)，不能因技能更新自动换绑。
+项目管理不是默认角色。架构设计归[规划者](planner-role.md)，写在 `docs/planning/`（本仓库为 `角色卡/策划/docs/design/` 项目本地覆盖）；只有实现确实需要独立的技术架构工作角色时，才由规划者按[五维判断与决策表](planner-role.md#五维判断与决策表)判断团队，并把项目管理作为归属 `executor` 的角色写入[团队方案](planner-role.md#团队方案与各阶段自招)，再由[执行者](executor-role.md)按团队方案创建并维护其角色卡和边界（新建或修改的卡须写卡片头字段 `归属 (owner): executor`）；执行阶段的工作由执行者按团队方案与[工作清单](workflow.md#delegation-work-lists-and-parallel-subagents)（`docs/scheduling/YYYY-MM-DD_work-list_<task-or-topic>.md`）派发，工作清单只由执行者主上下文更新。该角色承接规划者已确认的产品方案、实施方案、架构设计和共有业务契约，负责实现设计、技术评审、**技术契约**、工程法案和共享基础组件；[规划者](planner-role.md)是唯一客户接口，[执行者](executor-role.md)是执行阶段工作角色唯一调度口，[验收者](verifier-role.md)判断是否完成。规划者、执行者、验收者是内置管理角色，不需要项目角色卡；各方使用各自固定的独立上下文。旧的项目管理兼调度安排须走[显式迁移](executor-role.md#交接与旧项目迁移)，不能因技能更新自动换绑。
 
 卡片采用[长期维护者立场](role-card.md#working-stance-for-every-role)，只记录分类用的 `group` / 组别，并链接 `feature-map.md`；归属字段格式见[角色卡归属字段](role-card.md#owner-field-and-stage-ownership)（既有卡在显式迁移或项目治理另行规定前保持有效）。实现设计与技术评审是角色职责，不为了填导航而虚构业务功能。产品方案有缺口交回规划者修订，项目管理不代改规划者文档；已有技术设计保留原作者，不因规划者承接方案职责而复制重写。
 
@@ -13,6 +13,8 @@
 5. 在获准的 `docs/project-rules.md` 维护所有角色共读的工程法案，依据已确认事实写规则、检查方法和历史。缺少法案不阻止初始化；草案不冒充已生效约束。
 
 执行者按规划者团队方案把 `docs/architecture.md`、设计/历史文档、`docs/architecture/shared-components.md`、`docs/project-rules.md`、`common/shared/` 及对应测试目录分别落实到项目管理自己的边界第 1 节。比如 `src/common/shared/` 与 `test/<pm-role-id>/shared/` 是示例，必须解析为项目实际路径。模板和设计任务都不会自动授予整库 Markdown 或全局任务记录写权。
+
+**派发与并行。** 项目管理是执行阶段工作角色，由执行者按团队方案与[工作清单](workflow.md#delegation-work-lists-and-parallel-subagents)派发：工作清单列出项目管理角色的阶段/节点工作项、输出、写集、依赖、并行或顺序与状态（只由执行者主上下文更新）。并行派发沿用现有条件：写集不相交、契约已同意、依赖已就绪、已授权预留且容量可用；不满足时按依赖顺序或排队，并沿用可用容量、逐角色授权/预留、写集/依赖/冲突检查，不新增固定数字默认。并行不改变写集隔离（`boundary.md` Section 1 ∩ 已批准 `writeFiles` ∩ 节点 `writeSet`，只能缩小不能扩大），也不改变验收：验收者仍按 B1/B2 作唯一验收判断，项目管理不验收自己的 shared。
 
 ## 实现架构与抽象方案
 
