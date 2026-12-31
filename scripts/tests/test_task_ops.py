@@ -1,5 +1,8 @@
+from contextlib import contextmanager
 import json
+import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -9,6 +12,70 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).parents[1]))
 from coordination_store import Store, Rejected, encoded, file_hash, sha
 from task_ops import operate, roles_valid, preflight_role, environment
+
+
+@contextmanager
+def linked_path(link, target, *, directory=False):
+    """Prefer real symlinks. Without Windows symlink rights use an NTFS junction."""
+    try:
+        link.symlink_to(target, target_is_directory=directory)
+    except OSError as exc:
+        if os.name != 'nt' or exc.winerror != 1314:
+            raise
+        import _winapi
+        # A junction can only target a directory. For a forbidden file leaf place
+        # the reparse point at the exact leaf so rejection must precede file I/O.
+        _winapi.CreateJunction(str(target if directory else target.parent), str(link))
+        directory = True
+    try:
+        yield
+    finally:
+        if directory and os.name == 'nt':
+            link.rmdir()
+        else:
+            link.unlink()
+
+
+def probe(root, folder, message):
+    """The child must find its input in the project cwd using only the given PATH."""
+    folder.mkdir(parents=True, exist_ok=True)
+    (root/'input.txt').write_text(message+'\n', encoding='ascii')
+    if os.name == 'nt':
+        program = folder/'probe.exe'
+        shutil.copyfile(Path(os.environ['SystemRoot'])/'System32/findstr.exe', program)
+        return program, ['probe', '/X', message, 'input.txt']
+    program = folder/'probe'
+    program.write_text('#!/bin/sh\nread -r line < input.txt && printf "%s\\n" "$line"\n', encoding='ascii')
+    program.chmod(0o755)
+    return program, ['probe']
+
+
+def select_probe(root, program):
+    # Preserve the leaf symlink check on POSIX. A junction selects the directory
+    # containing the executable on Windows, including accounts without symlink rights.
+    if os.name == 'nt':
+        return linked_path(root/'bin', program.parent, directory=True)
+    (root/'bin').mkdir(exist_ok=True)
+    return linked_path(root/'bin'/program.name, program)
+
+
+def windows_dacl(path):
+    """Read the Windows DACL using SIDs rather than localized account names."""
+    import ctypes as ct
+    api = ct.WinDLL('advapi32', use_last_error=True)
+    descriptor = ct.c_void_p()
+    status = api.GetNamedSecurityInfoW(str(path), 1, 4, None, None, None, None, ct.byref(descriptor))
+    if status:
+        raise ct.WinError(status)
+    sddl = ct.c_wchar_p()
+    try:
+        if not api.ConvertSecurityDescriptorToStringSecurityDescriptorW(descriptor, 1, 4, ct.byref(sddl), None):
+            raise ct.WinError(ct.get_last_error())
+        return sddl.value
+    finally:
+        ct.windll.kernel32.LocalFree(sddl)
+        ct.windll.kernel32.LocalFree(descriptor)
+
 
 class TaskOpsTests(unittest.TestCase):
  def setUp(self):
@@ -28,7 +95,7 @@ class TaskOpsTests(unittest.TestCase):
   self.plan={'schemaVersion':1,'taskId':self.task,'requirement':{'path':'docs/requirements.md','version':'R1'},'design':{'path':'docs/design.md','version':'D1'},'nodes':[{'nodeId':r,'roleId':r,'stage':'implementation','operation':'implement','writeSet':['src/'+r+'.py'],'checks':['ok'],'dependsOn':[] if r=='a' else ['a']} for r in ['a','b']]}
   self.initialize()
  def put(self,path,value):
-  p=self.root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(value);return p
+  p=self.root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(value,encoding='utf-8');return p
  def initialize(self, accept=True):
   self.config['acceptanceAuthority']={'roleId':'acceptance','card':'role-cards/acceptance/role-card.md','boundary':'role-cards/acceptance/boundary.md','cardSha256':file_hash(self.root,'role-cards/acceptance/role-card.md'),'boundarySha256':file_hash(self.root,'role-cards/acceptance/boundary.md'),'credentialHash':sha(self.acceptance.encode()),'criteriaFiles':['docs/criteria.md']}
   self.plan['nodes'][1]['readSet']=self.plan['nodes'][0]['writeSet']+self.plan['nodes'][0].get('readSet',[])
@@ -181,17 +248,16 @@ class TaskOpsTests(unittest.TestCase):
   with self.assertRaises(Rejected):self.op('revise',{'document':'requirement','version':'R2','affected':['a'],'reason':'new intent'})
  def test_generated_document_symlink_rejected(self):
   store=Store(self.root,self.task);record=store.document;saved=record.read_bytes();record.unlink()
-  outside=Path(self.tmp.name).parent/'not-an-existing-ans-log'
-  record.symlink_to(outside)
-  with self.assertRaises(Rejected):self.op('recover')
-  record.unlink();record.write_bytes(saved)
+  with tempfile.TemporaryDirectory() as outside, linked_path(record, Path(outside)/'missing.md'):
+   with self.assertRaisesRegex(Rejected,'Symlink'):self.op('recover')
+  record.write_bytes(saved)
  def test_board_and_dashboard_agree(self):
   from serve_dashboard import Dashboard
   a=self.dispatch();self.complete(a)
   snapshot=Dashboard(self.root).snapshot();self.assertEqual(snapshot['issues'],[])
   self.assertEqual(next(n for n in snapshot['tasks'] if n['nodeId']=='a')['status'],'verified')
   document=Store(self.root,self.task).document
-  self.assertIn('| a | a | verified |',document.read_text())
+  self.assertIn('| a | a | verified |',document.read_text(encoding='utf-8'))
   self.assertEqual(list((self.root/'docs/scheduling').glob('*.md')),[document])
   self.assertFalse((self.root/'docs/scheduling/case/plan.json').exists())
 
@@ -200,7 +266,7 @@ class TaskOpsTests(unittest.TestCase):
   self.task='second';self.plan['taskId']=self.task;self.initialize()
   second=Store(self.root,self.task).document
   self.assertEqual({p.name for p in first.parent.glob('*.md')},{'case.md','second.md'})
-  self.assertIn('## 变化记录',second.read_text())
+  self.assertIn('## 变化记录',second.read_text(encoding='utf-8'))
   self.assertTrue((self.root/'.ans/runtime/.gitignore').exists())
   self.assertFalse((self.root/'docs/scheduling/second').exists())
 
@@ -254,9 +320,9 @@ class TaskOpsTests(unittest.TestCase):
 
  def test_manual_change_or_merge_conflict_is_not_accepted(self):
   document=Store(self.root,self.task).document
-  document.write_text(document.read_text().replace('| pending |','| verified |',1))
+  document.write_text(document.read_text(encoding='utf-8').replace('| pending |','| verified |',1),encoding='utf-8')
   with self.assertRaises(Rejected):self.op('status')
-  document.write_text('<<<<<<< ours\n'+document.read_text()+'=======\nother\n>>>>>>> theirs\n')
+  document.write_text('<<<<<<< ours\n'+document.read_text(encoding='utf-8')+'=======\nother\n>>>>>>> theirs\n',encoding='utf-8')
   with self.assertRaises(Rejected):self.op('status')
 
  def test_git_checkout_crlf_keeps_the_same_task_history(self):
@@ -326,9 +392,9 @@ class TaskOpsTests(unittest.TestCase):
     self.config['roles']['a']['writeFiles']=[path]
     with self.assertRaises(Rejected):roles_valid(self.root,self.config)
   (self.root/'src/common').mkdir()
-  (self.root/'src/common/a').symlink_to(self.root/'src',target_is_directory=True)
-  self.config['roles']['a']['writeFiles']=['src/common/a/a.py']
-  with self.assertRaises(Rejected):roles_valid(self.root,self.config)
+  with linked_path(self.root/'src/common/a',self.root/'src',directory=True):
+   self.config['roles']['a']['writeFiles']=['src/common/a/a.py']
+   with self.assertRaisesRegex(Rejected,'Symlink'):roles_valid(self.root,self.config)
 
  def test_init_requires_pinned_separate_acceptance_authority(self):
   self.task='new';self.plan['taskId']='new'
@@ -339,7 +405,7 @@ class TaskOpsTests(unittest.TestCase):
   config=dict(self.config);config.pop('acceptanceAuthority');self.put('.ans/no-authority.json',json.dumps(config))
   with self.assertRaisesRegex(Rejected,'acceptanceAuthority'):
    operate(self.root,self.task,'init',{**request,'configPath':'.ans/no-authority.json','approvedConfigSha256':file_hash(self.root,'.ans/no-authority.json')})
-  raw=Store(self.root,'case').document.read_text()
+  raw=Store(self.root,'case').document.read_text(encoding='utf-8')
   self.assertNotIn('coordinatorTokenHash',raw);self.assertNotIn('tokenHash',raw)
   self.assertNotIn(self.scheduler,raw);self.assertNotIn(self.acceptance,raw)
  def test_scheduler_and_worker_cannot_accept_plan_or_verify(self):
@@ -381,7 +447,7 @@ class TaskOpsTests(unittest.TestCase):
   fresh=self.op('dispatch',{'nodeId':'a','workerId':'replacement','retryReason':'fixed implementation'})['assignment']
   self.op('ack',fresh);self.complete(fresh,'retry-complete')
   self.assertEqual(self.state()['attemptNumber'],2)
-  self.assertNotIn('tokenHash',Store(self.root,self.task).document.read_text())
+  self.assertNotIn('tokenHash',Store(self.root,self.task).document.read_text(encoding='utf-8'))
  def test_supplement_missing_evidence_in_same_attempt(self):
   a=self.dispatch();self.op('report',{**a,'reportId':'claim','kind':'complete','summary':'completion awaiting evidence'})
   self.op('verify',{'nodeId':'a','verdict':'missing-evidence','summary':'no run yet','criteriaResults':[{'criterionId':'C1','verdict':'missing-evidence','summary':'run required check','evidence':[]}]})
@@ -400,7 +466,7 @@ class TaskOpsTests(unittest.TestCase):
   self.op('report',{**a,'reportId':'complete','kind':'complete','summary':'actual retry passed'})
   self.op('verify',{'nodeId':'a'})
   self.assertEqual([e['exitCode'] for e in self.state()['checkHistory']],[9,0])
-  with patch.dict('os.environ',{'NODE_OPTIONS':'--new-environment'}):
+  with patch('os.environ',{**os.environ,'NODE_OPTIONS':'--new-environment'}):
    self.assertTrue(self.state()['currentAcceptanceValid'])
  def test_changed_candidate_check_and_timeout_fail(self):
   for name,code in [('mutate','from pathlib import Path;Path("src/a.py").write_text("changed")'),('timeout','import time;time.sleep(2)')]:
@@ -455,14 +521,14 @@ class TaskOpsTests(unittest.TestCase):
 
  def test_execution_environment_uses_declared_path_and_root_cwd(self):
   self.task='path';self.plan['taskId']=self.task
-  executable=self.put('bin/probe','#!/bin/sh\nprintf "actual-declared-path"\n');executable.chmod(0o755)
-  self.config['roles']['a']['checks']['ok']={'argv':['probe'],'env':{'PATH':'bin','PYTHONDONTWRITEBYTECODE':'0'}}
+  executable,argv=probe(self.root,self.root/'bin','actual-declared-path')
+  self.config['roles']['a']['checks']['ok']={'argv':argv,'env':{'PATH':'bin','PYTHONDONTWRITEBYTECODE':'0'}}
   self.initialize();a=self.dispatch();result=self.op('run-check',{**a,'checkId':'ok'})
   self.assertEqual(result['evidence']['exitCode'],0)
   self.assertEqual(result['evidence']['environment']['executable'],str(executable))
-  self.assertEqual((self.root/result['evidence']['path']).read_text(),'actual-declared-path')
-  self.assertEqual(result['evidence']['environment']['executableHash'],file_hash(self.root,'bin/probe'))
-  self.put('bin/probe','#!/bin/sh\nprintf changed\n')
+  self.assertEqual((self.root/result['evidence']['path']).read_text(encoding='ascii'),'actual-declared-path\n')
+  self.assertEqual(result['evidence']['environment']['executableHash'],file_hash(self.root,executable.relative_to(self.root).as_posix()))
+  executable.write_bytes(b'changed')
   self.op('report',{**a,'reportId':'path-complete','kind':'complete','summary':'completed'})
   with self.assertRaisesRegex(Rejected,'environment'):self.op('verify',{'nodeId':'a'})
  def test_formal_missing_evidence_can_record_lost_ancestor_logs(self):
@@ -515,8 +581,9 @@ class TaskOpsTests(unittest.TestCase):
     self.put('docs/scheduling/'+task+'/state.json','{}')
     with tempfile.TemporaryDirectory() as outside:
      target=Path(outside)/filename;target.write_text('{}')
-     path=self.root/'docs/scheduling'/task/filename;path.unlink();path.symlink_to(target)
-     with self.assertRaisesRegex(Rejected,'Symlink'):operate(self.root,task,'status',{})
+     path=self.root/'docs/scheduling'/task/filename;path.unlink()
+     with linked_path(path,target), self.assertRaisesRegex(Rejected,'Symlink'):
+      operate(self.root,task,'status',{})
 
  def registered_config(self, custom_root='role-cards/a'):
   definitions={}
@@ -678,13 +745,14 @@ class TaskOpsTests(unittest.TestCase):
   definitions=self.registered_config()
   self.put('outside/valid.md','source')
   (self.root/'role-cards/a/docs').mkdir()
-  (self.root/'role-cards/a/docs/link').symlink_to(self.root/'outside',target_is_directory=True)
-  for path in ['role-cards/a/docs/../memo.md','role-cards/a/docs//new.md','role-cards/a/docs/link/not-created.md','role-cards/a/docs/*.md']:
-   with self.subTest(path=path):
-    self.config['roles']['a']['writeFiles']=[path]
-    with self.assertRaises(Rejected):roles_valid(self.root,self.config)
-  definitions['a']['requiredWorkDocuments'].append('role-cards/a/docs/link/valid.md')
-  self.assertFalse(preflight_role(self.root,self.config)['permissionsComplete'])
+  with linked_path(self.root/'role-cards/a/docs/link',self.root/'outside',directory=True):
+   for path in ['role-cards/a/docs/../memo.md','role-cards/a/docs//new.md','role-cards/a/docs/link/not-created.md','role-cards/a/docs/*.md']:
+    with self.subTest(path=path):
+     self.config['roles']['a']['writeFiles']=[path]
+     with self.assertRaises(Rejected):roles_valid(self.root,self.config)
+   self.config['roles']['a']['writeFiles']=['src/a.py']
+   definitions['a']['requiredWorkDocuments'].append('role-cards/a/docs/link/valid.md')
+   self.assertFalse(preflight_role(self.root,self.config)['permissionsComplete'])
 
  def test_legacy_config_still_rejects_role_documents(self):
   path='role-cards/a/memo.md';self.config['roles']['a']['writeFiles']=[path]
@@ -694,7 +762,7 @@ class TaskOpsTests(unittest.TestCase):
  def test_v2_other_query_environment_verify_and_dependency_dispatch(self):
   a=self.dispatch();self.op('run-check',{**a,'checkId':'ok'})
   self.op('report',{**a,'reportId':'done','kind':'complete','summary':'done'})
-  with patch.dict('os.environ',{'PATH':'/query-only-path','LANG':'query-LANG','NODE_OPTIONS':'query-options'}):
+  with patch('os.environ',{**os.environ,'PATH':'/query-only-path','LANG':'query-LANG','NODE_OPTIONS':'query-options'}):
    self.op('verify',{'nodeId':'a'})
    self.assertTrue(self.state()['currentAcceptanceValid']);b=self.dispatch('b')
   self.assertEqual(b['roleId'],'b')
@@ -703,16 +771,28 @@ class TaskOpsTests(unittest.TestCase):
   self.task='private';self.plan['taskId']=self.task
   self.config['roles']['a']['checks']['ok']['env']={'SYNTHETIC_TRACKED':'private-tracked-marker','PYTHONDONTWRITEBYTECODE':'0'}
   self.initialize();a=self.dispatch()
-  with patch.dict('os.environ',{'SYNTHETIC_UNTRACKED':'private-untracked-marker','NODE_OPTIONS':'private-inherited-marker'}):
+  # Simulate an existing installation whose snapshot directories were created
+  # with default permissions. The next check must restrict both before writing.
+  (self.root/'.ans/runtime/check-environments'/self.task).mkdir(parents=True)
+  with patch('os.environ',{**os.environ,'SYNTHETIC_UNTRACKED':'private-untracked-marker','NODE_OPTIONS':'private-inherited-marker'}):
    result=self.op('run-check',{**a,'checkId':'ok'})
   evidence=result['evidence'];self.assertEqual(evidence['environmentVersion'],2)
-  snapshot=self.root/evidence['environmentSnapshot']['path'];data=json.loads(snapshot.read_text())
+  snapshot=self.root/evidence['environmentSnapshot']['path'];data=json.loads(snapshot.read_bytes())
   self.assertEqual(data['values']['PYTHONDONTWRITEBYTECODE'],'1')
   self.assertEqual(data['values']['SYNTHETIC_TRACKED'],'private-tracked-marker')
   self.assertNotIn('SYNTHETIC_UNTRACKED',data['values'])
-  self.assertEqual(snapshot.stat().st_mode&0o777,0o600);self.assertEqual(snapshot.parent.stat().st_mode&0o777,0o700)
+  for path in (snapshot,snapshot.parent,snapshot.parent.parent):
+   with self.subTest(path=path.name):
+    if os.name=='nt':
+     dacl=windows_dacl(path)
+     if path.is_dir():self.assertTrue(dacl.startswith('D:P'),dacl)
+     entries=re.findall(r'\(([^)]+)\)',dacl)
+     self.assertCountEqual([entry.split(';')[-1] for entry in entries],['SY','BA','OW'])
+     for entry in entries:self.assertRegex(entry,r'^A;[A-Z]*;FA;;;')
+    else:
+     self.assertEqual(path.stat().st_mode&0o777,0o700 if path.is_dir() else 0o600)
   self.assertNotIn('declaredEnvironment',evidence['environment'])
-  public=Store(self.root,self.task).document.read_text()+json.dumps(self.op('status'))
+  public=Store(self.root,self.task).document.read_text(encoding='utf-8')+json.dumps(self.op('status'))
   for marker in ['private-tracked-marker','private-untracked-marker','private-inherited-marker']:self.assertNotIn(marker,public)
 
  def test_v2_snapshot_missing_or_modified_invalidates_without_legacy_fallback(self):
@@ -740,32 +820,46 @@ class TaskOpsTests(unittest.TestCase):
 
  def test_v2_executable_symlink_target_and_bytes_are_rechecked(self):
   self.task='executable';self.plan['taskId']=self.task
-  original=self.put('bin/first','#!/bin/sh\nprintf first');original.chmod(0o755)
-  other=self.put('bin/second','#!/bin/sh\nprintf second');other.chmod(0o755)
-  selected=self.root/'bin/selected';selected.symlink_to(original)
-  self.config['roles']['a']['checks']['ok']={'argv':['selected'],'env':{'PATH':'bin'}}
-  self.initialize();a=self.dispatch();self.complete(a)
-  self.assertEqual(self.state()['checkEvidence']['ok']['environment']['executable'],str(original))
-  selected.unlink();selected.symlink_to(other);self.assertFalse(self.state()['currentAcceptanceValid'])
-  selected.unlink();selected.symlink_to(original);self.assertTrue(self.state()['currentAcceptanceValid'])
-  original.write_text('#!/bin/sh\nprintf changed');self.assertFalse(self.state()['currentAcceptanceValid'])
+  original,argv=probe(self.root,self.root/'first','selected')
+  other,_=probe(self.root,self.root/'second','selected')
+  self.assertEqual(original.read_bytes(),other.read_bytes())
+  self.config['roles']['a']['checks']['ok']={'argv':argv,'env':{'PATH':'bin'}}
+  with select_probe(self.root,original):
+   self.initialize();a=self.dispatch();self.complete(a)
+   self.assertEqual(self.state()['checkEvidence']['ok']['environment']['executable'],str(original))
+  with select_probe(self.root,other):
+   self.assertFalse(self.state()['currentAcceptanceValid'])
+  with select_probe(self.root,original):
+   self.assertTrue(self.state()['currentAcceptanceValid'])
+   original.write_bytes(b'changed');self.assertFalse(self.state()['currentAcceptanceValid'])
 
  def test_v2_checks_use_single_capture_and_pinned_program(self):
   self.task='capture';self.plan['taskId']=self.task
-  selected=self.put('bin/probe','#!/bin/sh\nprintf captured');selected.chmod(0o755)
-  self.config['roles']['a']['checks']['ok']={'argv':['probe'],'env':{'PATH':'bin'}}
+  selected,argv=probe(self.root,self.root/'bin','captured')
+  self.config['roles']['a']['checks']['ok']={'argv':argv,'env':{'PATH':'bin'}}
   self.initialize();a=self.dispatch()
   from task_ops import execution_environment
   with patch('task_ops.execution_environment',wraps=execution_environment) as capture:
    result=self.op('run-check',{**a,'checkId':'ok'})
   self.assertEqual(capture.call_count,1);self.assertEqual(result['evidence']['exitCode'],0)
-  self.assertEqual((self.root/result['evidence']['path']).read_text(),'captured')
+  self.assertEqual(result['evidence']['environment']['executable'],str(selected))
+  self.assertEqual((self.root/result['evidence']['path']).read_text(encoding='ascii'),'captured\n')
 
  def test_v2_executable_changes_during_check_and_snapshot_write_failure(self):
   self.task='self-change';self.plan['taskId']=self.task
-  executable=self.put('bin/mutate','#!/bin/sh\nprintf changed >> "$0"\n');executable.chmod(0o755)
-  self.config['roles']['a']['checks']['ok']={'argv':['bin/mutate']}
+  if os.name=='nt':
+   # Windows locks a running image. Make the real child change which executable
+   # wins the next PATH lookup while leaving the installed interpreter untouched.
+   (self.root/'bin').mkdir()
+   python=Path(sys.executable)
+   code="from pathlib import Path;import sys;Path('bin',sys.argv[1]).write_bytes(b'changed')"
+   check={'argv':[python.name,'-c',code,python.name],'env':{'PATH':os.pathsep.join(['bin',str(python.parent)])}}
+  else:
+   executable=self.put('bin/mutate','#!/bin/sh\nprintf changed >> "$0"\n');executable.chmod(0o755)
+   check={'argv':['bin/mutate']}
+  self.config['roles']['a']['checks']['ok']=check
   self.initialize();a=self.dispatch();result=self.op('run-check',{**a,'checkId':'ok'})
+  self.assertEqual(result['evidence']['exitCode'],0)
   self.assertEqual(result['status'],'check-failed');self.assertFalse(result['evidence']['environmentUnchanged'])
   with patch('task_ops.atomic',side_effect=OSError('snapshot storage failed')):
    with self.assertRaisesRegex(OSError,'snapshot storage failed'):self.op('run-check',{**a,'checkId':'ok'})
@@ -775,7 +869,7 @@ class TaskOpsTests(unittest.TestCase):
   a=self.dispatch();self.op('run-check',{**a,'checkId':'ok'});self.legacy_check_fixture()
   self.op('report',{**a,'reportId':'old-done','kind':'complete','summary':'legacy fixture'})
   self.op('verify',{'nodeId':'a'});before=Store(self.root,self.task).document.read_bytes()
-  with patch.dict('os.environ',{'NODE_OPTIONS':'--new-environment'}):self.assertFalse(self.state()['currentAcceptanceValid'])
+  with patch('os.environ',{**os.environ,'NODE_OPTIONS':'--new-environment'}):self.assertFalse(self.state()['currentAcceptanceValid'])
   self.assertTrue(self.state()['currentAcceptanceValid']);self.assertEqual(Store(self.root,self.task).document.read_bytes(),before)
   self.assertNotIn('environmentVersion',self.state()['checkEvidence']['ok'])
 
@@ -786,7 +880,7 @@ class TaskOpsTests(unittest.TestCase):
   for version in [None,1,3,True]:
    with self.subTest(version=version):
     with self.assertRaisesRegex(Rejected,'version'):check_environment_valid(self.root,bundle,state,'ok',check,{**evidence,'environmentVersion':version})
-  path=self.root/evidence['environmentSnapshot']['path'];data=json.loads(path.read_text());data['absentKeys'].append('PATH');path.write_text(json.dumps(data))
+  path=self.root/evidence['environmentSnapshot']['path'];data=json.loads(path.read_bytes());data['absentKeys'].append('PATH');path.write_text(json.dumps(data),encoding='utf-8')
   bad={**evidence,'environmentSnapshot':{'path':evidence['environmentSnapshot']['path'],'sha256':file_hash(self.root,evidence['environmentSnapshot']['path'])}}
   with self.assertRaisesRegex(Rejected,'keys/absent'):check_environment_valid(self.root,bundle,state,'ok',check,bad)
 

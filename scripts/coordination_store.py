@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import stat
 import tempfile
 from urllib.parse import quote
 
@@ -25,6 +26,20 @@ def sha(value):
     return hashlib.sha256(value).hexdigest()
 
 
+def is_link(path):
+    if os.name != 'nt':
+        return path.is_symlink()
+    # Path.is_junction() is only available from Python 3.12.
+    try:
+        return path.lstat().st_reparse_tag in (stat.IO_REPARSE_TAG_SYMLINK, stat.IO_REPARSE_TAG_MOUNT_POINT)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError as exc:
+        if exc.winerror == 123:  # ERROR_INVALID_NAME, e.g. a wildcard in a scope
+            raise Rejected('Invalid Windows path: '+str(path)) from exc
+        raise
+
+
 def safe(root, relative):
     if not isinstance(relative, str) or not relative or '\\' in relative or ':' in relative:
         raise Rejected('Expected a project-relative path')
@@ -32,8 +47,7 @@ def safe(root, relative):
     if path.is_absolute() or any(part in {'.', '..'} for part in relative.split('/')):
         raise Rejected('Path traversal is forbidden: '+relative)
     resolved = root/path
-    if any(parent.is_symlink() or getattr(parent, 'is_junction', lambda: False)()
-           for parent in [resolved, *resolved.parents] if parent.is_relative_to(root)):
+    if any(is_link(parent) for parent in [resolved, *resolved.parents] if parent.is_relative_to(root)):
         raise Rejected('Symlink path is forbidden: '+relative)
     if not resolved.resolve().is_relative_to(root) or (os.name == 'nt' and resolved.resolve() != resolved):
         raise Rejected('Path escapes project')
@@ -54,11 +68,40 @@ def external_file_hash(path):
     candidate = Path(path)
     if not candidate.is_absolute():
         raise Rejected('Expected an absolute skill reference path: '+str(path))
-    if any(part.is_symlink() for part in [candidate, *candidate.parents]):
+    if any(is_link(part) for part in [candidate, *candidate.parents]):
         raise Rejected('Symlink path is forbidden: '+str(path))
     if not candidate.is_file():
         raise Rejected('Expected a file: '+str(path))
     return sha(candidate.read_bytes())
+
+
+def private_directory(directory):
+    """Restrict the directory before creating any temporary snapshot inside it."""
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if os.name != 'nt':
+        directory.chmod(0o700)
+        return
+
+    # Reapply the Windows mkdir(0700) ACL for existing folders and Python < 3.13.
+    # Only SYSTEM, Administrators and the owner have access. Children inherit it.
+    import ctypes as ct
+    advapi = ct.WinDLL('advapi32', use_last_error=True)
+    sddl = 'D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;OW)'
+    descriptor = ct.c_void_p()
+    if not advapi.ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl, 1, ct.byref(descriptor), None):
+        raise ct.WinError(ct.get_last_error())
+    try:
+        present, defaulted, acl = ct.c_int(), ct.c_int(), ct.c_void_p()
+        if not advapi.GetSecurityDescriptorDacl(descriptor, ct.byref(present), ct.byref(acl), ct.byref(defaulted)):
+            raise ct.WinError(ct.get_last_error())
+        if not present.value or not acl.value:
+            raise OSError('Missing private snapshot DACL')
+        # SE_FILE_OBJECT, PROTECTED_DACL_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION
+        status = advapi.SetNamedSecurityInfoW(str(directory), 1, 0x80000004, None, None, acl, None)
+        if status:
+            raise ct.WinError(status)
+    finally:
+        ct.windll.kernel32.LocalFree(descriptor)
 
 
 def atomic(path, value):
@@ -213,7 +256,7 @@ class Store:
             plan_file = safe(self.root, 'docs/scheduling/'+self.task+'/plan.json')
             state_file = safe(self.root, 'docs/scheduling/'+self.task+'/state.json')
             if plan_file.is_file() and state_file.is_file():
-                return {'plan': json.loads(plan_file.read_text()), 'state': json.loads(state_file.read_text())}
+                return {'plan': json.loads(plan_file.read_bytes()), 'state': json.loads(state_file.read_bytes())}
             raise Rejected('Task not initialized; older JSON task directories are read-only')
         bundle, _ = read_task_page(self.document, self.task)
         return json.loads(json.dumps(bundle))

@@ -201,7 +201,9 @@ python3 /path/to/skill/scripts/task_ops.py --root /path/to/project --task repair
 
 新run-check证据增加 `environmentVersion: 2` 和 `environmentSnapshot: {path, sha256}`，不升级任务状态schema。程序只构造一次实际子进程环境：继承环境、批准check.env覆盖并强制PYTHONDONTWRITEBYTECODE=1；同一映射用于执行前后核对和subprocess。跟踪PATH、PYTHONPATH、NODE_PATH、NODE_OPTIONS、LANG、LC_ALL、TZ、PYTHONDONTWRITEBYTECODE及全部声明env键，区分有值与absent，不额外采集全部os.environ。
 
-实际值仅存工具生成的 `.ans/runtime/check-environments/<task>/<attempt>-<check>-<nonce>.json`，目录0700、文件0600，路径不由请求者指定，safe校验并原子写入。任务记录仅保存路径/摘要、跟踪键集合、environment指纹、声明env摘要及执行文件身份；v2不写明文declaredEnvironment。完整环境、秘密值和私密快照不进入Git、报告、status或云端；配置check.env也不适合放明文秘密。
+工具只把实际值保存在 `.ans/runtime/check-environments/<task>/<attempt>-<check>-<nonce>.json`。工具生成路径，检查路径中的符号链接和 Windows 目录联接，再原子写入快照。POSIX 系统使用目录权限 `0700`、文件权限 `0600`。Windows 在写入前为快照目录和任务子目录设置独立的访问控制列表（ACL），仅授予所有者、SYSTEM 和本机管理员访问权。临时文件和最终快照继承该权限。设置失败时检查中止。
+
+任务记录仅保存路径和摘要、跟踪键集合、环境指纹、声明的环境变量摘要及执行文件身份。v2 不写入明文 `declaredEnvironment`。完整环境、秘密值和私密快照不进入 Git、报告、status 或云端，`check.env` 也不应包含明文秘密。
 
 程序按项目cwd和捕获PATH解析首个可执行文件，记录canonical实际路径与文件摘要，固定该实际路径执行。合法系统可执行符号链接记录其解析目标，复核时须仍指同一实际文件和字节；项目输入路径仍由safe拒绝符号链接。执行后用同一捕获环境重新核对程序、平台/Python身份、候选和日志，记录environmentUnchanged；快照写入失败或程序过程变化不能生成有效通过证据。
 
@@ -246,6 +248,8 @@ Dashboard 继续只读展示同一记录；云端一个项目 Key 和管理员�
 
 ## 实际验证入口
 
-开发与回归使用 `python3 -m unittest discover -s scripts/tests -v`，真实 CLI 由独立测试角色检查。隔离 Timer 回放脚本为 [validate_task_flow.py](../scripts/validate_task_flow.py)，输入与现有源码保持只读；支持 TypeScript stripping 的实际 Node 路径由运行方提供。回放不是浏览器、DOM 或 TypeScript 编译验证。
+在仓库根目录运行 `python3 -m unittest discover -s scripts/tests -v` 检查全仓库。Windows 可用 `python -m unittest discover -s scripts/tests -p test_task_ops.py -v` 单独运行任务工具回归。该套件使用本地临时目录和真实子进程。Windows 账户没有符号链接创建权限时，测试改用 NTFS 目录联接，临时目录所在卷需支持联接和访问控制列表。
+
+真实 CLI 由独立测试角色检查。隔离 Timer 回放脚本为 [validate_task_flow.py](../scripts/validate_task_flow.py)，输入与现有源码保持只读；支持 TypeScript stripping 的实际 Node 路径由运行方提供。回放不是浏览器、DOM 或 TypeScript 编译验证。
 
 既有分权接口与本轮新增接口的核对状态分别见本文开头及[D1](../docs/design/2026-10-20_design_workflow-fixes.md)。以下是2026-10-19既有工作事实，不作为本轮修复的通过结论。[开发者原报告](../角色卡/任务工具/docs/change/2026-10-19_change_task-authority.md)已记录 49 项单测和隔离 timer 回放通过；回放使用子进程、标准输入 JSON 调用真实 CLI，并使用独立测试角色。固定测试的实际命令、受测候选、结果和限制以其[原报告](../角色卡/测试/docs/change/2026-10-19_change_role-authority-split-validation.md)为准，当前正在整理最终证据；独立验收尚未给终验结论。开发自测和接口说明不代替独立 QA 或最终验收。

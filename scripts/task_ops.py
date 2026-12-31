@@ -16,7 +16,7 @@ sys.dont_write_bytecode = True
 import team
 import whiteboard
 from team import boundary_paths
-from coordination_store import Store, Rejected, atomic, encoded, external_file_hash, file_hash, now, safe, sha
+from coordination_store import Store, Rejected, atomic, encoded, external_file_hash, file_hash, is_link, now, private_directory, safe, sha
 
 
 def read(root, path):
@@ -84,7 +84,7 @@ def role_document(root, definition, key):
             raw = base_path/raw
         else:
             base_path = None
-        require(not any(part.is_symlink() for part in [raw, *raw.parents]), 'Symlink path is forbidden: '+str(value))
+        require(not any(is_link(part) for part in [raw, *raw.parents]), 'Symlink path is forbidden: '+str(value))
         resolved = raw.resolve()
         if base_path is not None:
             require(resolved.is_relative_to(base_path), 'Built-in role reference escapes skillRoot: '+value)
@@ -457,13 +457,12 @@ def save_environment_snapshot(root, task, state, check_id, check, actual):
                 'values': {key: actual[key] for key in keys if key in actual},
                 'absentKeys': [key for key in keys if key not in actual]}
     for relative in ['.ans/runtime/check-environments', '.ans/runtime/check-environments/'+task]:
-        directory = safe(root, relative)
-        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        directory.chmod(0o700)
+        private_directory(safe(root, relative))
     relative = '.ans/runtime/check-environments/'+task+'/'+state['attemptId']+'-'+check_id+'-'+secrets.token_hex(8)+'.json'
     path = safe(root, relative)
     atomic(path, encoded(snapshot))
-    path.chmod(0o600)
+    if os.name != 'nt':
+        path.chmod(0o600)
     return {'path': relative, 'sha256': file_hash(root, relative)}
 
 
