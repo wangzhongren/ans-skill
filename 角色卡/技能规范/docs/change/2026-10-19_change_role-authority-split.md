@@ -18,7 +18,7 @@ events:
 
 # 默认由统筹接待，招聘和验收各自独立
 
-以前默认项目管理同时接需求、安排角色、写 shared 并协调验收，任务工具的协调凭证还可以把阶段记通过。现在技能把这些工作分开：**统筹安排，策划写后续产品方案，项目管理做技术设计与评审，测试真实执行，独立验收判断完成；招聘与文件边界交独立内置 ANS 团队组建。**当前规范见[功能说明](../feature/role-authority-split.md)，技术设计见[项目管理方案](../../../项目管理/docs/design/2026-10-19_design_role-authority-split.md)。
+以前默认项目管理同时接需求、安排角色、写 shared 并协调验收，任务工具的协调凭证还可以把阶段记通过。现在技能把这些工作分开：**统筹安排，策划写后续产品方案，项目管理做技术设计与评审，测试真实执行，独立验收判断完成；招聘与文件边界交独立内置 ANS 团队组建。**当前规范见[功能说明](../feature/role-authority-split.md)，技术设计见[项目管理方案](../../../../docs/design/2026-10-19_design_role-authority-split.md)。
 
 ## 用户决定与具体改动
 
@@ -51,7 +51,7 @@ events:
 
 实际 API 对齐后，本角色仅复核本阶段变动的 8 份文件：49 个本地链接/锚点无缺失，限定路径 `git diff --check` 通过，真实 CLI `--help` 列出本文命令。
 
-开发者[原报告](../../../任务工具/docs/change/2026-10-19_change_task-authority.md)记录 49 项开发单测及隔离 timer 回放通过；[固定测试原报告](../../../测试/docs/change/2026-10-19_change_role-authority-split-validation.md)承载其实际运行与最终候选证据，当前正在整理；独立验收尚未给终验结论。新增策划及后续需求路由按[方案补充第 11 节](../../../项目管理/docs/design/2026-10-19_design_role-authority-split.md#11-用户新增决定后续需求先由独立策划形成产品方案)和[标准 v2](../../../验收/docs/acceptance/2026-10-19_role-authority-split-criteria.md)同步，只影响协作 C8，不增加 CLI 字段或改代码标准。
+开发者[原报告](../../../任务工具/docs/change/2026-10-19_change_task-authority.md)记录 49 项开发单测及隔离 timer 回放通过；[固定测试原报告](../../../测试/docs/change/2026-10-19_change_role-authority-split-validation.md)承载其实际运行与最终候选证据，当前正在整理；独立验收尚未给终验结论。新增策划及后续需求路由按[方案补充第 11 节](../../../../docs/design/2026-10-19_design_role-authority-split.md#11-用户新增决定后续需求先由独立策划形成产品方案)和[标准 v2](../../../验收/docs/acceptance/2026-10-19_role-authority-split-criteria.md)同步，只影响协作 C8，不增加 CLI 字段或改代码标准。
 
 新增策划路由后，本角色最后核对 21 份本阶段文件均在 Section 1：272 个本地链接/锚点无缺失，限定路径 diff 检查通过，内置边界 Markdown/YAML 的 5 项范围一致。未重跑源码全套测试。
 

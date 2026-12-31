@@ -48,4 +48,4 @@ events:
 
 普通组员不调度同事；组长不模拟他人、不改组员文件、不继承他人边界。组内没有 Model、公开契约、私有 common 或 `common/shared/` 共享写权限。成员按已接受的角色定义计算，重复启动相同 `roleId` 不增加组员。新角色提案先核对现有有效客户授权或明确批准配置的覆盖范围，未覆盖时才请求客户授权，之后由 Governance 建卡和边界。
 
-文档一致性核对和三项独立只读情境判断通过，详见[测试报告](../../../测试/docs/change/2026-10-14_change_group-leadership-validation.md)。官方 `quick_validate.py` 因缺少 PyYAML 未能运行；Ruby YAML 与文档检查通过。本轮未验证组长 CLI 行为、真实组员启动、实际会议或运行时权限防护。当前功能说明见[平级角色与组内协作](../feature/role-groups.md)，方案见[项目管理方案](../../../项目管理/docs/design/2026-10-14_design_group-leadership.md)。
+文档一致性核对和三项独立只读情境判断通过，详见[测试报告](../../../测试/docs/change/2026-10-14_change_group-leadership-validation.md)。官方 `quick_validate.py` 因缺少 PyYAML 未能运行；Ruby YAML 与文档检查通过。本轮未验证组长 CLI 行为、真实组员启动、实际会议或运行时权限防护。当前功能说明见[平级角色与组内协作](../feature/role-groups.md)，方案见[项目管理方案](../../../../docs/design/2026-10-14_design_group-leadership.md)。

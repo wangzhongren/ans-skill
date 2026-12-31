@@ -1,6 +1,6 @@
 # Project–Worker Coordination Table
 
-Use with [project-role.md](project-role.md) (only when the team plan establishes that role) and [scheduler.md](scheduler.md). The table is a shared view of stage tasks, not a new source of permissions.
+Read the leader’s [technical design](project-role.md) and [scheduling rules](scheduler.md). The table summarizes stage tasks and grants no permissions.
 
 ## One Task Record, One Writer
 
@@ -13,7 +13,7 @@ Each new task has one approved, Git-readable `docs/scheduling/<task-id>.md` docu
 | Change history | Ordered reports, issues, revisions and verification results |
 | Fixed machine block | Exact plan/state and hash-linked events for `task_ops`; users do not edit it |
 
-`task_ops` is the sole writer of global records. The scheduler controls planning/dispatch operations; independent acceptance supplies criteria and acceptance conclusions with a separate credential. All operations serialize through the same locked store. Every worker sends actual progress, blockers and original evidence directly to the scheduler. The scheduler reports consolidated per-role workflow status and customer-decision items to [Communication](communication-role.md); Communication relays customer decisions back, and workers do not contact the customer directly. The customer-facing context loads only Communication; Communication starts the Planning, People Operations, Scheduler and Independent Acceptance contexts as separate subagents, and worker roles are started only through the Scheduler. Roles do not edit one another's reports or manually change global records; group is classification only. Include the task document in the accepted scheduler boundary. This reference grants no permission. Git carries committed plans and history; local locks and full check logs under `.ans/runtime/` do not travel. After moving checkouts, reconcile active workers and rerun missing evidence before dependent dispatch.
+`task_ops` writes each task record under a lock. The leader schedules members and relays user decisions. An independent member provides acceptance criteria and verdicts using a separate credential. Keep committed plans and history in Git. Local locks and check logs under `.ans/runtime/` stay on the original machine. Reconcile active assignments and rerun missing checks after moving a checkout.
 
 ## Table Columns
 
@@ -29,7 +29,7 @@ Keep current attempt and last-updated time in the underlying state. Long explana
 
 ## Separate States from Events
 
-Reuse the scheduler states: `pending`, `ready`, `running`, `awaiting-verification`, `verified`, `failed`, `blocked`, and `cancelled`. Distinguish pending dependencies from intervention-required blocks with a reason field.
+Reuse the leader states: `pending`, `ready`, `running`, `awaiting-verification`, `verified`, `failed`, `blocked`, and `cancelled`. Distinguish pending dependencies from intervention-required blocks with a reason field.
 
 Event kinds include `assigned`, `started`, `progress`, `issue-reported`, `implementation-reported`, `verification-passed`, `verification-failed`, `requirement-change-proposed`, `requirement-change-accepted`, `design-revised`, `revision-acknowledged`, `evidence-invalidated`, `resumed`, and `cancelled`.
 
@@ -39,7 +39,7 @@ Event kinds include `assigned`, `started`, `progress`, `issue-reported`, `implem
 
 The [task operations CLI](task-operations.md) implements the core single-writer protocol locally. It is not an autonomous agent service or a filesystem sandbox.
 
-1. **Plan:** `schemaVersion`, stable `taskId`, `planRevision`, and the nodes defined in scheduler.md. Requirement and design references include actual document paths and immutable revision/hash; R2/D3 labels alone are not proof of identity.
+1. **Plan** records `schemaVersion`, stable `taskId`, `planRevision`, the requirement and design paths, versions and hashes. A modular node selects `roleId`, `moduleId`, `featureId` and exact `writeSet` paths. See [task operations](task-operations.md).
 2. **State header:** `schemaVersion`, `taskId`, `planRevision`, increasing `stateRevision`, `lastEventSeq`, and timezone-aware `updatedAt`.
 3. **Node state:** `nodeId`, `roleId`, `attemptId`, assigned worker identity when present, status/reason, assigned requirement/design/boundary revisions, worker-acknowledged revisions, latest report ID/summary, next action/responsible party, artifact/evidence links, and candidate identity when available. Use explicit empty values for unknown evidence.
 4. **Event:** unique `eventId`, increasing `seq`, task/node/attempt identity as applicable, reporting role, timezone-aware `reportedAt` and `receivedAt`, kind, summary, report/approval/evidence references, and accepted changes with before/after revisions and affected state fields. Include enough information to reconcile an interrupted update. The project writer assigns sequence order; worker clocks do not decide which report wins.
@@ -61,9 +61,9 @@ The current environment check uses the same project cwd and merged environment a
 Each report includes a unique `reportId`, task/node/attempt IDs, role and worker identity, the requirement/design/boundary revisions actually used, report kind, concise summary, changed paths and candidate identity where relevant, artifact/test evidence, and any requested help or next action.
 
 1. Check assignment identity, authority, attempt, revisions and actual artifacts before applying feedback. A repeated report ID is acknowledged without duplicating the state change. A delayed old-attempt or old-design report remains historical and cannot overwrite the current row or mark it complete.
-2. An eligible implementation-completion report moves the node to `awaiting-verification`. Only a current pass from independent acceptance can record `verified`; the scheduler cannot verify its own dispatch. Rework remains incomplete; insufficient evidence stays awaiting verification. An issue may mean blocked or failed; it never itself grants a scope change.
+2. An eligible implementation-completion report moves the node to `awaiting-verification`. Only a current pass from independent acceptance can record `verified`; the leader cannot verify its own dispatch. Rework remains incomplete; insufficient evidence stays awaiting verification. An issue may mean blocked or failed; it never itself grants a scope change.
 3. Acknowledge accepted or rejected feedback with report ID, resulting state revision, current assignment revisions and next action. The worker does not assume a sent message or proposed change was accepted. If acknowledgment is missing, query/resend the same report ID instead of inventing a new completion event.
-4. Each role reports meaningful milestones, blocks, design discrepancies and handoffs directly to the scheduler, with original evidence. Routine tool calls do not require updates. The scheduler reports concise project-wide summaries to Communication, which relays them to the customer, rather than exposing every worker message.
+4. Members report milestones, blockers, design discrepancies and original evidence directly to the leader. The leader summarizes outcomes and outstanding decisions for the user.
 
 ## Requirement and Design Revision Flow
 

@@ -47,4 +47,4 @@ flowchart TD
 
 ## 历史
 
-- 2026-10-16 · 五组边界副本内容一致、十个失配例被拒绝、同步更新正例通过；检查范围与限制见[独立测试报告](../../../测试/docs/change/2026-10-16_change_boundary-yaml-validation.md)。依据[项目管理方案](../../../项目管理/docs/design/2026-10-16_design_boundary-yaml.md)，规范改动见[变更记录](../change/2026-10-16_change_boundary-yaml.md)。该报告不证明 CLI 或文件系统权限拦截行为。
+- 2026-10-16 · 五组边界副本内容一致、十个失配例被拒绝、同步更新正例通过；检查范围与限制见[独立测试报告](../../../测试/docs/change/2026-10-16_change_boundary-yaml-validation.md)。依据[项目管理方案](../../../../docs/design/2026-10-16_design_boundary-yaml.md)，规范改动见[变更记录](../change/2026-10-16_change_boundary-yaml.md)。该报告不证明 CLI 或文件系统权限拦截行为。

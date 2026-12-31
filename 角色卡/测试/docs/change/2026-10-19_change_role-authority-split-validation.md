@@ -21,7 +21,7 @@ events:
 
 # 角色分权 CLI 的独立验证
 
-本记录由固定【测试】上下文维护。依据[分权方案](../../../项目管理/docs/design/2026-10-19_design_role-authority-split.md)、[独立验收标准](../../../验收/docs/acceptance/2026-10-19_role-authority-split-criteria.md)及[项目法案](../../../项目管理/docs/project-rules.md)。受测功能由[任务工具](../../../任务工具/feature-map.md)与[技能规范](../../../技能规范/docs/feature/role-authority-split.md)维护；测试导航见[本角色导航](../../feature-map.md)。
+本记录由固定【测试】上下文维护。依据[分权方案](../../../../docs/design/2026-10-19_design_role-authority-split.md)、[独立验收标准](../../../验收/docs/acceptance/2026-10-19_role-authority-split-criteria.md)及[项目法案](../../../../docs/history/project-rules-v4.md)。受测功能由[任务工具](../../../任务工具/feature-map.md)与[技能规范](../../../技能规范/docs/feature/role-authority-split.md)维护；测试导航见[本角色导航](../../feature-map.md)。
 
 已确认范围包含独立测试文件 `scripts/tests/test_role_authority_flow.py`，通过 Python 子进程调用 `scripts/task_ops.py --root <临时项目> --task <id> <command> --request -`；不复用开发者 `operate()` helper。临时凭证仅用于夹具，不用于真实仓库任务。
 
@@ -109,9 +109,9 @@ Dashboard 独立部署检查使用 [dashboard_smoke.py](/tmp/ans-independent-qa-
 | `角色卡/任务工具/docs/feature/task-authority.md` | 当前状态为 verified，引用固定测试与独立验收结果；原独立凭证、预检、三结论、证据与历史限制说明保留 |
 | `角色卡/任务工具/feature-map.md` | 导航补实际 QA/验收结果，仍说明开发单测不等于固定测试/验收 |
 | `角色卡/任务工具/memo.md` | 续接线索引用201回归/25真实CLI与标准v2 pass，保留旧JSON、环境、真实凭证和职责限制 |
-| `角色卡/项目管理/docs/architecture.md` | 把待验证状态收尾为实际 QA/验收引用，不把引用写成 PM 自己执行测试；角色路线和现有技术范围保留 |
-| `角色卡/项目管理/feature-map.md` | 本轮方案入口补已交付原报告与通过结果 |
-| `角色卡/项目管理/memo.md` | 记录当前通过事实及仍由测试/验收处理清单引用，不新增PM实施或验收职责 |
+| `docs/history/architecture.md` | 把待验证状态收尾为实际 QA/验收引用，不把引用写成 PM 自己执行测试；角色路线和现有技术范围保留 |
+| `原项目管理功能导航` | 本轮方案入口补已交付原报告与通过结果 |
+| `docs/history/project-management.md#工作备忘` | 记录当前通过事实及仍由测试/验收处理清单引用，不新增PM实施或验收职责 |
 
 六文件的旧/新 SHA-256 完整映射见 [metadata-changes-before-refresh.json](/tmp/ans-independent-qa-20261019/metadata-changes-before-refresh.json)。旧清单保存的是哈希，不是这六份旧文件的全文；因此此处**不能声称已逐句重建旧新 diff**。可直接核对的证据是精确六文件集合、其余190输入不变、当前语义/链接与原受验行为一致，以及各原固定 owner 报告其修改限状态/引用。任务工具日期版 change 报告也仅引用真实原结果，已只读核对，但它原本不在196输入集合中，继续排除。
 

@@ -5,7 +5,7 @@
 - 计划日期：2026-11-03
 - 性质：团队计划、授权与证据接收记录。本文件不是策划方案、不是实施方案、不是闸门 1/2 客户确认记录、不是验收标准或验收结论；只写在统筹 `docs/scheduling/` 条件目录内。本文件不修改 `SKILL.md`、`README.md`、`references/`、角色卡、边界、代码或测试。
 - 基线：仓库 `main`，HEAD `98c3e8b910574ad66c42443ac0f66da50b7d921b`。计划写盘前工作区只有四个未跟踪文件：沟通记录、原统筹候选计划、P1、P1 复核记录；本计划写盘后新增本文件。
-- 实施基线：`角色卡/策划/docs/design/2026-11-03_design_four-work-types.md`（P1，912 行，SHA-256 `1ab5e0593f0c92e5389deefdcea7c2c324cd3de44fec387c0e945a2634f3daab`）。该哈希在计划写盘前重新计算并与沟通记录、复核记录一致。
+- 实施基线：`docs/planning/2026-11-03_design_four-work-types.md`（P1，912 行，SHA-256 `1ab5e0593f0c92e5389deefdcea7c2c324cd3de44fec387c0e945a2634f3daab`）。该哈希在计划写盘前重新计算并与沟通记录、复核记录一致。
 
 ## 0. 结论摘要
 
@@ -176,12 +176,12 @@
 | A4 | `references/acceptance-role.md` | 有（同上） | 修改 | 四类工作验收基线；修复的缺陷基线；转换时证据失效；发现问题只报告、不分类/不扩大；链接单一来源。 |
 | A5 | `references/authority-matrix.md` | 有（同上） | 修改（摘要文字） | 四类工作与闸门摘要；不新增权限；明确统筹仍是唯一调度口、修复是窄例外。 |
 | A6 | `references/governance-changelog.md` | 有（同上） | 追加 | 记录本轮四类工作模型、P1 原样实施、写集、边界缺口、D1–D3 披露、未新增角色/权限、未修改程序权限。 |
-| A14 | `角色卡/统筹调度/role-card.md` | 有（同上） | 修改 | 四类工作判断/修复窄通道/转换记录/闸门职责摘要；链接单一来源。 |
-| A15 | `角色卡/统筹调度/changelog.md` | 有（同上） | 追加 | 本角色治理变更记录。 |
+| A14 | `原统筹调度角色卡` | 有（同上） | 修改 | 四类工作判断/修复窄通道/转换记录/闸门职责摘要；链接单一来源。 |
+| A15 | `docs/history/scheduling.md#变更记录` | 有（同上） | 追加 | 本角色治理变更记录。 |
 | A16 | `角色卡/验收/role-card.md` | 有（同上） | 修改 | 四类工作验收基线与转换失效；不发明标准；链接单一来源。 |
 | A17 | `角色卡/验收/changelog.md` | 有（同上） | 追加 | 本角色治理变更记录。 |
-| A18 | `角色卡/策划/role-card.md` | 有（同上） | 修改 | 变更/重构方案与原要求/结构判断；修复不默认经过策划；链接单一来源。 |
-| A19 | `角色卡/策划/changelog.md` | 有（同上） | 追加 | 本角色治理变更记录。 |
+| A18 | `原策划角色卡` | 有（同上） | 修改 | 变更/重构方案与原要求/结构判断；修复不默认经过策划；链接单一来源。 |
+| A19 | `docs/history/planning.md#变更记录` | 有（同上） | 追加 | 本角色治理变更记录。 |
 | A21 | `角色卡/技能规范/changelog.md` | 有（同上） | 追加 | 记录技能规范本轮修改；替代未授权的 S15 变更记录。 |
 | A26 | `角色卡/招募/memo.md` | 有（同上） | 可选更新 | 路径已授权，但文件当前不存在；人事可按需创建/更新治理 memo，不强制、不承载角色定义或任务状态。 |
 
@@ -199,8 +199,8 @@
 | A20 | `角色卡/技能规范/role-card.md` | 有 | P1 标推荐，依赖 A7 的 `references/work-types.md`。 | 本轮不修改（A7 不实施）。 |
 | A22 | `角色卡/验收/boundary.md` | 有 | O8：加入本轮 B1/B2 精确路径。 | 本轮不修改；验收只做聊天复核并披露缺口。 |
 | A23 | `角色卡/验收/boundary.yaml` | 有 | 与 A22 同步。 | 本轮不修改。 |
-| A24 | `角色卡/项目管理/boundary.md` | 有 | PM1：重构实现层结构设计路径。 | 本轮不修改；项目管理不建立、不参与。 |
-| A25 | `角色卡/项目管理/boundary.yaml` | 有 | 与 A24 同步。 | 本轮不修改。 |
+| A24 | `原项目管理边界说明` | 有 | PM1：重构实现层结构设计路径。 | 本轮不修改；项目管理不建立、不参与。 |
+| A25 | `原项目管理边界 YAML` | 有 | 与 A24 同步。 | 本轮不修改。 |
 
 ### 3.6 验收
 
@@ -222,10 +222,10 @@
 | 角色/编号 | 路径 | 本轮状态 | 说明 |
 | --- | --- | --- | --- |
 | 沟通 C1 | `docs/communication/2026-11-03_communication_four-work-types.md` | 由沟通在其默认范围记录 | 记录客户选择、实施原话、闸门 2 确认（如取得）、缺口和交付说明；不由统筹写。 |
-| 策划 P1 | `角色卡/策划/docs/design/2026-11-03_design_four-work-types.md` | 已存在；本轮不改 | P1 是实施基线，按哈希冻结；不改状态字段。 |
-| 策划 P2 | `角色卡/策划/docs/design/2026-11-03_review_four-work-types.md` | 已存在；本轮不改 | 复核记录只作披露依据，不是实施源。 |
-| 策划 P3 | `角色卡/策划/memo.md` | 本轮不改 | 策划不参与本轮实施。 |
-| 项目管理 PM1 | `角色卡/项目管理/docs/design/2026-11-03_design_four-work-types-structure.md` | 本轮不实施 | 项目管理角色未建立；本轮重构实现层结构设计不需要。 |
+| 策划 P1 | `docs/planning/2026-11-03_design_four-work-types.md` | 已存在；本轮不改 | P1 是实施基线，按哈希冻结；不改状态字段。 |
+| 策划 P2 | `docs/planning/2026-11-03_review_four-work-types.md` | 已存在；本轮不改 | 复核记录只作披露依据，不是实施源。 |
+| 策划 P3 | `docs/history/planning.md#工作备忘` | 本轮不改 | 策划不参与本轮实施。 |
+| 项目管理 PM1 | `docs/design/2026-11-03_design_four-work-types-structure.md` | 本轮不实施 | 项目管理角色未建立；本轮重构实现层结构设计不需要。 |
 | 测试 T1 | 无 | 不改 | 本轮不修改代码或测试；只做文档检查。 |
 
 ### 3.9 写集不重叠核对
@@ -234,7 +234,7 @@
 | --- | --- |
 | 技能规范写集与人事写集是否有同一文件 | 无。技能规范写 S1/S2/S3/S4/S5/S6/S7/S8/S9/S10；人事写 A1–A6、A14–A19、A21（可选 A26）。 |
 | `references/scheduler.md` 归属 | 人事（A3）；技能规范不写。 |
-| `角色卡/统筹调度/role-card.md` 归属 | 人事（A14）；统筹本人不写自己的角色定义。 |
+| `原统筹调度角色卡` 归属 | 人事（A14）；统筹本人不写自己的角色定义。 |
 | `角色卡/技能规范/changelog.md` 与 `角色卡/技能规范/memo.md` | 分别是人事 A21 与技能规范 S10，两个不同文件，无重叠。 |
 | `references/workflow.md` 与角色定义类参考 | 技能规范 S4 写详细规则；人事 A1–A5 只写摘要并链接，不复制；无同一文件双写。 |
 | 代码/测试 | 无任何代码或测试文件进入本轮写集。 |
@@ -399,9 +399,9 @@ P1 的修复窄通道要跳过闸门 1/2，而现行文件仍有绝对闸门表�
 
 | P1 编号 | 路径 | 当前 Section 1 | 本轮状态 | 执行角色 | 说明 |
 | --- | --- | --- | --- | --- | --- |
-| P1 | `角色卡/策划/docs/design/2026-11-03_design_four-work-types.md` | 有 | 不适用/不改 | 策划 | 实施基线，哈希冻结；不改状态字段。 |
-| P2 | `角色卡/策划/docs/design/2026-11-03_review_four-work-types.md` | 有 | 不适用/不改 | 策划 | 复核记录；只作披露依据。 |
-| P3 | `角色卡/策划/memo.md` | 有 | 不适用/不改 | 策划 | 本轮策划不参与实施。 |
+| P1 | `docs/planning/2026-11-03_design_four-work-types.md` | 有 | 不适用/不改 | 策划 | 实施基线，哈希冻结；不改状态字段。 |
+| P2 | `docs/planning/2026-11-03_review_four-work-types.md` | 有 | 不适用/不改 | 策划 | 复核记录；只作披露依据。 |
+| P3 | `docs/history/planning.md#工作备忘` | 有 | 不适用/不改 | 策划 | 本轮策划不参与实施。 |
 | S1 | `SKILL.md` | 有 | 核心实施 | 技能规范 | 四类工作摘要、修复窄通道、转换、固定角色、不变量；D3 最小措辞。 |
 | S2 | `SKILL.zh.md` | 有 | 核心实施 | 技能规范 | 中文入口同步。 |
 | S3 | `README.md` | 有 | 推荐同步 | 技能规范 | P1 O12 推荐；可延后并披露。 |
@@ -430,18 +430,18 @@ P1 的修复窄通道要跳过闸门 1/2，而现行文件仍有绝对闸门表�
 | A11 | `角色卡/governance-boundary.yaml` | 有 | 条件项 | 人事 | 与 A10 同步；本轮不改。 |
 | A12 | `角色卡/技能规范/boundary.md` | 有 | 条件项 | 人事 | 边界批次；本轮不改。 |
 | A13 | `角色卡/技能规范/boundary.yaml` | 有 | 条件项 | 人事 | 与 A12 同步；本轮不改。 |
-| A14 | `角色卡/统筹调度/role-card.md` | 有 | 核心实施 | 人事 | 四类工作判断/修复/转换职责摘要。 |
-| A15 | `角色卡/统筹调度/changelog.md` | 有 | 核心实施 | 人事 | 追加。 |
+| A14 | `原统筹调度角色卡` | 有 | 核心实施 | 人事 | 四类工作判断/修复/转换职责摘要。 |
+| A15 | `docs/history/scheduling.md#变更记录` | 有 | 核心实施 | 人事 | 追加。 |
 | A16 | `角色卡/验收/role-card.md` | 有 | 核心实施 | 人事 | 四类验收基线与转换失效。 |
 | A17 | `角色卡/验收/changelog.md` | 有 | 核心实施 | 人事 | 追加。 |
-| A18 | `角色卡/策划/role-card.md` | 有 | 核心实施 | 人事 | 变更/重构方案与原要求/结构判断。 |
-| A19 | `角色卡/策划/changelog.md` | 有 | 核心实施 | 人事 | 追加。 |
+| A18 | `原策划角色卡` | 有 | 核心实施 | 人事 | 变更/重构方案与原要求/结构判断。 |
+| A19 | `docs/history/planning.md#变更记录` | 有 | 核心实施 | 人事 | 追加。 |
 | A20 | `角色卡/技能规范/role-card.md` | 有 | 条件项 | 人事 | 依赖 A7；本轮不改。 |
 | A21 | `角色卡/技能规范/changelog.md` | 有 | 核心实施 | 人事 | 追加；替代 S15。 |
 | A22 | `角色卡/验收/boundary.md` | 有 | 条件项 | 人事 | O8 B1/B2；本轮不改。 |
 | A23 | `角色卡/验收/boundary.yaml` | 有 | 条件项 | 人事 | 与 A22 同步；本轮不改。 |
-| A24 | `角色卡/项目管理/boundary.md` | 有 | 条件项 | 人事 | PM1；本轮不改。 |
-| A25 | `角色卡/项目管理/boundary.yaml` | 有 | 条件项 | 人事 | 与 A24 同步；本轮不改。 |
+| A24 | `原项目管理边界说明` | 有 | 条件项 | 人事 | PM1；本轮不改。 |
+| A25 | `原项目管理边界 YAML` | 有 | 条件项 | 人事 | 与 A24 同步；本轮不改。 |
 | A26 | `角色卡/招募/memo.md` | 有 | 可选 | 人事 | 文件当前不存在；可按需创建/更新 memo。 |
 | B1 | `角色卡/验收/docs/acceptance/2026-11-03_four-work-types-criteria.md` | 无 | 条件项 | 验收 | O8；本轮不写。 |
 | B2 | `角色卡/验收/docs/acceptance/2026-11-03_four-work-types-result.md` | 无 | 条件项 | 验收 | O8；本轮不写。 |
@@ -449,7 +449,7 @@ P1 的修复窄通道要跳过闸门 1/2，而现行文件仍有绝对闸门表�
 | L1 | `docs/scheduling/2026-11-03_p1-direct-implementation.md` | 有 | 核心实施 | 统筹 | 本计划。 |
 | L2 | `docs/scheduling/` 后续调度记录 | 有 | 后续按需 | 统筹 | 停止/转换/证据/放行记录。 |
 | C1 | `docs/communication/2026-11-03_communication_four-work-types.md` | 有 | 沟通记录 | 沟通 | 客户选择、实施原话、闸门 2 确认/缺口。 |
-| PM1 | `角色卡/项目管理/docs/design/2026-11-03_design_four-work-types-structure.md` | 无 | 条件项 | 项目管理（未建立） | 本轮不实施。 |
+| PM1 | `docs/design/2026-11-03_design_four-work-types-structure.md` | 无 | 条件项 | 项目管理（未建立） | 本轮不实施。 |
 | T1 | 无 | — | 不适用/不改 | 测试 | 本轮不改代码/测试。 |
 
 **P1 9.9 明确不修改的文件：** `references/planning-proposal-review.md`、`references/team-formation.md`、`references/testing.md`、`references/evidence.md`、`references/coordination.md`、`references/task-operations.md`、`references/meeting.md`、`references/shared-directories.md`、`references/architecture.md`、`references/built-in-boundary.md`/`.yaml`、全部 `角色卡/*/boundary.md`/`.yaml`（A12/A13/A22–A25 是未实施的条件项，本轮同样不改）、`scripts/`、`test/`、`dashboard/`、`assets/`、`doc/`、`.ans/`、已安装技能副本：本轮均不改。
@@ -463,7 +463,7 @@ P1 的修复窄通道要跳过闸门 1/2，而现行文件仍有绝对闸门表�
 - 验收结论：**聊天复核通过（非正式 B1/B2）**；A9 pass、A12 指定清单 pass。
 - 补证记录：人事 `references/governance-changelog.md` 的 D3 表 + 残留清单；`references/communication-role.md:74` 已加最小限定；`references/scheduler.md:3/19`、`references/authority-matrix.md:30` 保留未改写并附理由；`SKILL.md:21` 已加限定并由技能规范 memo 的 D3 表覆盖。
 - 继续披露的缺口：D1 非窄修复无路径；D2 修复基线“已接受”未定义；闸门 2 未逐项单独确认；GAP-1/2/3/5；P1 文件仍为 draft；无正式 B1/B2 或正式验收结论。
-- 非阻断建议：`references/documentation.md:51`（可选 `角色卡/统筹调度/role-card.md:6`）可补登记到残留清单；不影响聊天复核通过，未要求 P1 内容返工。
+- 非阻断建议：`references/documentation.md:51`（可选 `原统筹调度角色卡:6`）可补登记到残留清单；不影响聊天复核通过，未要求 P1 内容返工。
 - 放行状态：**按聊天复核通过记录放行（非正式 B1/B2）**；未使用 `task_ops`（本仓库没有 `.ans/project.json`）；不宣称正式验收通过，不生成 B1/B2 或验收凭证。
 - 责任边界：本记录由统筹依据验收聊天结论追加，不替代验收结论本身；验收结论由独立验收给出，统筹只消费匹配当前候选的聊天结论，不修改结论。
 - 与第 1.4、6 节的关系：闸门 2 未逐项单独确认的缺口仍按原文披露，本记录不把本计划角色指派写成已确认的闸门 2，也不关闭该缺口；第 1.4、6 节的最小路径和停止条件继续作为治理记录保留。本记录只记录验收时点的实际状态：实施已产生上述候选的 23 个修改文件和 5 个未跟踪输入。

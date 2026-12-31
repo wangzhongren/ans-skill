@@ -44,7 +44,12 @@ class TaskOpsTests(unittest.TestCase):
    state=self.state(request['nodeId']);approval=self.op('status')['state']['planAcceptance']
    request={'stateRevision':self.op('status')['state']['stateRevision'],'attemptId':state['attemptId'],'candidate':state['currentCandidate'],'criteriaVersion':approval['criteria']['version'],'criteriaSha256':approval['criteria']['sha256'],'verdict':'pass','summary':'independent stage acceptance','criteriaResults':[{'criterionId':'C1','verdict':'pass','evidence':[{'kind':'report','reportId':state.get('latestReport',{}).get('reportId')}]}],**request}
   return operate(self.root,self.task,command,request)
- def accept_plan(self):
+ def brief(self):
+  version=self.op('status')['state']['planRevision']
+  board=self.op('whiteboard',{'schedulerToken':self.scheduler,'problem':'Fixture output needs updating','solution':'Update A and test B'})
+  return self.op('record-briefing',{'schedulerToken':self.scheduler,'planRevision':version,'whiteboardSha256':board['whiteboardSha256'],'reference':'Isolated walkthrough fixture'})
+ def accept_plan(self, brief=True):
+  if brief and not self.op('status')['state']['whiteboardCurrent']:self.brief()
   return self.op('accept-plan',{'stateRevision':self.op('status')['state']['stateRevision'],'planRevision':Store(self.root,self.task).load()['plan']['planRevision'],'criteria':{'path':'docs/criteria.md','version':'C1','sha256':file_hash(self.root,'docs/criteria.md'),'criterionIds':['C1']},'customerApproval':{'source':'isolated fixture operator','reference':'explicit unittest fixture scope'},'requiredNodes':['a','b'],'independentTests':[{'nodeId':'b','covers':['a']}]})
  def state(self,n='a'):return next(x for x in self.op('status')['state']['nodes'] if x['nodeId']==n)
  def dispatch(self,n='a'):
@@ -53,6 +58,37 @@ class TaskOpsTests(unittest.TestCase):
   self.op('run-check',{**a,'checkId':'ok'})
   self.op('report',{**a,'reportId':report,'kind':'complete','summary':'done','changedPaths':['src/'+a['nodeId']+'.py']})
   self.op('verify',{'nodeId':a['nodeId']})
+ def test_whiteboard_required_for_each_plan_and_pinned_to_presented_content(self):
+  self.task='walkthrough';self.plan['taskId']=self.task;self.initialize(accept=False)
+  self.accept_plan(brief=False)
+  with self.assertRaisesRegex(Rejected,'whiteboard'):self.dispatch()
+  req={'schedulerToken':self.scheduler,'problem':'Input was lost','solution':'Save before leaving','solutionType':'design'}
+  for missing in ('problem','solution','schedulerToken'):
+   with self.assertRaises(Rejected):self.op('whiteboard',{k:v for k,v in req.items() if k!=missing})
+  with patch('webbrowser.open_new_tab',return_value=True):
+   result=self.op('open-whiteboard',req)
+  self.assertNotIn(self.scheduler,(self.root/result['whiteboard']).read_text(encoding='utf8'))
+  with self.assertRaisesRegex(Rejected,'whiteboard'):self.dispatch()
+  receipt=dict(schedulerToken=self.scheduler,planRevision=1,whiteboardSha256=result['whiteboardSha256'],reference='Fixture discussion #1')
+  for invalid in [dict(reference=' '),dict(reference='<reference>'),dict(whiteboardSha256='wrong'),dict(planRevision=2),dict(schedulerToken=self.acceptance)]:
+   with self.assertRaises(Rejected):self.op('record-briefing',{**receipt,**invalid})
+  self.op('record-briefing',receipt)
+  self.assertTrue(self.op('status')['state']['whiteboardCurrent'])
+  self.op('whiteboard',{**req,'solution':'Save on every edit'})
+  self.assertFalse(self.op('status')['state']['whiteboardCurrent'])
+  with self.assertRaisesRegex(Rejected,'whiteboard'):self.dispatch()
+  with self.assertRaises(Rejected):self.op('record-briefing',receipt)
+  self.brief()
+  self.put('docs/design.md','revised design')
+  self.assertFalse(self.op('status')['state']['whiteboardCurrent'])
+  self.op('revise',{'version':'D2','affected':['a'],'reason':'Adjust save policy'})
+  self.accept_plan(brief=False)
+  self.assertNotIn('whiteboardBriefing',self.op('status')['state'])
+  with self.assertRaisesRegex(Rejected,'whiteboard'):self.dispatch()
+  with self.assertRaises(Rejected):self.op('record-briefing',receipt)
+  self.brief()
+  self.assertTrue(self.dispatch()['attemptId'])
+
  def test_worker_cannot_self_verify_or_dispatch(self):
   a=self.dispatch();self.op('run-check',{**a,'checkId':'ok'});self.op('report',{**a,'reportId':'r','kind':'complete','summary':'done'})
   with self.assertRaises(Rejected):operate(self.root,self.task,'verify',{'nodeId':'a',**a})
@@ -193,7 +229,7 @@ class TaskOpsTests(unittest.TestCase):
   self.addCleanup(lambda:shutil.rmtree(second_root,ignore_errors=True))
   subprocess.run(['git','clone','-q',str(self.root),str(second_root)],check=True)
   self.task='local-task';self.plan['taskId']=self.task;self.initialize()
-  git(self.root,'add','--','docs/scheduling/local-task.md')
+  git(self.root,'add','--','docs/scheduling/local-task.md','docs/communication/whiteboards/local-task-r1.html')
   git(self.root,'commit','-qm','local task')
   remote_plan=json.loads(json.dumps(self.plan));remote_plan['taskId']='other-task'
   operate(second_root,'other-task','init',{'configPath':'.ans/project.json','approvedConfigSha256':file_hash(second_root,'.ans/project.json'),'plan':remote_plan})
@@ -226,7 +262,7 @@ class TaskOpsTests(unittest.TestCase):
  def test_git_checkout_crlf_keeps_the_same_task_history(self):
   document=Store(self.root,self.task).document
   document.write_bytes(document.read_bytes().replace(b'\n',b'\r\n'))
-  self.assertEqual(self.op('status')['state']['lastEventSeq'],2)
+  self.assertEqual(self.op('status')['state']['lastEventSeq'],3)  # init, walkthrough and acceptance
   self.dispatch()
   self.assertEqual(self.state()['status'],'running')
   self.assertNotIn(b'\r\n',document.read_bytes())
@@ -463,6 +499,7 @@ class TaskOpsTests(unittest.TestCase):
   self.initialize(accept=False)
   state=self.op('status')['state']
   self.op('accept-plan',{'stateRevision':state['stateRevision'],'planRevision':1,'criteria':{'path':'docs/criteria.md','version':'C1','sha256':file_hash(self.root,'docs/criteria.md'),'criterionIds':['C1']},'customerApproval':{'source':'fixture operator','reference':'three-stage dependency fixture'},'requiredNodes':['a','b','c'],'independentTests':[{'nodeId':'b','covers':['a']},{'nodeId':'c','covers':['a']}]})
+  self.brief()
   a=self.dispatch();self.complete(a);b=self.dispatch('b');self.complete(b,'b-done')
   c=self.dispatch('c');self.complete(c,'c-done')
   self.assertTrue(self.op('status')['state']['taskComplete'])

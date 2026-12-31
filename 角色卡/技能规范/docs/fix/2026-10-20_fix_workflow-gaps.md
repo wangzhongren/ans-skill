@@ -20,7 +20,7 @@ events:
 
 ## 已授权的规范同步
 
-客户已确认“确认，按方案完成修复和验证”，覆盖P1、D1-final-1、C1与QA-T1-draft-1。本角色据[D1第6节](../../../项目管理/docs/design/2026-10-20_design_workflow-fixes.md)仅同步以下11份获准文件：SKILL.md、SKILL.zh.md；references下bootstrap-workflow、role-card、module-boundary、task-operations、team-formation、api-spec、scheduler共7份Markdown；本角色当前[角色权责说明](../feature/role-authority-split.md)及本修复记录。
+客户已确认“确认，按方案完成修复和验证”，覆盖P1、D1-final-1、C1与QA-T1-draft-1。本角色据[D1第6节](../../../../docs/design/2026-10-20_design_workflow-fixes.md)仅同步以下11份获准文件：SKILL.md、SKILL.zh.md；references下bootstrap-workflow、role-card、module-boundary、task-operations、team-formation、api-spec、scheduler共7份Markdown；本角色当前[角色权责说明](../feature/role-authority-split.md)及本修复记录。
 
 规范现已明确默认feature-map/memo/functional-description、有依据适用或不适用的api-spec、完整roleDefinitions与精确requiredWorkDocuments只做预检、真实card/boundary父目录识别、交接前只读工具路由、精确任务文件交集和保护集合。根治理changelog从执行者交付物和目录树注释中移除，继续由团队组建独占；owner历史仍写自身docs。
 
@@ -44,7 +44,7 @@ events:
 
 本评估针对交接时漏掉角色自己的工作文档权限、任务工具拒绝已获准角色文档、普通 PATH 查询造成验收误失效三项实际摩擦。建议沿用现有任务工具与审核配置，但必须把“角色需要维护哪些文档”“谁授权这些路径”“本次任务实际能改哪些文件”分开说明。清单和预检不能变成新授权源。
 
-本文由固定技能规范角色撰写，仅修改本文件。源码基线由统筹指定为 `main d95d006`；没有修改 SKILL、references、角色定义、程序或测试，没有初始化任务，也没有安装或发布。本文形成时未收到 PM D1 正文，以下是对统筹转交提议的独立规范建议，不是 D1 审核结论。产品目标见[策划 P1](../../../策划/docs/design/2026-10-20_design_workflow-friction-product.md)，工具可行性由[任务工具 owner 评估](../../../任务工具/docs/fix/2026-10-20_fix_workflow-gaps.md)负责。本角色现有相关功能入口见[功能导航](../../feature-map.md)、[角色权责拆分说明](../feature/role-authority-split.md)和[法案与 memo 说明](../feature/project-rules-memo.md)；这些当前说明没有被本文提前改写。
+本文由固定技能规范角色撰写，仅修改本文件。源码基线由统筹指定为 `main d95d006`；没有修改 SKILL、references、角色定义、程序或测试，没有初始化任务，也没有安装或发布。本文形成时未收到 PM D1 正文，以下是对统筹转交提议的独立规范建议，不是 D1 审核结论。产品目标见[策划 P1](../../../../docs/planning/2026-10-20_design_workflow-friction-product.md)，工具可行性由[任务工具 owner 评估](../../../任务工具/docs/fix/2026-10-20_fix_workflow-gaps.md)负责。本角色现有相关功能入口见[功能导航](../../feature-map.md)、[角色权责拆分说明](../feature/role-authority-split.md)和[法案与 memo 说明](../feature/project-rules-memo.md)；这些当前说明没有被本文提前改写。
 
 ## 已有规则哪里不够清楚
 

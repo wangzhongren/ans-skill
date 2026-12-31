@@ -24,7 +24,7 @@ events:
 
 # 工作文档与实际执行环境修复的独立测试记录
 
-固定源【测试 / qa】依据客户“确认，按方案完成修复和验证”的实施授权、[D1-final-1](../../../项目管理/docs/design/2026-10-20_design_workflow-fixes.md)、[C1](../../../验收/docs/acceptance/2026-10-20_workflow-fixes-criteria.md)和[QA-T1](../design/2026-10-20_design_workflow-fixes-validation.md)实施。本角色只修改原独立测试文件及本报告，并按独立复制例外准备清单载荷；不兼副本Provider/test/验收，不改生产程序或治理内容。
+固定源【测试 / qa】依据客户“确认，按方案完成修复和验证”的实施授权、[D1-final-1](../../../../docs/design/2026-10-20_design_workflow-fixes.md)、[C1](../../../验收/docs/acceptance/2026-10-20_workflow-fixes-criteria.md)和[QA-T1](../design/2026-10-20_design_workflow-fixes-validation.md)实施。本角色只修改原独立测试文件及本报告，并按独立复制例外准备清单载荷；不兼副本Provider/test/验收，不改生产程序或治理内容。
 
 **源侧实际结果：独立CLI40项和完整发现236项全部通过，同一工具/测试候选前后未变。** 隔离Provider和test本人完成真实文档节点及八项正式检查，其中六组库存回归实际60方法通过；独立acceptance本人已最终verify通过，源QA只读确认revision19、两节点当前有效、taskComplete=true。旧188文件保全无变化，旧任务在原观察环境仍revision93有效。初始文案断言失败与沙箱端口错误均保留。本报告提供测试和保全事实，源修复整体最终验收由源独立验收判断。
 

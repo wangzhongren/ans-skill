@@ -5,9 +5,9 @@
 - 计划日期：2026-10-22
 - 依据：
   - 闸门 0 意图记录与闸门 1 方案确认：[docs/communication/2026-10-22_communication_planning-proposal-review.md](../communication/2026-10-22_communication_planning-proposal-review.md)（“## 闸门 1 方案确认”一节）
-  - 客户确认的策划方案 P1：[2026-10-22_design_planning-proposal-review.md](../../角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review.md)
+  - 客户确认的策划方案 P1：[2026-10-22_design_planning-proposal-review.md](../planning/2026-10-22_design_planning-proposal-review.md)
   - 客户约束：保持五个内置管理角色，不新增第六个角色；复核者为同一策划角色的独立只读上下文（闸门 1 推荐默认选项 1）
-  - 本角色写权：`角色卡/统筹调度/boundary.md` Section 1 的 `docs/scheduling/` 条件目录
+  - 本角色写权：`原统筹调度边界说明` Section 1 的 `docs/scheduling/` 条件目录
 - 性质：团队计划与闸门 2 角色指派建议；不是实施方案，不是实施授权。本计划只写 `docs/scheduling/`，不改角色卡、边界、`references/`、代码或测试。客户通过闸门 2 并给出明确实施指令后，各所有者才按本计划执行。
 - 候选基线：分支 `feat/planning-proposal-review`，HEAD `f92ff174`；本计划写盘前 `git status --porcelain -uall` 只有两份未跟踪依据文件（闸门记录、P1 方案）。实施后的候选快照由独立验收记录，不由本计划代替。
 
@@ -31,10 +31,10 @@
 | A3 | `references/planning-proposal-review.md` | **当前无所有者（新文件）** | 人事（先补边界，再创建） | 新建 | C2 |
 | A4 | `references/authority-matrix.md` | 人事（同上） | 人事 | 修改 | C3 |
 | A5 | `references/governance-changelog.md` | 人事（同上） | 人事 | 追加治理记录 | C1–C5 变更记录 |
-| A6 | `角色卡/策划/role-card.md` | 人事（同上） | 人事 | 修改 | C1 |
-| A7 | `角色卡/策划/boundary.md` | 人事（同上） | 人事 | 修改既有目录用途说明 | C4 |
-| A8 | `角色卡/策划/boundary.yaml` | 人事（同上） | 人事 | 同步 | C4 |
-| A9 | `角色卡/策划/changelog.md` | 人事（同上） | 人事 | 追加 | 角色变更记录 |
+| A6 | `原策划角色卡` | 人事（同上） | 人事 | 修改 | C1 |
+| A7 | `原策划边界说明` | 人事（同上） | 人事 | 修改既有目录用途说明 | C4 |
+| A8 | `原策划边界 YAML` | 人事（同上） | 人事 | 同步 | C4 |
+| A9 | `docs/history/planning.md#变更记录` | 人事（同上） | 人事 | 追加 | 角色变更记录 |
 | A10 | `角色卡/governance-boundary.md` | 人事（同上） | 人事 | 修改：加入 A3 精确路径 | A3 生效前提 |
 | A11 | `角色卡/governance-boundary.yaml` | 人事（同上） | 人事 | 同步：加入 A3 精确路径 | A3 生效前提 |
 | A12 | `角色卡/验收/boundary.md` | 人事（同上） | 人事 | 修改：加入 B1、B2 精确路径 | 验收证据前提 |
@@ -46,18 +46,18 @@
 | S2 | `references/proposal-review.md` | 技能规范（同上） | 技能规范 | 修改 | C5 |
 | S3 | `SKILL.md` | 技能规范（同上） | 技能规范 | 修改 | C3 |
 | S4 | `SKILL.zh.md` | 技能规范（同上） | 技能规范 | 修改 | C3 |
-| D1 | `角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review-walkthrough.md` | 策划（`角色卡/策划/boundary.md` 的 `角色卡/策划/docs/design/` 条件目录） | 策划作者上下文 | 新建（基于 P1 抽取的小型走查样本） | C6/C7 |
-| D2 | `角色卡/策划/docs/design/2026-10-22_review_planning-proposal-review-walkthrough.md` | 策划（同上） | 策划复核上下文 | 新建（复核记录） | C6/C7 |
+| D1 | `docs/planning/2026-10-22_design_planning-proposal-review-walkthrough.md` | 策划（`原策划边界说明` 的 `docs/planning/` 条件目录） | 策划作者上下文 | 新建（基于 P1 抽取的小型走查样本） | C6/C7 |
+| D2 | `docs/planning/2026-10-22_review_planning-proposal-review-walkthrough.md` | 策划（同上） | 策划复核上下文 | 新建（复核记录） | C6/C7 |
 | D3 | `docs/communication/2026-10-22_communication_planning-proposal-review-walkthrough.md` | 沟通默认写权 `docs/communication/` | 沟通 | 新建（走查材料包） | C6/C8 |
 | D4 | `docs/communication/2026-10-22_communication_planning-proposal-review.md` | 沟通默认写权 `docs/communication/` | 沟通 | 追加闸门 2 确认记录 | 闸门 2 |
-| E1 | `docs/scheduling/2026-10-22_planning-proposal-review.md` | 统筹（`角色卡/统筹调度/boundary.md` 的 `docs/scheduling/` 条件目录） | 统筹 | 本计划 | 团队计划 |
+| E1 | `docs/scheduling/2026-10-22_planning-proposal-review.md` | 统筹（`原统筹调度边界说明` 的 `docs/scheduling/` 条件目录） | 统筹 | 本计划 | 团队计划 |
 
 ### 2.2 覆盖结论与缺口
 
 1. **A3、B1、B2 当前没有 Section 1 所有者。** 按“缺权路径写入团队计划、交人事按确认计划补，不自行扩权”的要求：
    - A3 是 P1 第 9.4 节明确要新建的参考文件，客户已在闸门 1 确认由人事维护；需先把它加入 `角色卡/governance-boundary.md`/`.yaml`，再由人事创建。
    - B1、B2 是独立验收按 P1 第 10 节 C1–C10 写标准与结论所必需的精确路径；验收现有 Section 1 只列到历史报告，不包含本轮。需由人事在验收边界加入这两个精确单文件，验收才能写盘。P1 第 9.4 节没有列出这两个路径，这是本次团队计划发现的必要补权项，提交闸门 2 由客户确认。
-2. **D1、D2 不需要新增路径。** 它们落在既有 `角色卡/策划/docs/design/` 条件目录内；只需 A7/A8 把该目录用途扩展为包含“策划方案复核记录（含复核处置与走查记录）”。
+2. **D1、D2 不需要新增路径。** 它们落在既有 `docs/planning/` 条件目录内；只需 A7/A8 把该目录用途扩展为包含“策划方案复核记录（含复核处置与走查记录）”。
 3. **D3、D4 不需要新增路径。** 沟通默认写 `docs/communication/`，本仓库没有为沟通设项目角色卡或收窄边界；走查材料和闸门 2 确认记录都在该范围内。
 4. **除 A3 外，A1–A14 都已有唯一所有者，且都由人事治理边界授权**；A3 在 9.1 补入后取得唯一所有者。本次不新开 `角色卡/`、`references/` 目录级授权，只增加精确单文件或扩展既有目录用途。
 5. **技能规范 S1–S4 都已在 `角色卡/技能规范/boundary.md` Section 1 内**，无需边界变更。
@@ -94,10 +94,10 @@
 
 | 所有者 | 工作内容 | 相对工作量 | 预留与边界 |
 | --- | --- | --- | --- |
-| 人事 | 14 个治理/角色定义文件的修改或追加（A1–A14），含 1 个新参考文件 | M（一个边界批次 + 一个角色定义批次 + 一次一致性核对） | 只写 `角色卡/governance-boundary.*`、`角色卡/策划/*` 的治理资料、`角色卡/验收/*` 的治理资料、`references/` 中列明的角色定义类参考；不写验收报告或策划方案正文 |
+| 人事 | 14 个治理/角色定义文件的修改或追加（A1–A14），含 1 个新参考文件 | M（一个边界批次 + 一个角色定义批次 + 一次一致性核对） | 只写 `角色卡/governance-boundary.*`、`原策划角色资料` 的治理资料、`角色卡/验收/*` 的治理资料、`references/` 中列明的角色定义类参考；不写验收报告或策划方案正文 |
 | 技能规范 | 4 个共享文档修改（S1–S4） | S（一个批次） | 只写 `SKILL.md`、`SKILL.zh.md`、`references/documentation.md`、`references/proposal-review.md` |
 | 验收 | 写 B1 标准、B2 结果，按 P1 C1–C10 独立判断 | M（标准 + 结果 + T3 检查） | 只写 B1、B2；不写其他角色文档、不改角色定义、不改结论来源 |
-| 策划 | 走查样本 W1→W2→W3、复核处置；复核上下文写复核记录 | S（一次轻量走查 + 一次受影响部分再复核） | 只写 `角色卡/策划/docs/design/` 内的走查样本与复核记录；不改 P1 确认版本、不写角色定义 |
+| 策划 | 走查样本 W1→W2→W3、复核处置；复核上下文写复核记录 | S（一次轻量走查 + 一次受影响部分再复核） | 只写 `docs/planning/` 内的走查样本与复核记录；不改 P1 确认版本、不写角色定义 |
 | 沟通 | 闸门 2 确认记录；启动复核上下文；走查材料包；复核缺口样本 | S | 只写 `docs/communication/` |
 | 统筹 | 本计划、依赖协调、候选冻结与按验收结论放行 | S | 只写 `docs/scheduling/`；不改结论、不代写 |
 
@@ -210,10 +210,10 @@
 
 ### 9.3 策划边界：扩展既有目录用途
 
-- 文件：`角色卡/策划/boundary.md`、`角色卡/策划/boundary.yaml`、`角色卡/策划/changelog.md`。
-- 变更：把既有 `角色卡/策划/docs/design/` 条件目录的用途从“产品方案、架构设计、共有业务契约与可验收标准”扩展为“产品方案、架构设计、共有业务契约、可验收标准，以及策划方案复核记录（含复核处置与走查记录）”。不新增路径，不改变目录范围。
-- 命名：复核记录沿用 `YYYY-MM-DD_review_<topic>.md`；内置默认位置为 `docs/planning/`，本仓库为 `角色卡/策划/docs/design/`，不建立第二套并存路径。
-- 记录：`角色卡/策划/changelog.md` 追加本次用途说明变更。
+- 文件：`原策划边界说明`、`原策划边界 YAML`、`docs/history/planning.md#变更记录`。
+- 变更：把既有 `docs/planning/` 条件目录的用途从“产品方案、架构设计、共有业务契约与可验收标准”扩展为“产品方案、架构设计、共有业务契约、可验收标准，以及策划方案复核记录（含复核处置与走查记录）”。不新增路径，不改变目录范围。
+- 命名：复核记录沿用 `YYYY-MM-DD_review_<topic>.md`；内置默认位置为 `docs/planning/`，本仓库为 `docs/planning/`，不建立第二套并存路径。
+- 记录：`docs/history/planning.md#变更记录` 追加本次用途说明变更。
 - 前置：A7/A8 生效后，策划才能写 D1/D2；D1/D2 只能用于复核和走查，不能冒充客户确认或验收基线。
 
 ### 9.4 不需要边界变更的角色
@@ -230,7 +230,7 @@
 - `references/test-role.md`、`references/team-formation.md`、`references/built-in-boundary.md`、`references/built-in-boundary.yaml`：本计划不改。
   - 说明：`references/built-in-boundary.md` 的默认角色定义清单目前不含新的 A3；本仓库以 `角色卡/governance-boundary.md` 为生效覆盖。若客户或验收要求内置默认清单也完整，可在闸门 2 决定把 A3 精确路径加入内置边界（MD/YAML 两行同步），否则不影响本仓库写权。
 - `角色卡/招募/memo.md`：人事治理工作备忘录的路径已由 `角色卡/governance-boundary.md` Section 1 授权，但文件当前尚未创建；本计划不依赖它，也不要求本轮创建。人事完成本轮治理工作后可按角色规则更新自己的 memo；它只记续接线索和已核事实，不是任务状态、不是角色定义，也不替代团队计划或客户确认。
-- P1 方案正文 `角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review.md`：客户已确认版本，本次不改正文、不改版本标识；确认事实以 `docs/communication/` 的闸门 1 记录为准。走查使用 D1 样本，不修改 P1。
+- P1 方案正文 `docs/planning/2026-10-22_design_planning-proposal-review.md`：客户已确认版本，本次不改正文、不改版本标识；确认事实以 `docs/communication/` 的闸门 1 记录为准。走查使用 D1 样本，不修改 P1。
 - `scripts/`、`test/`、`dashboard/`、`site/`、构建配置、已安装技能副本、public 镜像：全部只读。
 
 ### 9.6 边界变更的共同约束
@@ -264,11 +264,11 @@
 | 节点 | 所有者 | 可观察交付 | 写入范围 | 前置依赖 | 验收证据 |
 | --- | --- | --- | --- | --- | --- |
 | N0 闸门 2 确认 | 沟通 → 客户 | 客户对角色指派和写集的确认记录 | `docs/communication/` | 本计划写盘、沟通提交 | 客户原话、确认时间、确认对象（本计划版本） |
-| N1a 边界批次 | 人事 | A10/A11、A12/A13、A7/A8、A5（治理记录）、A9/A14（角色记录） | `角色卡/governance-boundary.*`、`角色卡/验收/boundary.*`、`角色卡/验收/changelog.md`、`角色卡/策划/boundary.*`、`角色卡/策划/changelog.md`、`references/governance-changelog.md` | N0 + 客户实施指令 | 边界 MD/YAML 一致；新路径精确；治理记录完整 |
-| N1b 角色定义批次 | 人事 | A1、A2、A3、A4、A6、A5（角色定义变更记录） | `references/planning-role.md`、`references/communication-role.md`、`references/planning-proposal-review.md`、`references/authority-matrix.md`、`角色卡/策划/role-card.md`、`references/governance-changelog.md` | N1a 完成（A3 路径已授权） | C1–C4 相关段落；A3 内容完整；记录与 diff 一致 |
+| N1a 边界批次 | 人事 | A10/A11、A12/A13、A7/A8、A5（治理记录）、A9/A14（角色记录） | `角色卡/governance-boundary.*`、`角色卡/验收/boundary.*`、`角色卡/验收/changelog.md`、`原策划边界文件`、`docs/history/planning.md#变更记录`、`references/governance-changelog.md` | N0 + 客户实施指令 | 边界 MD/YAML 一致；新路径精确；治理记录完整 |
+| N1b 角色定义批次 | 人事 | A1、A2、A3、A4、A6、A5（角色定义变更记录） | `references/planning-role.md`、`references/communication-role.md`、`references/planning-proposal-review.md`、`references/authority-matrix.md`、`原策划角色卡`、`references/governance-changelog.md` | N1a 完成（A3 路径已授权） | C1–C4 相关段落；A3 内容完整；记录与 diff 一致 |
 | N2 技能规范批次 | 技能规范 | S1–S4 | `references/documentation.md`、`references/proposal-review.md`、`SKILL.md`、`SKILL.zh.md` | N0 + 客户实施指令；可与 N1b 并行 | C3、C4、C5 相关段落；链接/锚点可解析；无完整清单复制 |
 | N3 验收标准 | 验收 | B1 标准文件 | `角色卡/验收/docs/acceptance/2026-10-22_planning-proposal-review-criteria.md` | N1a 完成（路径已授权）；P1 与闸门 1 记录 | 标准逐条对应 C1–C10；不自造标准 |
-| N4 走查 | 策划作者 + 策划复核上下文（沟通启动） | D1 样本 W1→W2→W3、D2 复核记录 | `角色卡/策划/docs/design/` 内 D1、D2 | N1b、N2 完成；N3 标准已写 | C6/C7；样本标注走查；复核记录版本/结论；作者处置逐项 |
+| N4 走查 | 策划作者 + 策划复核上下文（沟通启动） | D1 样本 W1→W2→W3、D2 复核记录 | `docs/planning/` 内 D1、D2 | N1b、N2 完成；N3 标准已写 | C6/C7；样本标注走查；复核记录版本/结论；作者处置逐项 |
 | N5 走查材料 | 沟通 | D3 材料包（复核记录、处置摘要、未解决意见、选型状态、缺口样本） | `docs/communication/` | N4 完成 | C6/C8；材料包明确“不是客户确认” |
 | N6 验收结果 | 验收 | B2 结果文件 | `角色卡/验收/docs/acceptance/2026-10-22_planning-proposal-review-result.md` | N1a/N1b/N2/N3/N4/N5 完成；候选冻结 | C1–C10 逐项结论；实际证据路径/哈希；T3 检查结果 |
 | N7 放行 | 统筹 | 依赖放行记录/状态说明 | `docs/scheduling/`（本计划或后续调度记录） | N6 通过且匹配当前候选 | 只消费匹配候选的通过结论；返工交原所有者 |
@@ -300,10 +300,10 @@
 
 | ID | 标准摘要 | 需要的证据 | 主要产出角色 |
 | --- | --- | --- | --- |
-| C1 | 策划、沟通角色定义写明：方案交沟通后、闸门 1 前，由同一策划角色的独立只读上下文复核；复核意见回作者处置；复核只作建议 | `references/planning-role.md`、`references/communication-role.md`、`角色卡/策划/role-card.md` 的相关段落及互链 | 人事 |
+| C1 | 策划、沟通角色定义写明：方案交沟通后、闸门 1 前，由同一策划角色的独立只读上下文复核；复核意见回作者处置；复核只作建议 | `references/planning-role.md`、`references/communication-role.md`、`原策划角色卡` 的相关段落及互链 | 人事 |
 | C2 | 存在可执行的复核规则参考，含 OD-1 至 OD-5、MK-1 至 MK-6、轻量与完整两档、记录模板、三种建议、处置要求 | `references/planning-proposal-review.md` 的对应章节与锚点；其他文档链接到它 | 人事 |
 | C3 | 权力矩阵和技能入口明确：复核不是客户闸门、不是第六个内置角色、不是实施授权；五角色模型和闸门顺序不变 | `references/authority-matrix.md`、`SKILL.md`、`SKILL.zh.md` 的相关段落；全库检索无相反表述 | 人事、技能规范 |
-| C4 | 复核记录有明确位置和命名；本仓库策划边界 MD/YAML 包含复核记录路径且内容一致；方案中有“复核处置”节 | `references/documentation.md`、`角色卡/策划/boundary.md`、`boundary.yaml`、D1 样本的“复核处置”节 | 技能规范、人事、策划 |
+| C4 | 复核记录有明确位置和命名；本仓库策划边界 MD/YAML 包含复核记录路径且内容一致；方案中有“复核处置”节 | `references/documentation.md`、`原策划边界说明`、`boundary.yaml`、D1 样本的“复核处置”节 | 技能规范、人事、策划 |
 | C5 | 实现提案审核与策划方案复核能按对象、时机、审核者、记录区分，且实现提案审核流程未被改变 | `references/proposal-review.md` 的区分说明与互链；其原有流程段落未被改写 | 技能规范 |
 | C6 | 用一个小型真实方案做一次轻量复核走查：产生复核记录、作者处置、闸门 1 材料包含复核记录和未解决意见；全程不改代码 | D1 样本、D2 复核记录、D3 沟通材料包；无代码/测试改动 | 策划、沟通 |
 | C7 | 用一次实质修订走查再复核：只复核受影响部分，复核记录更新版本和结论；未变化的版本不重复复核 | D1 的 W1/W2/W3 版本对照、D2 的再复核章节与结论 | 策划 |
@@ -317,7 +317,7 @@
 
 1. **改动范围**：实际变更/新增文件与第 2 节覆盖图一致，无计划外文件；`scripts/`、`test/`、`dashboard/`、`site/`、构建配置无变更。本计划文件本身是调度记录，不是被验收的实施交付；验收说明其存在即可，不把它计入 C1–C10 的产品证据。
 2. **唯一所有者**：所有变更/新增文件在边界更新后恰好一个 Section 1 所有者；A3、B1、B2 已进入对应边界与 YAML；无目录级扩权。
-3. **MD/YAML 一致**：`角色卡/governance-boundary.md`/`.yaml`、`角色卡/策划/boundary.md`/`.yaml`、`角色卡/验收/boundary.md`/`.yaml` 的条目集合、类型、路径一致。
+3. **MD/YAML 一致**：`角色卡/governance-boundary.md`/`.yaml`、`原策划边界说明`/`.yaml`、`角色卡/验收/boundary.md`/`.yaml` 的条目集合、类型、路径一致。
 4. **单一来源**：OD/MK/L 清单只在 `references/planning-proposal-review.md` 定义；其他文档没有复制完整表或完整决策表。
 5. **措辞一致**：所有相关文档一致写明“复核不是闸门、不是第六个角色、不是实施授权、不是验收基线；闸门顺序不变；实现提案审核不变；所有实施方案和调研方案仍由策划写”。
 6. **链接/锚点**：变更文档中的本地链接和锚点可解析；新增参考文件的锚点可被引用。
@@ -370,7 +370,7 @@
 2. **写集与边界变更**：
    - 新增 `references/planning-proposal-review.md` 到人事治理边界（由人事维护）；
    - 新增 B1/B2 两个精确验收文件到验收边界；
-   - 扩展 `角色卡/策划/docs/design/` 用途以包含复核记录（含复核处置与走查记录）；
+   - 扩展 `docs/planning/` 用途以包含复核记录（含复核处置与走查记录）；
    - 其余写入路径均在现有 Section 1 内。
 3. **新参考文件所有权**：由人事维护（与闸门 1 推荐默认选项 6 一致）。
 4. **验收证据路径**：B1/B2 不在 P1 第 9.4 节清单内，但独立验收没有其他已授权路径；请客户确认这两个精确单文件的补权。若客户不确认，验收无法写标准和结果，本轮不能按 C1–C10 完成独立验收。
@@ -415,8 +415,8 @@
 - 实际变更：
   - `角色卡/governance-boundary.md` 与 `.yaml` 已加入精确单文件 `references/planning-proposal-review.md`，用途为策划方案复核规则（OD-1 至 OD-5、MK-1 至 MK-6、L1 至 L6、轻量与完整两档、记录模板、三种建议、作者处置与复用规则；含已选 O1 调研方案轻量复核），角色定义类参考，由人事唯一维护。
   - `角色卡/验收/boundary.md` 与 `.yaml` 已加入 B1/B2 两个精确单文件：`角色卡/验收/docs/acceptance/2026-10-22_planning-proposal-review-criteria.md` 与 `...-result.md`；不是目录级授权。
-  - `角色卡/策划/boundary.md` 与 `.yaml` 已将既有 `角色卡/策划/docs/design/` 条件目录用途扩展为包含策划方案复核记录（含复核处置与走查记录）；不新增路径，不改变目录范围。
-  - `references/governance-changelog.md`、`角色卡/策划/changelog.md`、`角色卡/验收/changelog.md` 已记录本次边界变更。
+  - `原策划边界说明` 与 `.yaml` 已将既有 `docs/planning/` 条件目录用途扩展为包含策划方案复核记录（含复核处置与走查记录）；不新增路径，不改变目录范围。
+  - `references/governance-changelog.md`、`docs/history/planning.md#变更记录`、`角色卡/验收/changelog.md` 已记录本次边界变更。
 - 核对：上述 9 个文件的 diff 与团队计划第 9.1–9.3 节一致；MD/YAML 条目、类型、路径一致；未发现越权新增路径或程序权限变化。
 
 ### 15.2 闸门 2 与实施授权
@@ -441,7 +441,7 @@
 
 - 状态：**已完成定点实施并通过 N2 自检**；未 commit、未 push、未 install。N2 写集预留已释放；若独立验收判返工，按同一写集重新授权。
 - 实际改动（仅 S1–S4）：
-  - S1 `references/documentation.md`：新增“提交闸门 1 前复核”段落，写明复核记录默认位置 `docs/planning/YYYY-MM-DD_review_<topic>.md` 与本仓库覆盖 `角色卡/策划/docs/design/YYYY-MM-DD_review_<topic>.md`；方案“复核处置”节逐项写发现编号、采纳/部分采纳/不采纳、理由、改动位置或版本；复核记录链接方案路径和版本、不复抄正文，是策划工作文档，不是客户确认记录、验收报告或任务状态；复核只作建议、不替代闸门 1、不授予实施权限。链接 `references/planning-proposal-review.md`，未复制 OD/MK/L 清单。
+  - S1 `references/documentation.md`：新增“提交闸门 1 前复核”段落，写明复核记录默认位置 `docs/planning/YYYY-MM-DD_review_<topic>.md` 与本仓库覆盖 `docs/planning/YYYY-MM-DD_review_<topic>.md`；方案“复核处置”节逐项写发现编号、采纳/部分采纳/不采纳、理由、改动位置或版本；复核记录链接方案路径和版本、不复抄正文，是策划工作文档，不是客户确认记录、验收报告或任务状态；复核只作建议、不替代闸门 1、不授予实施权限。链接 `references/planning-proposal-review.md`，未复制 OD/MK/L 清单。
   - S2 `references/proposal-review.md`：追加 `## Distinction from Planning Proposal Review` 英文小节，按对象、时机、审核者、记录、结论五个维度区分两类审核并互链；实现提案审核原有流程、对象、审核者、结论类型未改。策划方案复核的结论单元格只写“Three advisory recommendations defined solely in the planning proposal review guide...”摘要，不复制三种建议标签；A3 仍是三种建议的唯一标签定义来源。
   - S3 `SKILL.md`：Gate 1 条目内加一句：提交客户前由同一策划角色在独立只读上下文复核；复核只作建议、不替代 Gate 1、不授予实施权限；链接 A3。五角色模型、闸门 0→1→2 顺序和既有句子未改。
   - S4 `SKILL.zh.md`：对应“闸门 1：方案确认”描述内加同义中文一句；五角色模型和闸门顺序未改。
@@ -463,7 +463,7 @@
 ### 16.1 N3/N4/N5 完成状态
 
 - **N3 独立验收标准（B1）**：已完成。文件 `角色卡/验收/docs/acceptance/2026-10-22_planning-proposal-review-criteria.md`，基于客户确认的 P1 第 10 节 C1–C10 与团队计划第 11.2、11.4 节，未自造标准；哈希见 16.3。
-- **N4 走查（D1/D2）**：已完成。D1 `角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review-walkthrough.md` 为 W3 走查样本（含“复核处置”与 W1→W2→W3 版本对照）；D2 `角色卡/策划/docs/design/2026-10-22_review_planning-proposal-review-walkthrough.md` 为复核记录（含首轮复核与受影响部分再复核）。C6/C7 证据见文件；未改代码。
+- **N4 走查（D1/D2）**：已完成。D1 `docs/planning/2026-10-22_design_planning-proposal-review-walkthrough.md` 为 W3 走查样本（含“复核处置”与 W1→W2→W3 版本对照）；D2 `docs/planning/2026-10-22_review_planning-proposal-review-walkthrough.md` 为复核记录（含首轮复核与受影响部分再复核）。C6/C7 证据见文件；未改代码。
 - **N5 走查材料（D3）**：已完成。`docs/communication/2026-10-22_communication_planning-proposal-review-walkthrough.md` 明确“走查材料，不是客户确认”，含复核记录、处置摘要、未解决意见、选型状态和缺口/复用样本。
 - 以上为协调方转达的完成状态；统筹只核对文件存在、内容定位与哈希，不判断验收结论；N6 由独立验收按 B1 判断。
 
@@ -484,10 +484,10 @@
  M references/proposal-review.md
  M 角色卡/governance-boundary.md
  M 角色卡/governance-boundary.yaml
- M 角色卡/策划/boundary.md
- M 角色卡/策划/boundary.yaml
- M 角色卡/策划/changelog.md
- M 角色卡/策划/role-card.md
+ M 原策划边界说明
+ M 原策划边界 YAML
+ M docs/history/planning.md#变更记录
+ M 原策划角色卡
  M 角色卡/验收/boundary.md
  M 角色卡/验收/boundary.yaml
  M 角色卡/验收/changelog.md
@@ -495,9 +495,9 @@
 ?? docs/communication/2026-10-22_communication_planning-proposal-review.md
 ?? docs/scheduling/2026-10-22_planning-proposal-review.md
 ?? references/planning-proposal-review.md
-?? 角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review-walkthrough.md
-?? 角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review.md
-?? 角色卡/策划/docs/design/2026-10-22_review_planning-proposal-review-walkthrough.md
+?? docs/planning/2026-10-22_design_planning-proposal-review-walkthrough.md
+?? docs/planning/2026-10-22_design_planning-proposal-review.md
+?? docs/planning/2026-10-22_review_planning-proposal-review-walkthrough.md
 ?? 角色卡/验收/docs/acceptance/2026-10-22_planning-proposal-review-criteria.md
 ```
 
@@ -507,11 +507,11 @@
 
 | 文件 | SHA-256 |
 | --- | --- |
-| `角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review.md`（P1） | `ae1cdbd74ca4bebafa850db26b307ede5826cdee497f3968c30336be0069dbdd` |
+| `docs/planning/2026-10-22_design_planning-proposal-review.md`（P1） | `ae1cdbd74ca4bebafa850db26b307ede5826cdee497f3968c30336be0069dbdd` |
 | `references/planning-proposal-review.md`（A3） | `35ca5ad55c72cda1860d65ce4fd22344922e3fc1370ffd2fbbe7093b19d01bb7` |
 | `角色卡/验收/docs/acceptance/2026-10-22_planning-proposal-review-criteria.md`（B1） | `f15411da212d8b60c252033687dafac8a51541e4149e2fe42e4c4ea455029f5f` |
-| `角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review-walkthrough.md`（D1/W3） | `bcb0b97784da60dbbfe5c67d181f911db038ef2e864eb844b48e8f8fedd99b9e` |
-| `角色卡/策划/docs/design/2026-10-22_review_planning-proposal-review-walkthrough.md`（D2） | `e1e34d56b9feb889c57615549199cd37b09ce33fdac2defe81b16ce3e11b3f2a` |
+| `docs/planning/2026-10-22_design_planning-proposal-review-walkthrough.md`（D1/W3） | `bcb0b97784da60dbbfe5c67d181f911db038ef2e864eb844b48e8f8fedd99b9e` |
+| `docs/planning/2026-10-22_review_planning-proposal-review-walkthrough.md`（D2） | `e1e34d56b9feb889c57615549199cd37b09ce33fdac2defe81b16ce3e11b3f2a` |
 | `docs/communication/2026-10-22_communication_planning-proposal-review-walkthrough.md`（D3） | `32ae976092bc14c94015e4fdee9264a1ca93843a1c972d8f43d4fb37581e797a` |
 | `SKILL.md` | `91c14596201ea5322c1aedea0dae56c2689aed14fb29b29407b9ab234ddecbc7` |
 | `SKILL.zh.md` | `c7f7dada712e7ff4b4c8ff2ae9dbe15f459e90c6f4c97451fbded5e66ebfd692` |
@@ -522,11 +522,11 @@
 | `references/proposal-review.md` | `2d861449af71738a1e9cfec7c518f7695a0f86132eeea29f168acaafc92a4473` |
 | `角色卡/governance-boundary.md` | `7968e1c5862e894b12f5699b875db8697eb48a653fafbcd30911df2ae8085a57` |
 | `角色卡/governance-boundary.yaml` | `5c8d5a6ec1bd98a8fc1620f7bdf3f2fe75e46dd24383f10df0cbda731d90618f` |
-| `角色卡/策划/boundary.md` | `d339becd1b70741c5c84223669bec421286d007389b215c01205941f0927ca27` |
-| `角色卡/策划/boundary.yaml` | `5876c48bf1428c9041fd0e693d9c3fa8a0c76ea183d54216262855a183fbf0ce` |
+| `原策划边界说明` | `d339becd1b70741c5c84223669bec421286d007389b215c01205941f0927ca27` |
+| `原策划边界 YAML` | `5876c48bf1428c9041fd0e693d9c3fa8a0c76ea183d54216262855a183fbf0ce` |
 | `角色卡/验收/boundary.md` | `00f56b881230398e4e3d7886d33796bd8852e93a9c1da0d7647de5a35ee593bc` |
 | `角色卡/验收/boundary.yaml` | `16cf148efd1fa1d84c3d40deb0a0b05b2459dc776b31fd6115ae2bd168fc268a` |
-| `角色卡/策划/changelog.md` | `b7aed6a48c638949201e5800f4ff8778cbb460808ea149bc9c5259b939394800` |
+| `docs/history/planning.md#变更记录` | `b7aed6a48c638949201e5800f4ff8778cbb460808ea149bc9c5259b939394800` |
 | `角色卡/验收/changelog.md` | `3ba9bdfa4b06cb1051620ec8ce9b8de82e1a0905f8577dcdab6478851a44b936` |
 | `references/governance-changelog.md` | `d789f4bc1762a7f1169f2cbfcc7fa84a955f4bc15bb2df326150a4af706b1529` |
 

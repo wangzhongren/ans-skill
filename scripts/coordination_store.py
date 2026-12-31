@@ -32,9 +32,10 @@ def safe(root, relative):
     if path.is_absolute() or any(part in {'.', '..'} for part in relative.split('/')):
         raise Rejected('Path traversal is forbidden: '+relative)
     resolved = root/path
-    if any(parent.is_symlink() for parent in [resolved, *resolved.parents] if parent != root.parent and parent.is_relative_to(root)):
+    if any(parent.is_symlink() or getattr(parent, 'is_junction', lambda: False)()
+           for parent in [resolved, *resolved.parents] if parent.is_relative_to(root)):
         raise Rejected('Symlink path is forbidden: '+relative)
-    if not resolved.resolve().is_relative_to(root):
+    if not resolved.resolve().is_relative_to(root) or (os.name == 'nt' and resolved.resolve() != resolved):
         raise Rejected('Path escapes project')
     return resolved
 
@@ -99,10 +100,21 @@ def task_page(bundle, events):
     for planned, current in zip(plan['nodes'], state['nodes']):
         dependencies = ', '.join(planned.get('dependsOn', [])) or '无'
         report = current.get('latestReport', {}).get('summary', '')
+        owner = planned['roleId']
+        if current.get('roleName') and planned['roleName'] != owner:
+            owner = planned['roleName']+' ('+owner+')'
+        if 'member' in planned.get('roleHashes', {}):
+            owner = ' / '.join([owner, planned['moduleName'], planned['featureName']])
         rows.append('| '+' | '.join(display(value) for value in [
-            planned['nodeId'], planned['roleId'], current['status'], dependencies, report,
+            planned['nodeId'], owner, current['status'], dependencies, report,
         ])+' |')
     if state.get('schemaVersion') == 2:
+        briefing = state.get('whiteboardBriefing')
+        if briefing:
+            rows.extend(['', '## 客户白板讲解', '', '问题 · '+display(briefing['problem']), '',
+                         ('设计方案' if briefing['solutionType']=='design' else '改动方案')+' · '+display(briefing['solution']), '',
+                         '白板 · `'+display(briefing['path'])+'` · r'+str(briefing['planRevision']), '',
+                         '讲解记录 · '+display(briefing['reference'])])
         approval = state.get('planAcceptance', {})
         rows.extend(['', '## 独立验收', '', '提交时任务完成：'+('是' if state.get('taskComplete') else '否')+'（当前有效性以 task_ops status 为准）', '计划预检：'+('已有记录' if approval else '待独立验收'), '标准：'+display(approval.get('criteria', {}).get('path', '未指定')), '', '| 步骤 | 结论 | 验收角色 | 说明 |', '| --- | --- | --- | --- |'])
         for current in state['nodes']:

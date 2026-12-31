@@ -1,0 +1,328 @@
+{
+  "roleId": "技能规范",
+  "roleName": "技能规范角色",
+  "group": "技能维护组",
+  "description": "维护技能入口、开发规则、协作说明和中英文介绍页，确保使用者能按实际工具行为完成任务。",
+  "modules": [
+    {
+      "moduleId": "entry",
+      "moduleName": "技能入口",
+      "flowId": "FLOW-ENTRY",
+      "description": "帮助使用者判断何时启用技能，并完成安装和首次使用。",
+      "flow": [
+        "确认适用场景",
+        "安装技能",
+        "进入项目"
+      ],
+      "writeSet": [
+        "SKILL.md",
+        "SKILL.zh.md",
+        "README.md"
+      ],
+      "features": [
+        {
+          "featureId": "route",
+          "featureName": "识别适用任务",
+          "flowId": "FLOW-ENTRY-ROUTE",
+          "description": "说明哪些请求适用本技能，以及组长和组员分别需要读取的资料。",
+          "flow": [
+            "识别用户请求",
+            "确定当前职责",
+            "选择必读资料"
+          ]
+        },
+        {
+          "featureId": "onboard",
+          "featureName": "引导安装与首次使用",
+          "flowId": "FLOW-ENTRY-ONBOARD",
+          "description": "提供中英文安装指引、首次使用示例和项目路径说明。",
+          "flow": [
+            "选择使用环境",
+            "确认项目路径",
+            "运行示例命令"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "team-rules",
+      "moduleName": "组员协作与文件边界",
+      "flowId": "FLOW-TEAM-RULES",
+      "description": "说明如何分配模块、限定文件权限，以及何时需要跨组员协作。",
+      "flow": [
+        "明确分工",
+        "核对权限",
+        "约定交接"
+      ],
+      "writeSet": [
+        "references/role-card.md",
+        "references/bootstrap-workflow.md",
+        "references/module-boundary.md",
+        "references/meeting.md",
+        "references/workflow.md",
+        "references/action-policy.md",
+        "角色卡/技能规范/docs/feature/role-groups.md",
+        "角色卡/技能规范/docs/feature/boundary-yaml.md"
+      ],
+      "features": [
+        {
+          "featureId": "ownership",
+          "featureName": "说明组员与模块归属",
+          "flowId": "FLOW-TEAM-RULES-OWNERSHIP",
+          "description": "区分组长与组员职责，说明模块、功能点和文件写集的归属。",
+          "flow": [
+            "识别责任组员",
+            "确认模块",
+            "列出功能和写集"
+          ]
+        },
+        {
+          "featureId": "boundary",
+          "featureName": "说明边界与清单的交集",
+          "flowId": "FLOW-TEAM-RULES-BOUNDARY",
+          "description": "说明角色边界第 1 节、YAML 副本、模块写集和任务授权之间的关系。",
+          "flow": [
+            "核对角色边界",
+            "比对模块与配置",
+            "确定任务范围"
+          ]
+        },
+        {
+          "featureId": "lifecycle",
+          "featureName": "说明接单、评审和返工",
+          "flowId": "FLOW-TEAM-RULES-LIFECYCLE",
+          "description": "说明四类工作的接单条件、修复通道、评审和跨组员交接规则。",
+          "flow": [
+            "判断工作类型",
+            "核对接单条件",
+            "评审或返工"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "architecture",
+      "moduleName": "五层框架与接口规范",
+      "flowId": "FLOW-ARCHITECTURE",
+      "description": "约定五层框架的调用方向，以及跨模块接口和共享组件的维护责任。",
+      "flow": [
+        "划分职责",
+        "确定调用关系",
+        "明确接口归属"
+      ],
+      "writeSet": [
+        "references/architecture.md",
+        "references/shared-directories.md",
+        "references/api-spec.md",
+        "references/entrypoint.md"
+      ],
+      "features": [
+        {
+          "featureId": "layers",
+          "featureName": "解释五层调用方向",
+          "flowId": "FLOW-ARCHITECTURE-LAYERS",
+          "description": "解释入口、流程、服务和资源层的调用方向，以及共享模型的用途。",
+          "flow": [
+            "识别业务入口",
+            "追踪逐层调用",
+            "核对共享模型"
+          ]
+        },
+        {
+          "featureId": "interfaces",
+          "featureName": "说明接口与共享组件归属",
+          "flowId": "FLOW-ARCHITECTURE-INTERFACES",
+          "description": "为公开接口、共享目录和装配入口标明维护人及使用约定。",
+          "flow": [
+            "识别共享能力",
+            "核对接口约定",
+            "确认维护人"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "delivery",
+      "moduleName": "任务操作与验证规范",
+      "flowId": "FLOW-DELIVERY",
+      "description": "说明任务状态如何推进，以及测试和验收分别需要哪些证据。",
+      "flow": [
+        "查询任务状态",
+        "核对操作条件",
+        "检查交付证据"
+      ],
+      "writeSet": [
+        "references/proposal-review.md",
+        "references/testing.md",
+        "references/task-operations.md",
+        "references/coordination.md",
+        "references/evidence.md",
+        "角色卡/技能规范/docs/feature/role-authority-split.md"
+      ],
+      "features": [
+        {
+          "featureId": "commands",
+          "featureName": "说明任务命令与状态",
+          "flowId": "FLOW-DELIVERY-COMMANDS",
+          "description": "说明任务命令的请求参数、依赖条件、返回结果和拒绝原因。",
+          "flow": [
+            "选择命令",
+            "核对请求与依赖",
+            "解读执行结果"
+          ]
+        },
+        {
+          "featureId": "proof",
+          "featureName": "说明测试与验收依据",
+          "flowId": "FLOW-DELIVERY-PROOF",
+          "description": "区分技术评审、开发自测、独立测试和验收结论的证据要求。",
+          "flow": [
+            "确认验证环节",
+            "比对证据要求",
+            "标明缺口"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "documentation",
+      "moduleName": "功能文档与工程记录",
+      "flowId": "FLOW-DOCUMENTATION",
+      "description": "组织功能说明、变更历史、工程规则和工作记录，便于追溯决策。",
+      "flow": [
+        "识别记录类型",
+        "确定维护位置",
+        "更新文档和链接"
+      ],
+      "writeSet": [
+        "references/documentation.md",
+        "references/feature-point.md",
+        "references/project-rules.md",
+        "references/role-memo.md",
+        "角色卡/技能规范/docs/feature/project-rules-memo.md",
+        "角色卡/技能规范/feature-map.md",
+        "角色卡/技能规范/functional-description.md",
+        "角色卡/技能规范/memo.md"
+      ],
+      "features": [
+        {
+          "featureId": "features",
+          "featureName": "组织功能说明与变更历史",
+          "flowId": "FLOW-DOCUMENTATION-FEATURES",
+          "description": "按模块定位功能说明，用流程标识和文档链接追踪行为及变更历史。",
+          "flow": [
+            "选择模块",
+            "查找功能流程",
+            "追溯历史记录"
+          ]
+        },
+        {
+          "featureId": "records",
+          "featureName": "区分工程法案和工作备忘",
+          "flowId": "FLOW-DOCUMENTATION-RECORDS",
+          "description": "区分项目法案和工作备忘的维护人、依据和更新时机。",
+          "flow": [
+            "判断适用范围",
+            "确认维护人",
+            "选择记录位置"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "viewers",
+      "moduleName": "旧版查看工具指南",
+      "flowId": "FLOW-VIEWERS",
+      "description": "为已有项目说明旧索引、架构查看器和仪表盘的适用条件。",
+      "flow": [
+        "判断资料类型",
+        "选择查看工具",
+        "核对展示限制"
+      ],
+      "writeSet": [
+        "references/project-context.md",
+        "references/role-architecture-viewer.md",
+        "references/dashboard.md"
+      ],
+      "features": [
+        {
+          "featureId": "local",
+          "featureName": "说明旧项目资料的查询与展示",
+          "flowId": "FLOW-VIEWERS-LOCAL",
+          "description": "说明本地索引、旧架构查看器与当前 Markdown 导航的查询方式。",
+          "flow": [
+            "识别资料来源",
+            "选择查询入口",
+            "查看项目资料"
+          ]
+        },
+        {
+          "featureId": "dashboard",
+          "featureName": "说明 Dashboard 的可选用法",
+          "flowId": "FLOW-VIEWERS-DASHBOARD",
+          "description": "说明仪表盘的同步方式、可展示内容和使用限制，不涉及后端修改。",
+          "flow": [
+            "核对同步条件",
+            "查看展示数据",
+            "确认使用限制"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "site",
+      "moduleName": "中英文介绍页",
+      "flowId": "FLOW-SITE",
+      "description": "维护中英文介绍页、安装命令复制和静态站点的发布配置。",
+      "flow": [
+        "更新双语内容",
+        "检查页面交互",
+        "核对发布配置"
+      ],
+      "writeSet": [
+        "site/index.html",
+        "site/en/index.html",
+        "site/style.css",
+        "site/main.js",
+        "site/sitemap.xml",
+        ".github/workflows/pages.yml",
+        "角色卡/技能规范/docs/feature/public-landing-page.md"
+      ],
+      "features": [
+        {
+          "featureId": "pages",
+          "featureName": "同步双语页面和站点地图",
+          "flowId": "FLOW-SITE-PAGES",
+          "description": "同步两个语言入口、安装示例和站点地图，核对布局与链接。",
+          "flow": [
+            "修改双语页面",
+            "同步站点地图",
+            "核对入口和链接"
+          ]
+        },
+        {
+          "featureId": "copy",
+          "featureName": "维护命令复制与反馈",
+          "flowId": "FLOW-SITE-COPY",
+          "description": "复制安装命令并反馈结果，剪贴板不可用或脚本未运行时仍可手动复制。",
+          "flow": [
+            "查看安装命令",
+            "尝试复制",
+            "反馈结果或手动复制"
+          ]
+        },
+        {
+          "featureId": "publish",
+          "featureName": "维护静态站点发布声明",
+          "flowId": "FLOW-SITE-PUBLISH",
+          "description": "检查静态站点的发布内容和路径，实际发布需要另行授权。",
+          "flow": [
+            "检查工作流",
+            "核对发布目录",
+            "确认发布范围"
+          ]
+        }
+      ]
+    }
+  ]
+}

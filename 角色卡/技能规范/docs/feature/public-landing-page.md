@@ -94,5 +94,5 @@ README入口已发布，源版本 `5f175583`、公开版本 `d267c524`；原GitL
 
 | 日期 | 类型 | 状态 | 变化 | 依据 |
 | --- | --- | --- | --- | --- |
-| 2026-10-20 | 设计/实施 | 静态候选已实现，独立检查与发布待完成 | 中文主入口、完整英文、渐进复制、项目路径元数据与有限Pages声明 | [P1](../../../策划/docs/design/2026-10-20_design_public-landing-page-product.md)、[LP-D1](../../../项目管理/docs/design/2026-10-20_design_public-landing-page.md)，客户明确确认含OPT-EN及发布 |
+| 2026-10-20 | 设计/实施 | 静态候选已实现，独立检查与发布待完成 | 中文主入口、完整英文、渐进复制、项目路径元数据与有限Pages声明 | [P1](../../../../docs/planning/2026-10-20_design_public-landing-page-product.md)、[LP-D1](../../../../docs/design/2026-10-20_design_public-landing-page.md)，客户明确确认含OPT-EN及发布 |
 | 2026-10-20 | 发布/验证 | 已上线，独立验收通过 | 双仓相关差额发布、首次Actions成功、五资源200且字节一致、artifact限定五站点文件，README/About入口核对；保留上述方法限制 | [实际部署run](https://github.com/wangzhongren/ans-skill/actions/runs/39379338186)，公开版本0875d111 |

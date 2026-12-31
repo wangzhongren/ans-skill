@@ -1,0 +1,438 @@
+<!doctype html>
+<!-- ANS whiteboard v1 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>需求白板 · ANS</title>
+<style>
+:root{--ink:#182436;--muted:#596a80;--line:#ced7e3;--blue:#164ed6;--warm:#b05822;--mono:Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;color:var(--ink);background:#fff}
+body:has(dialog[open]){overflow:hidden}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{border:1px solid var(--line);padding:8px 10px;background:#fff;width:100%;min-width:0;border-radius:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;padding:7px 13px;font-size:14px;white-space:nowrap;background:transparent;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:var(--blue);background:#eef4ff}
+button[aria-pressed=true]{border-color:#bfd0f6}
+button:disabled{opacity:.35;pointer-events:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+svg{display:block;flex-shrink:0}
+.row,.bar,.brand,.tools,.heading,.actions,.line,.counter,.stage-title,.checkline,.talk,.guide{display:flex;align-items:center;gap:10px}
+.bar,.heading,.tools,.talk,.stage-title,.line{justify-content:space-between}
+.wrap{width:min(93%,1500px);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar{min-height:64px}
+.brand{font:600 20px var(--mono);min-width:0}
+.brand svg{color:var(--blue)}
+.brand i{font:15px var(--mono);color:#8899ae}
+#project{font:14px var(--mono);max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand strong{font:600 14px "Microsoft YaHei UI",sans-serif}
+.primary{border-color:var(--blue);background:var(--blue);color:white}
+.primary:hover{background:#123ea8;color:white}
+.outline{border-color:var(--line);background:white}
+.outline:hover{border-color:var(--blue)}
+.share{position:relative}
+#menu{position:absolute;top:calc(100% + 6px);right:0;z-index:8;display:grid;min-width:178px;padding:5px;background:white;border:1px solid var(--line)}
+#menu button{justify-content:start}
+.heading{margin:23px 0 18px;align-items:flex-end;flex-wrap:wrap}
+#meta,small,.muted{font-size:13px;color:var(--muted)}
+#meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-family:var(--mono),"Microsoft YaHei UI"}
+#meta b{font:500 12px/1.6 "Microsoft YaHei UI";color:var(--blue);border-left:3px solid;padding-left:8px}
+h1{font-size:clamp(23px,2.05vw,35px);letter-spacing:-.5px;line-height:1.4;margin-top:7px}
+.tools{gap:2px;flex-wrap:wrap}
+.tools button{padding:8px}
+.divider{border-left:1px solid var(--line);height:19px;margin:0 6px}
+#paper{isolation:isolate;position:relative;background-color:#fcfdff;background-image:linear-gradient(#d6e0ef55 1px,transparent 1px),linear-gradient(90deg,#d6e0ef55 1px,transparent 1px);background-position:center top;background-size:24px 24px;border:1px solid #bfcbda;padding:clamp(22px,2.65vw,42px);min-height:480px}
+#paper:before,#paper:after{position:absolute;content:"";height:13px;width:13px;background:linear-gradient(#627590,#627590) center/1px 100% no-repeat,linear-gradient(#627590,#627590) center/100% 1px no-repeat}
+#paper:before{left:-7px;top:-7px}#paper:after{right:-7px;bottom:-7px}
+.overview{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,4.5vw,84px);position:relative}
+.topic,.step,.check{background:white;border:1px solid #8797ab;position:relative;min-width:0}
+.topic{padding:18px 22px;line-height:1.6}
+.topic h2,.area h2,.check h2{font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px}
+.topic p{font-size:clamp(16px,1.25vw,20px);margin-top:7px}
+.topic+.topic,.topic.chosen{border-color:var(--blue)}
+.topic+.topic h2,.blue{color:var(--blue)}
+.topic+.topic:before,.step.follow:before{content:"";position:absolute;right:100%;top:50%;border-top:1px solid #5a7397;width:var(--gap,clamp(36px,4.5vw,84px))}
+.topic+.topic:after,.step.follow:after{content:"";position:absolute;right:calc(100% + 2px);top:calc(50% - 4px);height:8px;width:8px;border:solid #5a7397;border-width:1px 1px 0 0;transform:rotate(45deg)}
+.area{margin:28px 0}
+.area>h2{font-size:14px;color:#3c516d;margin-bottom:14px}
+.area>h2:after{height:1px;content:"";flex:1;background:var(--line)}
+.process{--gap:clamp(32px,3vw,56px);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:24px var(--gap)}
+.step{padding:18px 19px;position:relative}
+.step h3{display:flex;align-items:baseline;gap:12px;font-size:17px}
+.step h3 span{font:600 15px var(--mono);color:var(--blue)}
+.step p{margin:8px 0 0;color:#40526b;font-size:15px}
+.step .exception{margin-top:14px;padding:10px 0 0;color:#934822;border-top:1px dashed #cd9366;font-size:14px}
+.exception strong{font:600 13px var(--mono),"Microsoft YaHei";margin-right:8px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.check{padding:16px 20px;border-color:#bfcbda}
+.check h2{border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:10px}
+.checkline{align-items:flex-start;font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+.checkline svg{margin-top:4px;color:var(--blue)}
+.check:last-child .checkline svg{color:var(--warm)}
+.check:last-child h2{color:#8a461b}
+#ink,#notes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#ink{z-index:3}
+#notes{z-index:4}
+#paper.drawing{touch-action:none;user-select:none;cursor:crosshair}
+.memo{background:#fff4b8;border:1px solid #ceb352;position:absolute;width:min(208px,52%);padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;pointer-events:auto;touch-action:none;cursor:move;max-height:70%;overflow:auto;line-height:1.5}
+.drawing .memo{pointer-events:none}
+.talk{position:sticky;bottom:0;z-index:5;background:white;border-bottom:1px solid var(--line);min-height:59px;padding:9px 0;flex-wrap:wrap}
+.guide{font-size:13px;color:var(--muted)}
+#position{font:14px var(--mono);min-width:60px;text-align:center}
+body.present .edit-action,body.present #saved{display:none}
+body.present header .bar{min-height:53px}
+.present .heading{margin:14px 0}
+.present .topic:not(.chosen),.present .step:not(.chosen),.present .check:not(.chosen){color:#60738c;border-color:#c9d2df}
+.present .chosen{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue);background:#f4f8ff}
+.present .topic,.present .check,.present .step{cursor:pointer}
+body:not(.present) .talk{position:relative}
+#blank{margin:auto;max-width:560px;text-align:center;padding:80px 8px}
+#blank p{margin:12px 0 24px;color:var(--muted)}
+dialog{width:min(680px,95vw);max-height:90dvh;padding:0;border:1px solid var(--rule,#7989a4);color:var(--ink)}
+dialog::backdrop{background:#14233b55}
+dialog h2{font-size:19px}dialog h3{font-size:15px}
+dialog label{display:block;font-weight:550;font-size:14px;margin:14px 0 5px}
+dialog textarea{resize:vertical;min-height:70px;display:block}
+.dialogbar{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;padding:13px 22px;z-index:1}
+.dialogbar.bottom{bottom:0;top:auto;justify-content:flex-end;border:0;border-top:1px solid var(--line)}
+.fields{padding:0 23px 22px}.fields .stage-title{margin:16px 0 8px}
+.fields select{width:auto}
+.editstep{margin:9px 0;padding:10px;border:1px solid var(--line);background:#f5f8fd}
+.editstep input+input,.editstep .row+input{margin-top:6px}
+#note-editor{width:min(420px,94vw)}
+@media(max-width:980px){
+ .bar,.heading{align-items:flex-start;flex-direction:column;gap:12px}.bar{padding-block:12px}.brand strong{font-size:14px}
+ .overview,.checks{gap:18px;grid-template-columns:1fr}
+ .process{grid-template-columns:1fr;gap:20px}
+ .step.follow:before,.topic+.topic:before,.step:not(:first-child):before{content:"";position:absolute;border:0;border-left:1px solid #5a7397;height:19px;width:0;top:-20px;left:32px}
+ .step.follow:after,.topic+.topic:after,.step:not(:first-child):after{position:absolute;content:"";height:7px;width:7px;top:-11px;left:28px;border:solid #5a7397;border-width:1px 1px 0 0;transform:rotate(135deg)}
+ #paper{padding:20px}.area{margin:21px 0}
+}
+@media(max-width:560px){
+ .wrap{width:calc(100% - 28px)}.actions{gap:5px;flex-wrap:wrap}.actions button,.talk button{font-size:13px;padding:6px 8px}.brand{font-size:17px}
+ .tools button{padding:6px}.divider{margin:0 3px}#paper{padding:15px}.step,.topic,.check{padding:14px}
+ .heading{margin:16px 0 12px}#project{max-width:38vw}.guide{font-size:12px}.talk{gap:6px;padding:8px 0}.counter{justify-content:space-between;width:100%}
+ .fields{padding-inline:12px}.dialogbar{padding-inline:12px}#menu{right:auto;left:-56px}
+}
+@media print{header,.talk,.tools{display:none!important}.wrap{width:100%}.step,.check,.topic{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+ <div class="brand"><svg width="26" height="28" viewBox="0 0 28 30" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"><path d="M14 1 26 8V22L14 29 2 22V8Z M2 8l12 7 12-7M14 15v14M8 4.5l12 7v7L14 22l-6-3.5v-7l12-7"/></svg>ANS<i>/</i><span id="project"></span><i>/</i><strong>需求白板</strong></div>
+ <div class="actions">
+  <button id="edit" class="outline edit-action" data-icon="edit">编辑内容</button>
+  <div class="share"><button class="outline" id="export" data-icon="download" aria-expanded="false">导出</button>
+   <div id="menu" hidden><button id="html">带批注的白板 HTML</button><button id="md">讲解记录 Markdown</button><button id="json">白板内容 JSON</button></div>
+  </div>
+  <button id="present" class="primary" data-icon="play">开始讲解</button>
+ </div>
+</div></header>
+<main class="wrap">
+ <div class="heading">
+  <div><div id="meta"></div><h1 id="title"></h1></div>
+  <div class="tools" role="toolbar" aria-label="标注工具">
+   <button data-tool="pointer" data-icon="pointer" title="选择或移动批注" aria-label="选择"></button>
+   <button data-tool="blue" data-icon="pen" class="blue" title="蓝色画笔" aria-label="蓝色画笔"></button>
+   <button data-tool="red" data-icon="pen" style="color:#c83f20" title="红色画笔" aria-label="红色画笔"></button>
+   <button data-tool="note" data-icon="note" title="点击白板添加批注" aria-label="添加批注"></button>
+   <span class="divider"></span>
+   <button id="undo" data-icon="undo" title="撤销" aria-label="撤销"></button>
+   <button id="redo" data-icon="redo" title="重做" aria-label="重做"></button>
+   <button id="clear" data-icon="clear" title="清除标注" aria-label="清除标注"></button>
+   <span class="divider"></span>
+   <button id="full" data-icon="full" title="全屏" aria-label="全屏"></button>
+  </div>
+ </div>
+ <div id="paper"><div id="content"></div><svg id="ink" aria-hidden="true"></svg><div id="notes"></div></div>
+ <div class="talk">
+  <span class="guide" id="guide"></span>
+  <span id="saved" class="muted"></span>
+  <div class="counter" hidden><button id="prev" class="outline">← 上一步</button><span id="position"></span><button id="next" class="primary">下一步 →</button></div>
+ </div>
+</main>
+<dialog id="editor"><form id="form">
+ <div class="line dialogbar"><h2>准备讲解内容</h2><button type="button" id="reset">清空表单</button></div>
+ <div class="fields">
+  <label for="subject">需求标题</label><input id="subject" required>
+  <label for="problem">客户遇到什么问题？</label><textarea id="problem" required></textarea>
+  <div class="stage-title"><label for="solution">准备怎样解决？</label><select id="kind" aria-label="方案类型"><option value="change">改动方案</option><option value="design">设计方案</option></select></div>
+  <textarea id="solution" required></textarea>
+  <div class="stage-title"><h3>操作流程</h3><button class="outline" id="add" type="button">＋ 添加步骤</button></div>
+  <div id="fields"></div>
+  <label for="criteria">如何验收？（每行一项）</label><textarea id="criteria"></textarea>
+  <label for="questions">待确认问题（每行一项）</label><textarea id="questions"></textarea>
+ </div>
+ <div class="line dialogbar bottom"><button type="button" data-cancel>取消</button><button class="primary">更新白板</button></div>
+</form></dialog>
+<dialog id="note-editor"><form id="notef">
+ <div class="fields"><label for="note-text">现场批注</label><textarea id="note-text" rows="5" required></textarea></div>
+ <div class="line dialogbar bottom"><button id="remove" type="button">删除</button><button type="button" data-cancel>取消</button><button class="primary">放到白板</button></div>
+</form></dialog>
+<script id="board-data" type="application/json">__BOARD_JSON__</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), initial=document.documentElement.cloneNode(true);
+const data=JSON.parse(el('board-data').textContent), bound=!!data.planHash;
+const icons={
+ edit:'M4 20l4-1L21 6l-3-3L5 16zM15 6l3 3M12 20h9',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',play:'M6 4v16l14-8z',
+ pointer:'M4 3l5 18 3-8 8-3z',pen:'M4 16 17 3l4 4L8 20H4zM14 6l4 4M12 21h9',
+ note:'M3 3h18v12l-6 6H3zM15 21v-6h6M7 8h10M7 12h5',
+ undo:'M8 4 3 9l5 5M3 9h12a6 6 0 0 1 0 12h-4',redo:'m16 4 5 5-5 5M21 9H9a6 6 0 0 0 0 12h4',
+ clear:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6',
+ full:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',check:'M3 12l6 6L21 5',
+ question:'M9 8a3 3 0 1 1 5 2.3Q12 12 12 14m0 3v.1M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0'
+};
+function node(tag,cls='',text=''){
+ const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;
+}
+function svg(tag,attrs){
+ const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;
+}
+function icon(id){
+ const n=svg('svg',{viewBox:'0 0 24 24',width:17,height:17,fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linejoin':'round','stroke-linecap':'round','aria-hidden':true});
+ n.append(svg('path',{d:icons[id]}));return n;
+}
+for(const b of document.querySelectorAll('[data-icon]'))b.prepend(icon(b.dataset.icon));
+el('project').textContent=data.project;el('edit').hidden=bound;
+const paper=el('paper'), empty={title:'需求白板',problem:'',solution:'',solutionType:'change',steps:[],criteria:[],questions:[]};
+const seed=JSON.stringify(data.board),key='ans-whiteboard:'+location.pathname;
+let state={board:data.board,ink:data.ink||[],notes:data.notes||[]};
+let past=[],future=[],tool='pointer',index=-1,sections=[],drawing,drag,pending;
+try{
+ const cache=JSON.parse(localStorage.getItem(key));
+ if(!bound&&!data.copy&&cache?.seed===seed&&cache.state?.board)state=cache.state;
+}catch{}
+function snapshot(){return JSON.parse(JSON.stringify(state))}
+function remember(){
+ past.push(snapshot());if(past.length>50)past.shift();future=[];
+}
+function save(){
+ if(bound||data.copy)el('saved').textContent='现场批注请导出保存';
+ else try{
+  localStorage.setItem(key,JSON.stringify({seed,state}));
+  el('saved').textContent='已保存到本机浏览器';
+ }catch{el('saved').textContent='请导出保存'}
+ controls();
+}
+function controls(){
+ el('undo').disabled=!past.length;el('redo').disabled=!future.length;
+ el('clear').disabled=!state.ink.length&&!state.notes.length;
+}
+function change(from,to){
+ if(!from.length)return;
+ to.push(snapshot());state=from.pop();render();save();
+}
+el('undo').onclick=()=>change(past,future);
+el('redo').onclick=()=>change(future,past);
+el('clear').onclick=()=>{remember();state.ink=[];state.notes=[];marks();save()};
+function part(cls,title,detail){
+ const x=node('section',cls);x.append(node('h2','',title));if(detail)x.append(node('p','',detail));return x;
+}
+function render(){
+ const b=state.board,content=el('content');
+ content.replaceChildren();el('title').textContent=b.title;document.title=b.title+' · 需求白板';
+ el('meta').replaceChildren(node('b','',bound?'任务讲解':data.copy?'讲解副本':'讨论稿'));
+ if(bound)el('meta').append(data.taskId+' / r'+data.planRevision+' · 需求 '+data.requirement+' · 方案 '+data.design);
+ if(b.flowId)el('meta').append(b.flowId);
+ const ready=b.problem&&b.solution;
+ el('present').disabled=!ready;
+ if(!ready&&!b.steps.length){
+  const panel=node('div');panel.id='blank';
+  const edit=node('button','primary','填写问题与方案');edit.onclick=editBoard;
+  panel.append(node('h2','','先说清客户遇到的问题'),node('p','','再画出改动或设计方案，补充客户能验证的结果。'),edit);
+  content.append(panel);
+ }else{
+  const topics=node('div','overview');
+  topics.append(part('topic','客户遇到的问题',b.problem||'待补充'),part('topic',b.solutionType==='design'?'设计方案':'改动方案',b.solution||'待补充'));
+  content.append(topics);
+  if(b.steps.length){
+   const area=part('area','操作流程'),process=node('div','process');
+   const cols=b.steps.length===4?4:Math.min(3,b.steps.length);
+   process.style.setProperty('--n',cols);
+   b.steps.forEach((s,i)=>{
+    const x=node('section',i%cols?'step follow':'step'),title=node('h3','',s.title);
+    title.prepend(node('span','',String(i+1).padStart(2,'0')));x.append(title);
+    if(s.detail)x.append(node('p','',s.detail));
+    if(s.otherwise){
+     const p=node('p','exception',s.otherwise);p.prepend(node('strong','','异常'));x.append(p);
+    }
+    process.append(x);
+   });
+   area.append(process);content.append(area);
+  }
+  const checks=node('div','checks');
+  for(const [field,name,glyph] of [['criteria','怎样算完成','check'],['questions','待确认问题','question']]){
+   if(!b[field].length)continue;
+   const group=part('check',name);
+   for(const v of b[field]){
+    const x=node('div','checkline');x.append(icon(glyph),node('span','',v));group.append(x);
+   }
+   checks.append(group);
+  }
+  if(checks.children.length===1)checks.style.gridTemplateColumns='1fr';
+  content.append(checks);
+ }
+ sections=[...content.querySelectorAll('.topic,.step,.check')];
+ sections.forEach((x,i)=>x.onclick=()=>{if(index>=0&&tool==='pointer')focusPart(i)});
+ marks();controls();focusPart(index>=sections.length||!ready?-1:index,false);
+}
+function guide(){
+ const label={pointer:'',red:'红笔 · 拖动圈画',blue:'蓝笔 · 拖动圈画',note:'点击白板放置批注'}[tool];
+ el('guide').textContent=label||(index>=0?'方向键切换 · Esc 退出讲解':bound?'当前任务版本 · 讲解后另行登记记录':'讨论稿 · 可圈画、添加批注或逐步讲解');
+}
+function focusPart(i,scroll=true){
+ index=i;const active=index>=0;
+ document.body.classList.toggle('present',active);
+ sections.forEach((x,j)=>x.classList.toggle('chosen',j===index));
+ document.querySelector('.counter').hidden=!active;
+ el('prev').disabled=i===0;el('next').textContent=i===sections.length-1?'结束讲解':'下一步 →';
+ el('position').textContent=(index+1)+' / '+sections.length;
+ el('present').replaceChildren(icon('play'),active?'结束讲解':'开始讲解');
+ if(active&&scroll){
+  const rect=sections[i].getBoundingClientRect();
+  if(rect.bottom>innerHeight-85||rect.top<0)sections[i].scrollIntoView({block:'center'});
+ }
+ guide();
+}
+el('present').onclick=()=>focusPart(index<0?0:-1);
+el('prev').onclick=()=>focusPart(Math.max(0,index-1));
+el('next').onclick=()=>focusPart(index===sections.length-1?-1:index+1);
+el('full').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{el('guide').textContent='当前浏览器不支持全屏，可直接开始讲解。'}
+};
+function selectMode(mode){
+ tool=mode;paper.classList.toggle('drawing',mode!=='pointer');
+ document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===mode));guide();
+}
+for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>selectMode(b.dataset.tool);
+function xy(e){
+ const r=el('ink').getBoundingClientRect();
+ return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))];
+}
+function line(stroke){
+ return svg('polyline',{stroke:stroke.color,'stroke-width':3,fill:'none','stroke-linejoin':'round','stroke-linecap':'round','vector-effect':'non-scaling-stroke',points:stroke.points.join(' ')});
+}
+function place(n,x,y){
+ n.style.left=Math.max(0,Math.min(paper.clientWidth*x,paper.clientWidth-n.offsetWidth-4))+'px';
+ n.style.top=Math.max(0,Math.min(paper.clientHeight*y,paper.clientHeight-n.offsetHeight-4))+'px';
+}
+function marks(){
+ el('ink').setAttribute('viewBox','0 0 1 1');el('ink').setAttribute('preserveAspectRatio','none');
+ el('ink').replaceChildren(...state.ink.map(line));el('notes').replaceChildren();
+ state.notes.forEach((note,i)=>{
+  const n=node('div','memo',note.text);n.dataset.note=i;n.title='拖动可移动，点击可编辑';el('notes').append(n);place(n,note.x,note.y);
+ });
+}
+new ResizeObserver(()=>{if(!drawing&&!drag)marks()}).observe(paper);
+paper.onpointerdown=e=>{
+ if(e.button!==0||drawing||drag||!e.isPrimary)return;
+ const [x,y]=xy(e);
+ if(tool==='note'){noteEditor({x,y});return}
+ if(tool==='pointer'){
+  if(!e.target.matches('.memo'))return;
+  drag={idx:+e.target.dataset.note,n:e.target,x,y,left:e.target.offsetLeft/paper.clientWidth,top:e.target.offsetTop/paper.clientHeight};
+ }else{
+  drawing={color:tool==='blue'?'#164ed6':'#cd3b21',points:[[x,y],[x+.0001,y]]};
+  el('ink').append(line(drawing));
+ }
+ paper.setPointerCapture(e.pointerId);
+};
+paper.onpointermove=e=>{
+ if(!drawing&&!drag)return;
+ const [x,y]=xy(e);
+ if(drawing){
+  drawing.points.push([x,y]);el('ink').lastChild.setAttribute('points',drawing.points.join(' '));
+ }else place(drag.n,drag.left+x-drag.x,drag.top+y-drag.y);
+};
+paper.onpointerup=e=>{
+ if(drawing){remember();state.ink.push(drawing);drawing=null;save()}
+ if(drag){
+  const note=state.notes[drag.idx],n=drag.n,[x,y]=xy(e);
+  if(Math.abs(x-drag.x)+Math.abs(y-drag.y)<.007)noteEditor(note,drag.idx);
+  else{remember();note.x=n.offsetLeft/paper.clientWidth;note.y=n.offsetTop/paper.clientHeight;save()}
+  drag=null;
+ }
+};
+paper.onpointercancel=()=>{drawing=null;drag=null;marks()};
+function noteEditor(note,idx=-1){
+ pending={note,idx};el('note-text').value=note.text||'';el('remove').hidden=idx===-1;
+ el('note-editor').showModal();el('note-text').focus();selectMode('pointer');
+}
+el('notef').onsubmit=e=>{
+ e.preventDefault();const text=el('note-text').value.trim();if(!text)return;
+ remember();state.notes[pending.idx===-1?state.notes.length:pending.idx]={...pending.note,text};
+ el('note-editor').close();marks();save();
+};
+el('remove').onclick=()=>{remember();state.notes.splice(pending.idx,1);el('note-editor').close();marks();save()};
+function addStep(step={}){
+ const div=node('div','editstep'),bar=node('div','row');
+ function input(key,t){
+  const n=node('input');n.value=step[key]||'';n.dataset.field=key;n.placeholder=t;n.setAttribute('aria-label',t);n.required=key==='title';return n;
+ }
+ const drop=node('button','','删除');drop.type='button';drop.onclick=()=>div.remove();
+ bar.append(input('title','步骤名称'),drop);
+ div.append(bar,input('detail','客户会看到什么'),input('otherwise','发生异常时怎么办（选填）'));el('fields').append(div);
+}
+function fill(b){
+ el('subject').value=b.title;el('problem').value=b.problem;el('solution').value=b.solution;el('kind').value=b.solutionType;
+ el('fields').replaceChildren();b.steps.forEach(addStep);
+ for(const name of ['criteria','questions'])el(name).value=b[name].join('\n');
+}
+function editBoard(){if(bound)return;fill(state.board);el('editor').showModal();el('editor').scrollTop=0}
+el('edit').onclick=editBoard;el('add').onclick=()=>addStep();
+el('reset').onclick=()=>fill({...empty,title:''});
+for(const b of document.querySelectorAll('[data-cancel]'))b.onclick=()=>b.closest('dialog').close();
+el('form').onsubmit=e=>{
+ e.preventDefault();
+ const b={title:el('subject').value.trim(),problem:el('problem').value.trim(),solution:el('solution').value.trim(),solutionType:el('kind').value,steps:[]};
+ if(!b.title||!b.problem||!b.solution)return;
+ for(const row of el('fields').children){
+  const step={};for(const n of row.querySelectorAll('input'))if(n.value.trim())step[n.dataset.field]=n.value.trim();
+  if(step.title)b.steps.push(step);
+ }
+ for(const name of ['criteria','questions'])b[name]=el(name).value.split('\n').map(x=>x.trim()).filter(Boolean);
+ remember();state.board=b;el('editor').close();selectMode('pointer');render();save();
+};
+function download(file,content,type){
+ const url=URL.createObjectURL(new Blob([content],{type:type+';charset=utf-8'}));
+ const a=node('a');a.href=url;a.download='whiteboard.'+file;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function menu(open){el('menu').hidden=!open;el('export').setAttribute('aria-expanded',open)}
+el('export').onclick=()=>menu(el('menu').hidden);
+document.addEventListener('click',e=>{if(!el('export').contains(e.target))menu(false)});
+el('json').onclick=()=>download('json',JSON.stringify(state.board,null,2),'application/json');
+el('html').onclick=()=>{
+ const copy=initial.cloneNode(true);
+ copy.querySelector('#board-data').textContent=JSON.stringify({...data,...state,copy:true}).replace(/</g,'\\u003c');
+ download('html','<!doctype html>\n'+copy.outerHTML,'text/html');
+};
+el('md').onclick=()=>{
+ const b=state.board,lines=['# '+b.title,'','白板讨论记录，客户决定以实际沟通为准。',''];
+ if(bound)lines.push(data.taskId+' · r'+data.planRevision,'');
+ lines.push('## 客户遇到的问题','',b.problem,'','## '+(b.solutionType==='design'?'设计方案':'改动方案'),'',b.solution,'');
+ b.steps.forEach((s,i)=>lines.push('### '+(i+1)+' '+s.title,'',s.detail||'',s.otherwise?'异常情况 · '+s.otherwise:'',''));
+ for(const [title,list] of [['验收条件',b.criteria],['待确认问题',b.questions],['现场批注',state.notes.map(n=>n.text)]]){
+  if(list.length)lines.push('## '+title,'',...list.map(x=>'- '+x),'');
+ }
+ download('md',lines.join('\n'),'text/markdown');
+};
+window.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]'))return;
+ if(e.key==='Escape'){menu(false);selectMode('pointer');focusPart(-1)}
+ if(index>=0&&e.key==='ArrowRight')el('next').click();
+ if(index>=0&&e.key==='ArrowLeft')el('prev').click();
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();el(e.shiftKey?'redo':'undo').click()}
+});
+selectMode('pointer');render();
+</script>
+</body>
+</html>

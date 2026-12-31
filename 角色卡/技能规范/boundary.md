@@ -14,10 +14,9 @@
 | 单文件 | `references/documentation.md` | 文档通用规则 |
 | 单文件 | `references/proposal-review.md` | 提案评审流程 |
 | 单文件 | `references/testing.md` | 测试通用规则 |
-| 单文件 | `references/group-leadership.md` | 旧组内协作指南链接；现行统筹与增员规则以更新后的治理/调度指南为准 |
-| 单文件 | `references/meeting.md` | 项目协作与技术评审会议主持规则 |
-| 单文件 | `references/task-operations.md` | 统筹逐角色授权与独立验收的任务工具说明 |
-| 单文件 | `references/coordination.md` | 各角色直接向统筹反馈及原始证据记录规则 |
+| 单文件 | `references/meeting.md` | 组长组织协作与技术评审会议的规则 |
+| 单文件 | `references/task-operations.md` | 组长派发、组员执行与独立验收的任务工具说明 |
+| 单文件 | `references/coordination.md` | 组员向组长反馈及原始证据记录规则 |
 | 单文件 | `references/evidence.md` | 角色协作证据规则 |
 | 单文件 | `references/workflow.md` | 角色协作工作流规则 |
 | 单文件 | `references/shared-directories.md` | 共享目录与角色所有权规则 |
@@ -26,12 +25,13 @@
 | 单文件 | `references/feature-point.md` | 角色功能说明规范 |
 | 单文件 | `references/action-policy.md` | 行动选择与客户沟通规则 |
 | 单文件 | `references/project-rules.md` | 项目工程法案指南（文件已实际存在；指导工程法案的编写、检查与使用） |
-| 单文件 | `references/role-memo.md` | 角色工作备忘录指南（文件已实际存在；指导各 worker 角色 memo 的记录与使用） |
-| 单文件 | `references/project-context.md` | 旧项目理解工具说明（legacy，仅客户明确要求时使用；默认阅读路径以策划方案为准） |
-| 单文件 | `references/role-architecture-viewer.md` | 旧 JSON 架构视图工具说明（legacy，仅客户明确要求时使用；默认阅读路径以策划方案为准） |
-| 单文件 | `references/dashboard.md` | 可选旧 Dashboard 工具说明（legacy，仅客户明确要求时使用；默认阅读路径以策划方案为准） |
+| 单文件 | `references/role-memo.md` | 组员工作备忘录指南 |
+| 单文件 | `references/project-context.md` | 旧项目理解工具说明（legacy，仅客户明确要求时使用；默认阅读路径以组长确认的方案为准） |
+| 单文件 | `references/role-architecture-viewer.md` | 旧 JSON 架构视图工具说明（legacy，仅客户明确要求时使用；默认阅读路径以组长确认的方案为准） |
+| 单文件 | `references/dashboard.md` | 可选旧 Dashboard 工具说明（legacy，仅客户明确要求时使用；默认阅读路径以组长确认的方案为准） |
 | 单文件 | `角色卡/技能规范/memo.md` | 技能规范角色的工作备忘录 |
-| 单文件 | `角色卡/技能规范/feature-map.md` | 本角色功能导航 |
+| 单文件 | `角色卡/技能规范/feature-map.md` | 本组员模块、功能点与写集导航 |
+| 单文件 | `角色卡/技能规范/functional-description.md` | 组员职责、输入输出与交接说明 |
 | 单文件 | `角色卡/技能规范/docs/feature/project-rules-memo.md` | 法案与 memo 规范的当前功能说明 |
 | 单文件 | `角色卡/技能规范/docs/change/2026-10-10_change_project-rules-memo.md` | 本次技能规范变更记录 |
 | 单文件 | `角色卡/技能规范/docs/feature/role-groups.md` | 平级角色组别的当前功能说明 |
@@ -52,12 +52,6 @@
 | 单文件 | `.github/workflows/pages.yml` | 仅将 site 静态文件发布到 GitHub Pages 的声明 |
 | 单文件 | `角色卡/技能规范/docs/feature/public-landing-page.md` | 宣传页用途、页面与复制流程、发布办法及设计历史链接 |
 
-白名单路径以仓库根目录为基准。本轮列出的新参考文件及功能/变更记录仅供技能规范角色按确认方案撰写。其他文件和目录默认只读；角色卡、边界与角色定义类参考由 ANS 人事（原团队组建/招募，原 ANS Governance）唯一维护。任何角色都不写自己的角色定义；worker 角色只写自己边界内的代码、测试和工作文档。除上表明确列出的静态宣传页、复制增强脚本和 Pages 声明外，其他程序及程序测试路径不在本边界内。
+未列路径默认只读。实际可写文件取本表、`member.json` 所选模块写集、项目配置与当次指派的交集。带日期的历史记录仅供追溯。
 
-此前 2026-10-20 工作流缺口修复阶段的治理授权仅增加本角色工作文档；本次宣传页的精确实现权限另依下文客户确认授予，不扩展其他角色的权限。
-
-2026-10-20 用户确认 P1＋LP-D1 并选择 OPT-EN，授权上述静态页面及发布声明的实施。README 本次只增加线上核验后的站点链接；功能导航只接入本次功能说明。GitHub 账户设置、推送与部署由可信操作端按客户授权执行，本角色不因此取得账户管理、其他角色文件或任务状态权限。
-
-2026-10-22 用户确认五个内置管理角色模型后，本角色曾获准维护 `references/communication-role.md` 与 `references/action-policy.md`。同日用户纠正“角色不能写自己的角色定义”的治理原则后，`communication-role.md` 连同其他角色定义类参考已移交 ANS 团队组建（现人事）唯一维护；本角色只保留 `references/action-policy.md`（行动选择与客户沟通规则）等共享入口、格式、流程和宣传页文档。本角色不维护任何角色职责、权限或边界定义。
-
-2026-10-22 用户确认 `references/architecture.md` 是共享架构参考而不是角色定义，将其精确加入本角色 Section 1 与同名 YAML 副本。更正：该文件正文已在同一候选的后续轮次实际修改——`common/shared/` 归属改为按统筹团队计划建立的项目管理（技术架构）角色，产品方案与架构设计归策划并写入 `docs/planning/`，只有该角色建立后才由其维护实现层 `docs/architecture.md` 与技术契约；原“只调整边界归属、不修改正文”的记录不再成立。逐行差异以 `git diff HEAD -- references/architecture.md` 为准，实际变更记录见 `角色卡/技能规范/docs/change/2026-10-22_change_five-role-model.md`（由技能规范写出）。
+只维护清单中的技能说明、规范、介绍页及发布声明。组长维护角色定义和权限。未经单独授权不得操作账户、推送、部署、修改工具或测试。

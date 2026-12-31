@@ -21,8 +21,8 @@ events:
 
 - 基线为 `main` Git `9cbd26be36ec0b1cb61c980601b01516c886a86e`。初始十份 Governance 准备变更和项目管理方案作为已授权、受保护输入。项目管理工程法案 DOC-01 要求沿用现有 `docs/` 功能与历史结构；TASK-01 涉及的工具和任务记录在本轮没有改动。
 - 规范候选包括 11 个固定路径：`SKILL.md`、`SKILL.zh.md`、`README.md`、`references/module-boundary.md`、`references/role-card.md`、`references/bootstrap-workflow.md`、`references/built-in-boundary.md`、`references/built-in-boundary.yaml`、`角色卡/技能规范/feature-map.md`、`角色卡/技能规范/docs/feature/boundary-yaml.md`、`角色卡/技能规范/docs/change/2026-10-16_change_boundary-yaml.md`。按 UTF-8 相对路径、NUL、文件原始字节、NUL 的固定顺序聚合，SHA-256 为 `b4675cdb74798ffae198c598ccf744e2f5d0704bb56947ffc9041469a15504e5`。规范 owner 随后只更新 feature-map 行、feature/change 的状态与验证事件及结果链接；项目管理只更新本轮方案状态、事件和结果。短复核确认收尾事实与验证证据一致，规则内容未变；以上哈希是最终 11 路径候选值。
-- 四份 Governance 产出的实际角色/本地覆盖 YAML，按 `角色卡/项目管理/boundary.yaml`、`角色卡/技能规范/boundary.yaml`、`角色卡/测试/boundary.yaml`、`角色卡/governance-boundary.yaml` 的固定顺序聚合，SHA-256 为 `7d92188248da2da2947f5fc916278f26fb49a52f69dba271a1bf83cf71ecb032`。
-- 独立检查输入：三个实际[角色边界](../../../项目管理/boundary.md)、[本地治理覆盖](../../../governance-boundary.md)、[内置边界参考](../../../../references/built-in-boundary.md)及五份对应 YAML。技能仓库中另有八份旧 `test/game-engine` 边界，本轮按方案未批量迁移；最终集中规则明确，既有边界在下次获准 Governance 维护时补副本。
+- 四份 Governance 产出的实际角色/本地覆盖 YAML，按 `原项目管理边界 YAML`、`角色卡/技能规范/boundary.yaml`、`角色卡/测试/boundary.yaml`、`角色卡/governance-boundary.yaml` 的固定顺序聚合，SHA-256 为 `7d92188248da2da2947f5fc916278f26fb49a52f69dba271a1bf83cf71ecb032`。
+- 独立检查输入：三个实际项目管理角色边界（已移除）、[本地治理覆盖](../../../governance-boundary.md)、[内置边界参考](../../../../references/built-in-boundary.md)及五份对应 YAML。技能仓库中另有八份旧 `test/game-engine` 边界，本轮按方案未批量迁移；最终集中规则明确，既有边界在下次获准 Governance 维护时补副本。
 
 ## 实际解析与逐项比对
 
@@ -30,7 +30,7 @@ events:
 
 | 边界对 | 预期条目 / notes | 实际结果 |
 | --- | ---: | --- |
-| [项目管理](../../../项目管理/boundary.md) / [YAML](../../../项目管理/boundary.yaml) | 10 / 1 | 解析成功，来源文件名、所有字段、条目次序与完整 note 原文一致 |
+| 项目管理（已移除） / 项目管理YAML（已移除） | 10 / 1 | 解析成功，来源文件名、所有字段、条目次序与完整 note 原文一致 |
 | [技能规范](../../../技能规范/boundary.md) / [YAML](../../../技能规范/boundary.yaml) | 32 / 1 | 解析成功，来源文件名、所有字段、条目次序与完整 note 原文一致 |
 | [测试](../../../测试/boundary.md) / [YAML](../../../测试/boundary.yaml) | 7 / 1 | 解析成功，来源文件名、所有字段、条目次序与完整 note 原文一致 |
 | [本地 Governance 覆盖](../../../governance-boundary.md) / [YAML](../../../governance-boundary.yaml) | 14 / 3 | 解析成功；保留覆盖范围、候选不自动激活、默认只读的三项完整说明及原顺序 |
@@ -67,6 +67,6 @@ events:
 
 ## 相关记录
 
-- 设计方案：[边界文档同时交付同名 YAML 副本](../../../项目管理/docs/design/2026-10-16_design_boundary-yaml.md)
+- 设计方案：[边界文档同时交付同名 YAML 副本](../../../../docs/design/2026-10-16_design_boundary-yaml.md)
 - 当前流程：[边界文档的同名 YAML 副本](../../../技能规范/docs/feature/boundary-yaml.md)
 - 规范变更：[为边界文档增加同名 YAML 副本规范](../../../技能规范/docs/change/2026-10-16_change_boundary-yaml.md)

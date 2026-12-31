@@ -11,9 +11,9 @@
 
 | 材料 | 路径 | 版本/哈希 | 性质 |
 | --- | --- | --- | --- |
-| D1 走查样本 | [2026-10-22_design_planning-proposal-review-walkthrough.md](../../角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review-walkthrough.md) | W3；SHA-256 `bcb0b97784da60dbbfe5c67d181f911db038ef2e864eb844b48e8f8fedd99b9e` | 走查样本；不是客户确认对象、不是实施方案、不是验收基线 |
-| D2 复核记录 | [2026-10-22_review_planning-proposal-review-walkthrough.md](../../角色卡/策划/docs/design/2026-10-22_review_planning-proposal-review-walkthrough.md) | SHA-256 `e1e34d56b9feb889c57615549199cd37b09ce33fdac2defe81b16ce3e11b3f2a` | 复核记录；不是客户确认、不是验收基线、不是任务状态 |
-| P1 客户确认方案 | [2026-10-22_design_planning-proposal-review.md](../../角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review.md) | SHA-256 `ae1cdbd74ca4bebafa850db26b307ede5826cdee497f3968c30336be0069dbdd`；闸门 1 确认版本，未改 | 验收基线来源；D1 只是从中派生的走查样本 |
+| D1 走查样本 | [2026-10-22_design_planning-proposal-review-walkthrough.md](../planning/2026-10-22_design_planning-proposal-review-walkthrough.md) | W3；SHA-256 `bcb0b97784da60dbbfe5c67d181f911db038ef2e864eb844b48e8f8fedd99b9e` | 走查样本；不是客户确认对象、不是实施方案、不是验收基线 |
+| D2 复核记录 | [2026-10-22_review_planning-proposal-review-walkthrough.md](../planning/2026-10-22_review_planning-proposal-review-walkthrough.md) | SHA-256 `e1e34d56b9feb889c57615549199cd37b09ce33fdac2defe81b16ce3e11b3f2a` | 复核记录；不是客户确认、不是验收基线、不是任务状态 |
+| P1 客户确认方案 | [2026-10-22_design_planning-proposal-review.md](../planning/2026-10-22_design_planning-proposal-review.md) | SHA-256 `ae1cdbd74ca4bebafa850db26b307ede5826cdee497f3968c30336be0069dbdd`；闸门 1 确认版本，未改 | 验收基线来源；D1 只是从中派生的走查样本 |
 | 沟通记录 | [2026-10-22_communication_planning-proposal-review.md](2026-10-22_communication_planning-proposal-review.md) | 闸门 0/1/2 与实施授权记录 | 客户确认与授权记录；不是验收基线 |
 | B1 验收标准 | [2026-10-22_planning-proposal-review-criteria.md](../../角色卡/验收/docs/acceptance/2026-10-22_planning-proposal-review-criteria.md) | 实施前标准 | 独立验收标准；不是验收结论 |
 

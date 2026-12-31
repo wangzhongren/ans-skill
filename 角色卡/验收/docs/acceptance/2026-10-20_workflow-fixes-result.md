@@ -12,8 +12,8 @@
 
 | 批准输入／独立证据 | 版本或本次实读 SHA-256 |
 | --- | --- |
-| [P1](../../../策划/docs/design/2026-10-20_design_workflow-friction-product.md) | P1；`a14d8a82b0a0b1462fc0a85eb5b9394cb30441eff9f3565f16321482213ba25c` |
-| [D1](../../../项目管理/docs/design/2026-10-20_design_workflow-fixes.md) | D1-final-1；`eeae25a2ee4fe0891ccd8972b24591cb633c8e05414deef5cf8b23c9cddcdc87` |
+| [P1](../../../../docs/planning/2026-10-20_design_workflow-friction-product.md) | P1；`a14d8a82b0a0b1462fc0a85eb5b9394cb30441eff9f3565f16321482213ba25c` |
+| [D1](../../../../docs/design/2026-10-20_design_workflow-fixes.md) | D1-final-1；`eeae25a2ee4fe0891ccd8972b24591cb633c8e05414deef5cf8b23c9cddcdc87` |
 | [本轮标准](2026-10-20_workflow-fixes-criteria.md) | C1；`69119468244f97eb7e399cfc779f03f5f23850609860e326d28ae3fde112b438` |
 | [固定测试设计](../../../测试/docs/design/2026-10-20_design_workflow-fixes-validation.md) | QA-T1-draft-1；`c048526701b3ecbb596247533cbdc9a3b12cb9d4382a0f97d8544df1ee160c0c` |
 | [源QA最终原报告](../../../测试/docs/change/2026-10-20_change_workflow-fixes-validation.md) | `93902a1c3322ae1fcdd60f90a7441903f9217baf39e42943473c5a55764257df` |

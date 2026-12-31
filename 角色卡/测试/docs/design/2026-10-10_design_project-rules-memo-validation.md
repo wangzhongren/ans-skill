@@ -15,11 +15,11 @@ events:
 
 # 验证项目工程法案与角色备忘录指南
 
-本设计检查新指南能否指导角色在真实项目状态下作出正确判断，并核对指南接入后相关入口、权限和产品文档是否连贯。目标依据是[已确认方案](../../../../doc/design/2026-10-10_design_project-plan-role-memo.md)和[项目管理评审](../../../../角色卡/项目管理/docs/design/2026-10-10_design_project-rules-memo-review.md)。本测试角色只维护本验证设计与报告；不会修改技能产品、其他角色资料或测试源码。
+本设计检查新指南能否指导角色在真实项目状态下作出正确判断，并核对指南接入后相关入口、权限和产品文档是否连贯。目标依据是[已确认方案](../../../../doc/design/2026-10-10_design_project-plan-role-memo.md)和[项目管理评审](../../../../docs/design/2026-10-10_design_project-rules-memo-review.md)。本测试角色只维护本验证设计与报告；不会修改技能产品、其他角色资料或测试源码。
 
 ## 对象与依据
 
-待核对的指南为仓库 `references/project-rules.md` 和 `references/role-memo.md`。产品事实还要对照 `SKILL.md`、`SKILL.zh.md`、`README.md`、角色模板与初始化、项目管理、测试、文档规则，以及本项目的 `角色卡/项目管理/docs/project-rules.md`、`docs/architecture.md` 和各角色卡、边界。规则的生效状态以文档明示状态和用户已确认依据为准；本项目现有法案是项目级实际例子，不能反推所有外部项目都采用同一组工程约束。
+待核对的指南为仓库 `references/project-rules.md` 和 `references/role-memo.md`。产品事实还要对照 `SKILL.md`、`SKILL.zh.md`、`README.md`、角色模板与初始化、项目管理、测试、文档规则，以及本项目的 `docs/history/project-rules-v4.md`、`docs/architecture.md` 和各角色卡、边界。规则的生效状态以文档明示状态和用户已确认依据为准；本项目现有法案是项目级实际例子，不能反推所有外部项目都采用同一组工程约束。
 
 需要核对的新产品功能文档与历史记录路径来自技能规范角色边界：`角色卡/技能规范/docs/feature/project-rules-memo.md` 与 `角色卡/技能规范/docs/change/2026-10-10_change_project-rules-memo.md`。文件不存在时记作缺失或待交付，不能用指南本身代替功能说明，也不替规范角色创建或修复它们。
 

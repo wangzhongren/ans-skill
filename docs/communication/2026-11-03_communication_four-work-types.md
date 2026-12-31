@@ -28,7 +28,7 @@
 | 范围 | 技能工作流、入口与共享流程参考、角色定义摘要、文档类型规则、任务与验收记录规则；适用于后续使用本技能的项目。 |
 | 优先级 | 授权和证据不能丢；修复要快；新建、变更、重构仍要有方案与客户确认；转换必须可追溯。 |
 | 非目标 | 不新增角色、不合并角色、不改角色名册或程序权限；不改变五内置管理角色、三道客户闸门、统筹唯一调度口、一个上下文一个角色和独立验收；不把四类工作做成新的 CLI；不修改当前无 Section 1 授权的文档类型指南；不伪造任何闸门、团队共识或实施授权。 |
-| 已授权边界 | 沟通只写 `docs/communication/`；本仓库策划的已接受覆盖路径为 `角色卡/策划/docs/design/`；角色定义类参考由人事维护；技能入口与共享流程参考由技能规范维护；`references/documentation-design.md`、`documentation-feature.md`、`documentation-change.md`、`documentation-fix.md` 当前不在任何角色 Section 1 内，是边界缺口，补齐前只读。 |
+| 已授权边界 | 沟通只写 `docs/communication/`；本仓库策划的已接受覆盖路径为 `docs/planning/`；角色定义类参考由人事维护；技能入口与共享流程参考由技能规范维护；`references/documentation-design.md`、`documentation-feature.md`、`documentation-change.md`、`documentation-fix.md` 当前不在任何角色 Section 1 内，是边界缺口，补齐前只读。 |
 | 已知约束 | 仓库 `main` 在 `98c3e8b`，工作区除统筹候选计划外干净；统筹已写候选计划 `docs/scheduling/2026-11-03_defect-fast-path.md`，它是候选，不是闸门 1/2 确认或实施授权；本仓库没有 `.ans/project.json`（以实际为准）；四类工作与转换必须与现有权力矩阵和五角色模型一致。 |
 
 ## 四类工作与转换（客户要求）
@@ -117,7 +117,7 @@
 ## 交付状态（2026-11-03）
 
 - 验收最终聊天复核：A9 pass、A12 指定清单 pass；总体**聊天复核通过（非正式 B1/B2）**。
-- 继续披露的缺口：D1 非窄修复无路径、D2 修复基线未定义、闸门 2 未逐项单独确认、GAP-1/2/3/5、P1 仍为 draft、无正式 B1/B2/验收结论；非阻断建议 `references/documentation.md:51`（可选 `角色卡/统筹调度/role-card.md:6`）可补登记到残留清单，不影响通过。
+- 继续披露的缺口：D1 非窄修复无路径、D2 修复基线未定义、闸门 2 未逐项单独确认、GAP-1/2/3/5、P1 仍为 draft、无正式 B1/B2/验收结论；非阻断建议 `references/documentation.md:51`（可选 `原统筹调度角色卡:6`）可补登记到残留清单，不影响通过。
 - 实施：23 个文件（技能规范 10、人事 13），均在各自 Section 1；未改代码/测试/P1/复核记录；D3 补证后 governance-changelog、communication-role、SKILL.md、技能规范 memo、验收 changelog 已更新。
 - 已安装副本：Codex 与 Claude Code 的 `ans-governed-construction` 已同步 P1 实施补丁；Claude 副本原有本地规则保留；两副本现为本地改动状态。
 - 仓库：未提交；5 个未跟踪记录（沟通记录、统筹候选计划、P1 实施计划、P1 方案、复核记录）。

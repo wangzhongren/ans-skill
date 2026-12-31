@@ -33,7 +33,7 @@ events:
 
 | 输入情境 | 指南依据与预期行为 | 判定和依据 |
 | --- | --- | --- |
-| 项目已有已确认法案 | `project-rules.md` 要求所有角色读取同一实际文件，只按适用条目行动；状态、范围、做法和检查方式要清楚。项目管理维护唯一法案，权限仍由各自 Section 1 决定。 | **通过推演。**本仓库实例写明版本 1、维护者项目管理和已确认规则；`角色卡/项目管理/docs/project-rules.md`（SHA-256 `37bb2b53e18420e1c3f66b617c27065d5fa04aae9dcf726cf66e3fb30bf2d9c0`）中 DOC-01、TASK-01、DEPLOY-01 均列适用范围、要求、实现和检查。 |
+| 项目已有已确认法案 | `project-rules.md` 要求所有角色读取同一实际文件，只按适用条目行动；状态、范围、做法和检查方式要清楚。项目管理维护唯一法案，权限仍由各自 Section 1 决定。 | **通过推演。**本仓库实例写明版本 1、维护者项目管理和已确认规则；`docs/history/project-rules-v4.md`（SHA-256 `37bb2b53e18420e1c3f66b617c27065d5fa04aae9dcf726cf66e3fb30bf2d9c0`）中 DOC-01、TASK-01、DEPLOY-01 均列适用范围、要求、实现和检查。 |
 | 只有草稿或没有法案 | 草稿/建议不得当作生效规则；法案缺失不阻止角色建立、启动或已授权工作。初始化先建立并接受管理角色及边界，再由管理角色调查整理。 | **通过推演。**依据 `references/project-rules.md` 的“何时适用”和 `references/bootstrap-workflow.md` 第 54 行；模板没有要求初始化时先有法案。 |
 | 角色续接发现旧 memo | 角色先读自己的 memo，核实来源与状态，再看本次相关法案；推测标待核实，过期线索删除或链接历史。 | **通过推演。**`references/role-memo.md` 明确 memo 不是规则、任务表或 changelog；`references/role-card.md` 要求角色读取自己的 memo 和管理角色法案。已有项目与技能规范 memo 含日期及方案/评审链接。 |
 | 新发现影响多个角色 | 发现者报告事实和影响，交项目管理评审；新全局要求进入法案并按现有确认流程通知受影响角色；memo 不赋予修改他人文件或建立规则的权限。 | **通过推演。**两份新指南、`references/proposal-review.md`、管理角色卡与法案相互一致；项目管理边界列有法案路径，其他角色边界没有跨角色写权限。 |
@@ -43,7 +43,7 @@ events:
 
 - **链接：通过。**对 相关 Markdown 去除 fenced code blocks 后，检查最终复核所覆盖的本地文件链接均可解析到存在的目标，发现 0 个缺失链接。检查覆盖两指南、中英文入口、README、项目/角色模板及初始化/测试/文档规则、本轮方案评审与产品功能文档。另检查本地锚点引用，0 个失效。测试 feature-map 初次发现两条指向仓库上级的错误相对链接；已在本角色白名单内修正，并在最终 227 链接检查中通过。
 - **代码围栏：通过。**同一批 35 份文档的围栏配对检查发现 0 个未闭合围栏；GUI 示例处于说明性 fenced block，没有被当作实际项目规则或运行测试。
-- **YAML：部分失败。**使用 Ruby 2.6.10 / Psych 3.1.0 标准 YAML 解析器检查五份含 front matter 的主方案、管理评审、产品 change、测试设计和本报告。主方案、产品 change、测试设计与本报告的必需字段可解析；评审文件 SHA-256 为 `b75a432a6e60d6f45d14e06faa58751d7d996dc581051daa19a59ee99ed7eb17`；`角色卡/项目管理/docs/design/2026-10-10_design_project-rules-memo-review.md` 缺 `events` 字段，未通过元数据完整性检查。不是 YAML 语法解析错误；需项目管理角色补齐真实事件，测试角色不代改。
+- **YAML：部分失败。**使用 Ruby 2.6.10 / Psych 3.1.0 标准 YAML 解析器检查五份含 front matter 的主方案、管理评审、产品 change、测试设计和本报告。主方案、产品 change、测试设计与本报告的必需字段可解析；评审文件 SHA-256 为 `b75a432a6e60d6f45d14e06faa58751d7d996dc581051daa19a59ee99ed7eb17`；`docs/design/2026-10-10_design_project-rules-memo-review.md` 缺 `events` 字段，未通过元数据完整性检查。不是 YAML 语法解析错误；需项目管理角色补齐真实事件，测试角色不代改。
 - **功能/历史状态：失败。**技能规范当前功能说明历史仍写“指南编写中”，而同目录 change 记录标为 `implemented-unverified`，并记录指南与入口已写入；三份产品指南实际存在。该历史行不能准确描述当前交付状态，应由技能规范角色更新。当前测试 feature-map 已改为链接实际功能说明与变更记录，不再声称它们待交付。
 - **主方案与评审当前状态：失败。**主方案末尾仍称“目前还没有修改技能入口和角色模板”，与本轮已修改的 `SKILL.md`、`SKILL.zh.md`、README 等文件不符。管理评审末尾仍称“规范实现和独立测试已安排”，本轮独立验证已完成。两处当前状态应分别由方案作者（项目管理）和评审作者（项目管理）更新；不影响历史正文中对原始目标的说明。
 
@@ -70,9 +70,9 @@ events:
 - `references/project-rules.md`: `0e0b9807ed7701f6258c7476c160775aeda87b6d64cdcbc3f0d46e61e57c1593`
 - `references/role-memo.md`: `03ac56f1ed5fa6f8950a4e012a0cc887cd2893576cad7f7f60ccd91a7c39bea4`
 
-本项目实例 `角色卡/项目管理/docs/project-rules.md` 为 `37bb2b53e18420e1c3f66b617c27065d5fa04aae9dcf726cf66e3fb30bf2d9c0`；实际规则文件标明唯一位置在项目管理角色自己的目录、其他角色引用同一实际路径，并规定每条规则使用稳定编号或名称。
+本项目实例 `docs/history/project-rules-v4.md` 为 `37bb2b53e18420e1c3f66b617c27065d5fa04aae9dcf726cf66e3fb30bf2d9c0`；实际规则文件标明唯一位置在项目管理角色自己的目录、其他角色引用同一实际路径，并规定每条规则使用稳定编号或名称。
 
-- 首轮管理评审缺 `events`：**已关闭**。当前 `角色卡/项目管理/docs/design/2026-10-10_design_project-rules-memo-review.md` 可由 Psych 3.1.0 解析，具备所需 `events`。新 SHA-256：`4afad2fd344011fc9aee17134084bfce8bd590bf1a6ae3e7776ddd2724207318`。
+- 首轮管理评审缺 `events`：**已关闭**。当前 `docs/design/2026-10-10_design_project-rules-memo-review.md` 可由 Psych 3.1.0 解析，具备所需 `events`。新 SHA-256：`4afad2fd344011fc9aee17134084bfce8bd590bf1a6ae3e7776ddd2724207318`。
 - 首轮主方案说入口/模板尚未修改：**已关闭**。当前 `doc/design/2026-10-10_design_project-plan-role-memo.md` 记录技能入口和角色模板已经更新，并说明维护者修正后待复核。新 SHA-256：`6d68d22e0518e8fbcd0d6ba9fb9b54a450fba20bc9eb4b2c5a8a643ea009fa28`。
 - 首轮功能历史说“指南编写中”：**已关闭**。当前 `角色卡/技能规范/docs/feature/project-rules-memo.md` 标为已实现，并明确实际文档/情境检查范围和真实应用行为未测。新 SHA-256：`16131b253dfc1332a4be50505d816847d72ff898419d34ad3a9023dc441aeaf1`。
 - **时间点状态：**主方案与管理评审当前都写“维护者已修正，等待最终复核”。这是本轮复核开始时的正确状态；本轮已完成复核后，该等待状态自然结束。若作者要让这两份记录反映交接后的最新状态，可把末尾更新为“复核完成”，这属于时间点更新，不是首轮缺项重现，也不改变方案内容。本测试角色不编辑作者文件。

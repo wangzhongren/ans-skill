@@ -7,7 +7,7 @@
 - 状态：本轮独立验收结果；总体结论 **证据不足**
 - 验收基线：客户在闸门 1 确认的策划方案 P2.2，SHA-256 `9df07dc0e2e024d8e2412d5a5bb354a655ae0d1bad101db12dc37efefaf2e6f6`
 - 验收对象：统筹 N4 冻结候选（分支 `feat/parallel-acceptance-evidence`；HEAD `06e8a09739db0365871791576b76300599e3e043`；22 条工作区快照，快照 SHA-256 `7dbccaf8154c63371a5069d2c021898aca3bfc8619a97d9c4e2a2267273e6a90`）
-- 关联依据：[B1](2026-10-23_parallel-acceptance-evidence-criteria.md)、[G1](../../../../docs/communication/2026-10-23_communication_parallel-acceptance-evidence.md)、[G2](../../../../docs/communication/2026-10-23_communication_parallel-acceptance-evidence-walkthrough.md)、[N4](../../../../docs/scheduling/2026-10-23_parallel-acceptance-evidence.md)、[A3](../../../../references/acceptance-parallel-evidence.md)、[P2.2](../../../策划/docs/design/2026-10-23_design_parallel-acceptance-evidence.md)、[D2](../../../策划/docs/design/2026-10-23_review_parallel-acceptance-evidence.md)
+- 关联依据：[B1](2026-10-23_parallel-acceptance-evidence-criteria.md)、[G1](../../../../docs/communication/2026-10-23_communication_parallel-acceptance-evidence.md)、[G2](../../../../docs/communication/2026-10-23_communication_parallel-acceptance-evidence-walkthrough.md)、[N4](../../../../docs/scheduling/2026-10-23_parallel-acceptance-evidence.md)、[A3](../../../../references/acceptance-parallel-evidence.md)、[P2.2](../../../../docs/planning/2026-10-23_design_parallel-acceptance-evidence.md)、[D2](../../../../docs/planning/2026-10-23_review_parallel-acceptance-evidence.md)
 - 性质：本文件是本轮唯一 B2；不是客户确认、不是实施授权、不是发布许可，不授权 commit/push/合并/部署。
 
 ## 1. 结论摘要

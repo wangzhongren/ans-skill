@@ -3,7 +3,7 @@
 - 计划任务 ID：`five-role-rework-2026-10-22`（调度计划标识，不是 `task_ops` 任务 ID；本轮不创建任务 ID、不写全局调度状态或验收凭证）
 - 计划角色：统筹调度（`scheduler`，固定上下文）
 - 计划日期：2026-10-22
-- 依据：独立验收对“五个内置管理角色”候选第一轮结论 **返工**（2026-10-22，经协调方转达），以及本仓库 `角色卡/统筹调度/boundary.md` Section 1 的 `docs/scheduling/` 条件目录授权
+- 依据：独立验收对“五个内置管理角色”候选第一轮结论 **返工**（2026-10-22，经协调方转达），以及本仓库 `原统筹调度边界说明` Section 1 的 `docs/scheduling/` 条件目录授权
 - 性质：团队计划与返工派发依据；不修改任何被点名的角色卡、边界、角色定义或共享参考，只由各所有者在其 Section 1 内执行
 
 ## 1. 验收结论版本与候选范围
@@ -36,9 +36,9 @@
 
 | 项 | 所有者 | 主要写入范围（以各角色 Section 1 为准） | 交接输入 | 复核条件摘要 |
 | --- | --- | --- | --- | --- |
-| B1 | 项目管理 | `角色卡/项目管理/docs/architecture.md`、`角色卡/项目管理/docs/project-rules.md` | 本计划；招募在本轮确认的现行角色定义（`references/planning-role.md`、`project-role.md`、`scheduler.md`、`team-formation.md`、`acceptance-role.md`） | 不再默认拥有技术架构；纯角色职责表述与招募定义一致或改为链接；实现层/工程内容更新 |
-| B2（PM 部分） | 项目管理 | `角色卡/项目管理/feature-map.md` | B1 完成后的 architecture.md、project-rules.md | 删除“负责技术架构”；导航反映实现设计与技术契约职责 |
-| B2（策划部分） | 策划 | `角色卡/策划/feature-map.md`、`角色卡/策划/memo.md` | 本计划；现行角色定义参考 | 不再把技术架构/评审路由给项目管理；不重写历史方案 |
+| B1 | 项目管理 | `docs/history/architecture.md`、`docs/history/project-rules-v4.md` | 本计划；招募在本轮确认的现行角色定义（`references/planning-role.md`、`project-role.md`、`scheduler.md`、`team-formation.md`、`acceptance-role.md`） | 不再默认拥有技术架构；纯角色职责表述与招募定义一致或改为链接；实现层/工程内容更新 |
+| B2（PM 部分） | 项目管理 | `原项目管理功能导航` | B1 完成后的 architecture.md、project-rules.md | 删除“负责技术架构”；导航反映实现设计与技术契约职责 |
+| B2（策划部分） | 策划 | `原策划功能导航`、`docs/history/planning.md#工作备忘` | 本计划；现行角色定义参考 | 不再把技术架构/评审路由给项目管理；不重写历史方案 |
 | B3 | 技能规范 | `角色卡/技能规范/docs/feature/role-authority-split.md` | 本计划；现行五角色流程定义 | 正文、表格、流程图不再写“项目管理做技术架构”默认路由 |
 | B4（治理记录） | 招募 | `角色卡/技能规范/boundary.md`、`boundary.yaml`、`changelog.md`、`references/governance-changelog.md` | 本计划；实际 `git diff HEAD` | 记录与实际 diff 一致；`references/architecture.md` 正文修改如实记录；MD/YAML 同步 |
 | B4（实际变更记录） | 技能规范 | 新增 `角色卡/技能规范/docs/change/2026-10-22_change_five-role-model.md`（先由招募加路径） | 招募补路径后的授权；实际 diff | 记录本候选内技能规范所属共享文档的真实正文修改与依据 |
@@ -48,7 +48,7 @@
 | R2 | 招募 | `角色卡/技能规范/boundary.md`、`boundary.yaml`、`changelog.md` | 验收项 R2；两个参考文件已存在的事实 | 去掉过期的“待新增/接入后方可创建”标记并补依据 |
 | R3 | 技能规范 | `README.md`、`references/documentation.md` | 本计划；顶层历史 `doc/` 与新默认 `docs/` 的实际状态 | 明确“历史 `doc/` 保留、新默认 `docs/`、不回溯迁移” |
 | R5（共享文档） | 技能规范 | `SKILL.md`、`SKILL.zh.md`、`README.md`、`references/workflow.md`、`references/documentation.md`、`references/action-policy.md` 等其 Section 1 内出现端到端时序的共享文档 | 本计划第 4.10 节统一文案 | 时序统一为“策划完成 → 统筹判断团队 → 必要时招募 → 客户确认/授权 → 派发” |
-| R5（角色定义） | 招募 | `references/scheduler.md`、`references/communication-role.md`、`references/planning-role.md`、`references/team-formation.md`、`references/acceptance-role.md`、`references/project-role.md`、`references/test-role.md`、`references/built-in-boundary.md`/`.yaml`、`角色卡/统筹调度/role-card.md`、`references/governance-changelog.md` | 本计划第 4.10 节统一文案 | 去除“先收客户实施授权再判断团队”等不一致；不移除同版授权复用 |
+| R5（角色定义） | 招募 | `references/scheduler.md`、`references/communication-role.md`、`references/planning-role.md`、`references/team-formation.md`、`references/acceptance-role.md`、`references/project-role.md`、`references/test-role.md`、`references/built-in-boundary.md`/`.yaml`、`原统筹调度角色卡`、`references/governance-changelog.md` | 本计划第 4.10 节统一文案 | 去除“先收客户实施授权再判断团队”等不一致；不移除同版授权复用 |
 | R6 | 招募 | `references/acceptance-role.md`、`references/test-role.md`、`references/governance-changelog.md` | 验收项 R6；现行 planning/project/scheduler 定义 | 明确“产品/架构设计交策划；实现设计交已建立的项目管理角色” |
 | A1 | 招募（补路径）；验收（复核后写报告） | 招募：`角色卡/验收/boundary.md`、`boundary.yaml`、`changelog.md`、`references/governance-changelog.md`；验收：仅新增报告文件 | 协调方补充要求；本计划 | 报告路径列入 Section 1 且 YAML 同步后，验收才可写盘 |
 
@@ -57,7 +57,7 @@
 ### 4.1 B1 — 项目管理现行工作文档仍描述旧角色模型
 
 - 所有者：项目管理。
-- 写入范围：`角色卡/项目管理/docs/architecture.md`、`角色卡/项目管理/docs/project-rules.md`（均在其 Section 1 内）。
+- 写入范围：`docs/history/architecture.md`、`docs/history/project-rules-v4.md`（均在其 Section 1 内）。
 - 必须修正的事实：
   - `docs/architecture.md` 不再把“唯一内置岗位为 ANS 团队组建”“项目管理负责技术架构”作为当前模型；架构设计归策划，PM 仅在统筹团队计划建立后承接已确认架构，负责实现设计、技术评审、技术契约、工程法案和获准的 shared。
   - `docs/project-rules.md` 的 ROLE-01 等职责条目同步现行模型；文档头部的维护者/日期/版本按实际更新。
@@ -68,14 +68,14 @@
 ### 4.2 B2（PM 部分）— 项目管理功能导航仍写“负责技术架构”
 
 - 所有者：项目管理。
-- 写入范围：`角色卡/项目管理/feature-map.md`。
+- 写入范围：`原项目管理功能导航`。
 - 要求：删除“负责技术架构”的所有权表述；改为承接策划已确认架构，负责实现设计、技术评审、技术契约、工程法案和获准的 shared；导航链接指向更新后的 `docs/architecture.md`、`docs/project-rules.md`，并可链接策划的 `docs/planning/` 方案/架构。
 - 复核条件：导航不再声称项目管理拥有技术架构；与 B1 更新后的正文一致；历史方案链接保留且不冒充当前职责。
 
 ### 4.3 B2（策划部分）— 策划导航与 memo 仍把技术架构/评审路由给项目管理
 
 - 所有者：策划。
-- 写入范围：`角色卡/策划/feature-map.md`、`角色卡/策划/memo.md`。
+- 写入范围：`原策划功能导航`、`docs/history/planning.md#工作备忘`。
 - 要求：
   - 技术架构/架构设计不再路由给项目管理；明确“策划负责产品方案、架构设计与共有业务契约；如统筹判断实现确实需要技术架构工作角色并按团队计划建立项目管理角色，才由该角色在已确认架构下做实现设计和技术评审”。
   - 把项目管理 `docs/architecture.md` 从“现行职责与后续方案路由”改为“如按计划建立时的实现层架构说明”；策划自己的方案/架构放在 `docs/planning/`。
@@ -140,8 +140,8 @@
   - 写入范围：其 Section 1 内出现端到端时序的共享文档，至少核对 `SKILL.md`、`SKILL.zh.md`、`README.md`、`references/workflow.md`、`references/documentation.md`、`references/action-policy.md`。
   - 要求：按统一文案修正；保留“已有同版同范围有效授权直接复用、不重复询问”的规则；不把“团队判断/招募”写成需要客户逐项批准。
 - 招募部分：
-  - 写入范围：`references/scheduler.md`、`references/communication-role.md`、`references/planning-role.md`、`references/team-formation.md`、`references/acceptance-role.md`、`references/project-role.md`、`references/test-role.md`、`references/built-in-boundary.md`/`.yaml`、`角色卡/统筹调度/role-card.md`、`references/governance-changelog.md`。
-  - 已知不一致点必须修正：`references/scheduler.md` 开篇“沟通把……客户实施授权交给调度后，调度先……判断团队”把授权放在判断团队之前；`角色卡/统筹调度/role-card.md` 开篇“接收客户已确认的……实施授权……先按方案和架构判断团队”同理。统一为“判断团队/必要时招募在前，客户确认/授权在派发前”。
+  - 写入范围：`references/scheduler.md`、`references/communication-role.md`、`references/planning-role.md`、`references/team-formation.md`、`references/acceptance-role.md`、`references/project-role.md`、`references/test-role.md`、`references/built-in-boundary.md`/`.yaml`、`原统筹调度角色卡`、`references/governance-changelog.md`。
+  - 已知不一致点必须修正：`references/scheduler.md` 开篇“沟通把……客户实施授权交给调度后，调度先……判断团队”把授权放在判断团队之前；`原统筹调度角色卡` 开篇“接收客户已确认的……实施授权……先按方案和架构判断团队”同理。统一为“判断团队/必要时招募在前，客户确认/授权在派发前”。
 - 复核条件：全库检索“判断团队”“团队判断”“实施授权”“客户确认”的邻近表述，未发现“先收客户实施授权再判断团队”“招募前先授权”或“未授权即派发”；通信、调度、策划、招募、验收五份角色定义和入口文档使用同一顺序；同版授权复用规则保留；招募变更记入 `references/governance-changelog.md`，技能规范变更并入 B4 实际变更记录。
 
 ### 4.11 R6 — 验收与测试角色定义中“架构问题交项目管理”需区分
@@ -183,7 +183,7 @@
 
 1. **B1 的职责定义与治理写权冲突**：PM 的 `docs/architecture.md`、`docs/project-rules.md` 在 PM Section 1 内，但其中纯角色职责定义不能由 PM 自行改写；招募的治理边界又不取得 PM 工作文档写权（2026-10-20 治理原则）。处理：招募提供现行角色定义文案或链接目标，PM 作为文档所有者落地；若需招募直接写入，须先由招募报告并取得治理授权，不在本计划内先行扩权。
 2. **新增路径的前置依赖**：B4 实际变更记录、R1 内容更新、A1 报告都依赖招募先补精确路径；在这些路径进入对应 Section 1 前，相关 owner 不得提前写盘。顺序见第 5 节。
-3. **R5 涉及统筹自己的角色卡**：`角色卡/统筹调度/role-card.md` 由招募维护，本调度上下文不自行修改；调度只提供统一文案和验收条件，避免“角色写自己定义”。
+3. **R5 涉及统筹自己的角色卡**：`原统筹调度角色卡` 由招募维护，本调度上下文不自行修改；调度只提供统一文案和验收条件，避免“角色写自己定义”。
 4. **R2 的授权依据缺口**：`references/project-rules.md`、`references/role-memo.md` 已存在而边界仍写“待新增”。招募需如实核对创建依据；若无法证明此前授权，记录事实并交验收判断，不补造授权。
 5. **B5 收窄与通用 bootstrap 的平衡**：内置边界同时服务其他项目的角色 bootstrap；收窄时不能删除按已授权团队计划建立 worker 角色所需的定义维护能力。验收条件是“更窄且有明确适用条件”，不是简单删条目导致流程不可用。
 6. **B2 与 B1 同文件导航依赖**：PM 的 feature-map 依赖 B1 正文最终状态；合并为同一写作轮次，避免先后不一致。
@@ -208,7 +208,7 @@
   2. K2：`角色卡/测试/role-card.md:24` 同样写“项目管理的技术架构/实现设计”；
   3. K3：`角色卡/测试/role-card.md:31` 仍把一般“架构或设计问题”交项目管理评估。
 - 两个非阻塞项：
-  1. N2：`角色卡/项目管理/memo.md:7` 的“负责架构”未限定“实现层架构”，建议限定；本轮由项目管理自行修正。
+  1. N2：`docs/history/project-management.md#工作备忘:7` 的“负责架构”未限定“实现层架构”，建议限定；本轮由项目管理自行修正。
   2. N1：`references/functional-description.md:5` 仍有旧句（“Project management owns overall architecture and role collaboration in its own docs/architecture.md.”），且该文件不在任何 Section 1 内、无所有者；作为残留记录，**不在本轮修**，留待后续治理轮次确定归属后处理。
 - 定性：K1–K3 不是新需求，直接对应客户确认的基线第 5 条“架构设计归策划”和第一轮 R6 的“产品方案/架构设计与实现设计/技术契约”区分；N1 属残留，不阻塞。
 
@@ -216,13 +216,13 @@
 
 - 仓库根：`/Users/wangzhongren/code/vibeingcode/组内培训/ans-skill`；分支：`feat/five-role-model`；已提交基线：`f76127d`；与第 1.2 节相同，不产生新提交。
 - 复核对象：当前工作区整体候选（不 commit）。当前 `git status --porcelain` 为 66 个已修改跟踪文件加 3 个未跟踪文件（本返工计划、技能规范变更记录、验收报告），共 69 条；验收报告记录的写盘前快照为 68 条（66 个已修改跟踪文件 + 计划 + 变更记录），差异仅为报告文件自身。
-- 本轮实际修正只涉及三个既有文件：`角色卡/任务工具/role-card.md`、`角色卡/测试/role-card.md`、`角色卡/项目管理/memo.md`；不新增任何文件或路径。
+- 本轮实际修正只涉及三个既有文件：`角色卡/任务工具/role-card.md`、`角色卡/测试/role-card.md`、`docs/history/project-management.md#工作备忘`；不新增任何文件或路径。
 - 本节追加只更新本计划文档自身；计划文件不是 K1–K3 的修正对象，其内容变化不改变“被验候选”的定义。
 
 ### 9.3 角色增减与权限结论
 
 - **无角色增减**：不新增、删除、合并、拆分任何角色；不改变任何 `roleId`、组别、角色默认写权或既有 Section 1。
-- 写入归属不变：`角色卡/任务工具/role-card.md`、`角色卡/测试/role-card.md` 属角色卡，由招募（ANS 团队组建）按治理职责修正，任务工具/测试角色不自写角色卡；`角色卡/项目管理/memo.md` 由项目管理在其自身 Section 1 内修正。
+- 写入归属不变：`角色卡/任务工具/role-card.md`、`角色卡/测试/role-card.md` 属角色卡，由招募（ANS 团队组建）按治理职责修正，任务工具/测试角色不自写角色卡；`docs/history/project-management.md#工作备忘` 由项目管理在其自身 Section 1 内修正。
 - **不新增路径**：三处修正都落在现有 Section 1 的既有文件内；验收定向复核写入其现有 A1 报告路径，不新增报告文件。不修改共享文档、角色定义参考、`scripts/`、`dashboard/`、`.e2e-todo/`、已安装副本或 public 镜像。
 
 ### 9.4 分派与定向复核
@@ -231,7 +231,7 @@
 | --- | --- | --- | --- | --- |
 | K1、K2 | 招募 | `角色卡/任务工具/role-card.md:22`、`角色卡/测试/role-card.md:24` | 把“项目管理的技术架构/实现设计”改为：“策划负责产品方案/架构设计；项目管理仅在统筹团队计划建立时负责实现设计/技术契约；架构或设计问题按此区分。”可结合各卡列表上下文调整为通顺表述（如验收报告 K1/K2 建议的写法），但不得改变该区分。 | 两文件不再出现“项目管理的技术架构/实现设计”或等价所有权断言；与 `references/planning-role.md`、`project-role.md` 及 R6 修正后的 `references/test-role.md`、`acceptance-role.md` 一致。 |
 | K3 | 招募 | `角色卡/测试/role-card.md:31` | 把一般“如涉及架构或设计问题，统筹再交项目管理评估”改为按区分路由：“产品方案/架构设计问题交策划；实现设计/技术契约问题交已按团队计划建立的项目管理角色；未建立时不虚构该角色，由统筹安排。” | 一般“架构或设计问题”不再默认交项目管理；与 R6 修正后的角色定义表述一致。 |
-| N2 | 项目管理 | `角色卡/项目管理/memo.md:7` | 把“负责架构”限定为“负责实现层架构”（如“负责实现层架构、契约评审、项目法案及已获准的共享代码工作”），与本文件第 14 行现行模型表述一致。 | “架构”不再被读作整体/产品架构；不扩大职责；其余条目不动。 |
+| N2 | 项目管理 | `docs/history/project-management.md#工作备忘:7` | 把“负责架构”限定为“负责实现层架构”（如“负责实现层架构、契约评审、项目法案及已获准的共享代码工作”），与本文件第 14 行现行模型表述一致。 | “架构”不再被读作整体/产品架构；不扩大职责；其余条目不动。 |
 | 定向复核 | 验收 | 既有报告路径 `角色卡/验收/docs/acceptance/2026-10-22_five-role-model-result.md`（追加/更新，不新增文件） | 只检查 K1–K3 三处阻塞项及 N1、N2 两个非阻塞项；不重做第一轮全部检查（程序测试、全库链接、全边界覆盖、MD/YAML 全量比对等不再重复，除非定向检查中发现必须）。复核前记录当前 `git status --porcelain` 快照及三处修正文件哈希。 | 给出通过/返工结论；结论明确标注“定向复核”及其覆盖范围；N1 按“不在本轮修”的残留如实记录，不作为本轮阻塞条件。 |
 
 ### 9.5 执行顺序

@@ -4,7 +4,7 @@
 
 ## 本次判断对应哪个版本
 
-- [标准 v2](2026-10-19_role-authority-split-criteria.md)，SHA-256 `f793e05065c9d15320994cc8afb48baa7629b6bedfdcb8a0a014da66c16b3f6e`；[方案](../../../项目管理/docs/design/2026-10-19_design_role-authority-split.md)，SHA-256 `dc6cadf91ebfd84294288171e78194ad93fcf7dbb83e46118dcd2d88b64815d4`。v1→v2 的用户新增策划决定与旧/新方案摘要仍保留在标准中，C1–C7 未改。
+- [标准 v2](2026-10-19_role-authority-split-criteria.md)，SHA-256 `f793e05065c9d15320994cc8afb48baa7629b6bedfdcb8a0a014da66c16b3f6e`；[方案](../../../../docs/design/2026-10-19_design_role-authority-split.md)，SHA-256 `dc6cadf91ebfd84294288171e78194ad93fcf7dbb83e46118dcd2d88b64815d4`。v1→v2 的用户新增策划决定与旧/新方案摘要仍保留在标准中，C1–C7 未改。
 - Git 基线 `6a7d4fe125919736c89bcd095baa26d2c9a7d146`；受验对象是工作树实际修改，不能用 HEAD 代替候选。开发四文件集合摘要 `c8af7641c83888807ad38939ecfaf0621735b062cf21467e7436f92ffcd7ce8b`。
 - [首次终验输入清单（原件归档）](/tmp/ans-independent-qa-20261019/final-candidate-before-metadata.json)：196 文件，集合摘要 `5f88ad3c8b3ec50d71ad9e9cea21ee93d8ac12699716abe0032fcdf6942358ca`；清单文件自身 SHA-256 `483b744b31f1770a0dcbf24a3c4cb977ac6168cfa9e5cd6ef03f66106313d7f1`。首次验收独立重算全部文件及规范 JSON 映射摘要，与清单一致，未发现变更。终验后的当前说明收尾及新清单见文末补记，原清单只改为指向逐字保留的归档路径。
 - 清单覆盖产品入口/规范、程序和测试、Dashboard、相关只读 game-engine 输入、实际角色治理及当前说明、PM 方案/架构/法案和标准 v2；排除 QA 报告/日志/清单本身、验收结果/导航/memo、统筹后续说明和日期版历史等，避免自循环。算法和逐文件摘要见清单；新程序、规则或相关输入变化会使受影响判断需要重新核对。

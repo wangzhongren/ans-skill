@@ -1,8 +1,8 @@
 # Functional Description (功能描述)
 
-A companion document to `boundary.md` for role-local module notes and key code locations. Link `feature-map.md` for the role's system features; each feature's current behavior and flowchart live only in its stable [`docs/feature/<feature-id>.md`](feature-point.md). Do not duplicate the feature index or full flows here.
+Preserve existing feature paths for legacy members. A companion document to `boundary.md` for role-local module notes and key code locations. Link `feature-map.md` for the role's system features; each feature's current behavior and flowchart live only in its stable [`docs/feature/<moduleId>/<featureId>.md`](feature-point.md). Do not duplicate the feature index or full flows here.
 
-Project management owns overall architecture and role collaboration in its own docs/architecture.md. This companion explains local implementation context only where useful; link public contracts and feature descriptions rather than maintaining another full architecture or understanding index. No architecture JSON is required.
+The leader maintains project architecture and collaboration in `docs/architecture.md`. Each member documents local implementation details and links to contracts and feature descriptions. No architecture JSON is required.
 
 ## Structure
 
@@ -32,7 +32,7 @@ flowchart LR
 
 ### How the role's modules fit together
 
-Explain the shared architecture and data handoffs here. Link each owned system feature's `docs/feature/<feature-id>.md` for its trigger, complete flow, branches and results.
+Explain the shared architecture and data handoffs here. Link each owned system feature's `docs/feature/<moduleId>/<featureId>.md` for its trigger, complete flow, branches and results.
 
 ### Ownership
 

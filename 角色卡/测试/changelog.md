@@ -12,7 +12,7 @@
 
 - 2026-10-14：按客户确认的扁平角色分组方案，角色卡增加“组别：项目协作组”，添加本轮独立验证记录的单文件白名单。与项目管理同组不影响独立验证职责，也不授予源码修改权。Doc: [role-card.md](role-card.md)、[boundary.md](boundary.md)。
 
-- 2026-10-10：本角色卡已接入[项目法案指南](../../references/project-rules.md)、[角色 memo 指南](../../references/role-memo.md)、共同的[项目工程法案](../项目管理/docs/project-rules.md)、本角色 memo 和[本地治理覆盖](../governance-boundary.md)；链接现有测试导航与受测功能说明。授权仍限本轮，不构成永久自动派发。Doc: [role-card.md](role-card.md)。
+- 2026-10-10：本角色卡已接入[项目法案指南](../../references/project-rules.md)、[角色 memo 指南](../../references/role-memo.md)、共同的[项目工程法案](../../docs/history/project-rules-v4.md)、本角色 memo 和[本地治理覆盖](../governance-boundary.md)；链接现有测试导航与受测功能说明。授权仍限本轮，不构成永久自动派发。Doc: [role-card.md](role-card.md)。
 - 2026-10-10：创建本角色卡、边界与变更记录；授权依据为用户明确委派实施已确认方案并限定本轮角色范围。该授权不是永久自动派发授权。记录依据：[role-card.md](role-card.md) 与 [边界](boundary.md)。
 
 ## 2026-10-20 — 工作流缺口文档授权
@@ -38,3 +38,7 @@
 ## 2026-10-22 — 边界治理名称同步
 
 将 `角色卡/测试/boundary.md` 与同名 YAML 中残留的“角色卡与边界由 ANS Governance 唯一维护”改为“由 ANS 人事（ANS People Operations）唯一维护”。仅同步现行名称，不改变角色身份、边界路径或程序权限。Doc: [boundary.md](boundary.md)、[boundary.yaml](boundary.yaml)。
+
+## 2026-12-31 组员模块与文件写集
+
+[模块清单](member.json)沿用 `测试`，按[功能导航](feature-map.md)划分写集。[边界](boundary.md)及 YAML 副本同步登记[职责与交接说明](functional-description.md)。保留独立 CLI 测试文件，在 [回归记录](docs/validation/regression.md) 维护场景和结果。后续实施与独立验收分别交给原组员和验收组员。

@@ -1,0 +1,623 @@
+<!doctype html>
+<!-- ANS project-map v1 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>项目地图 · ANS</title>
+<style>
+:root{--ink:#152030;--dim:#596679;--line:#d5dbe4;--rule:#98a5b8;--blue:#124fde;--soft:#eef4ff;--red:#b72c2c;--green:#147558;--gold:#98550f;--mono:"SFMono-Regular",Consolas,"Liberation Mono","Microsoft YaHei UI",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fff;font:14px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+input,button,select{font:inherit;color:inherit}
+a,button{cursor:pointer;text-decoration:none}
+button{padding:0;background:none;border:none;text-align:left}
+:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+svg{display:block;flex-shrink:0}
+h1,h2,h3,p{margin:0}
+h1{font-size:24px;line-height:1.25;letter-spacing:-.6px}
+h2{font-size:18px}
+h3{font-size:15px}
+a{color:var(--blue)}
+small,.muted{color:var(--dim);font-size:13px}
+code,kbd{font:12px/1.55 var(--mono);color:var(--dim);overflow-wrap:anywhere}
+.wrap{width:min(100% - clamp(40px,7vw,130px),1536px);margin:auto}
+.row,.top,.brand,.project,nav,button,.badge,.search,.stats,.metric,.lead,.toolbar,.foot,.title,.chip,.path,.summary{display:flex;align-items:center;gap:8px;min-width:0}
+.top,.toolbar,.title,.foot{justify-content:space-between}
+.grow{flex:1;min-width:0}
+header{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid var(--line)}
+.top{height:60px;gap:24px}
+.brand{font:700 21px/1 var(--mono);letter-spacing:-.7px;gap:9px}
+.brand svg{color:var(--blue)}
+.project{font:14px var(--mono);letter-spacing:0;color:#36435a}
+.project:before{content:"/";color:var(--rule);margin:0 5px 0 3px}
+#project{max-width:clamp(88px,14vw,235px);text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+nav{align-self:stretch;gap:clamp(14px,2.4vw,40px)}
+nav button{color:#48556a;font-weight:500;white-space:nowrap;position:relative;padding:0 3px;height:100%;gap:7px}
+nav button[aria-pressed=true],nav button:hover{color:var(--blue)}
+nav button[aria-pressed=true]:after{position:absolute;content:"";height:2px;left:0;right:0;bottom:-1px;background:var(--blue)}
+.outline,select,.chip{border:1px solid #cbd3df;background:white;font-size:13px;padding:7px 12px;font-weight:500;white-space:nowrap;max-width:100%}
+.outline:hover,.chip:hover{color:var(--blue);border-color:var(--blue)}
+.badge{display:inline-flex;justify-content:center;width:fit-content;font-size:12px;font-weight:500;color:#46556b;white-space:nowrap;padding:1px 7px;background:#f0f3f7;gap:5px;flex-shrink:0}
+.bad,.invalid-text{color:var(--red);background:#ffeeef}
+.good{color:var(--green);background:#eaf8f4}
+.warn{color:var(--gold);background:#fff3df}
+nav .badge{font:600 12px/18px var(--mono);padding:0 5px}
+main{padding:0 0 12px}
+.title{gap:18px;padding:28px 0 24px}
+.summary{gap:22px}
+.stats{gap:0;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.metric{gap:5px;line-height:1.3;white-space:nowrap}
+.metric:before{content:"";background:var(--line);height:14px;width:1px;margin:0 10px 0 15px}
+.metric:first-child:before{margin-left:0}
+.metric strong{font:600 15px/1.2 var(--mono);color:var(--ink)}
+.search{position:relative;width:clamp(270px,26vw,370px)}
+.search>svg{position:absolute;left:11px;color:var(--dim)}
+input{color:var(--ink);background:white;border:1px solid var(--line);padding:9px 35px;width:100%;font-size:13px}
+input::placeholder{color:#738195}
+input:focus{outline:1px solid var(--blue);outline-offset:-1px}
+kbd{position:absolute;right:9px;border:1px solid var(--line);padding:0 6px;pointer-events:none}
+input:not(:placeholder-shown)+kbd,input:focus+kbd{display:none}
+.foot{padding:14px 0 0;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+.foot .row{gap:6px}
+.panel{border:1px solid var(--line);background:#fff;overflow:hidden;min-width:0}
+.empty{text-align:center;padding:52px 18px;color:var(--dim)}
+/* The wiring follows the actual member terminals after every reflow. */
+.board{position:relative;isolation:isolate;border:1px solid var(--line);padding:36px clamp(18px,2vw,42px);background-color:#fcfdff;background-image:linear-gradient(#d8e0ec55 1px,transparent 1px),linear-gradient(90deg,#d8e0ec55 1px,transparent 1px);background-size:24px 24px;background-position:center top}
+.tick:before,.tick:after{position:absolute;content:"";width:13px;height:13px;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat,linear-gradient(var(--rule),var(--rule)) center/1px 100% no-repeat}
+.tick:before{left:-7px}.tick:after{right:-7px}
+.tick.start:before,.tick.start:after{top:-7px}
+.tick.end:before,.tick.end:after{bottom:-7px}
+.lead{position:relative;width:fit-content;max-width:100%;margin:auto;gap:0;background:#fff;border:1.5px solid var(--blue);color:var(--blue)}
+.lead strong{font-size:16px;letter-spacing:1px;padding:10px 19px;white-space:nowrap}
+.lead span{border-left:1px solid var(--blue);font-size:13px;letter-spacing:.3px;align-self:stretch;display:flex;align-items:center;color:#2a3b55;padding:10px 19px}
+.teams{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(16px,1.7vw,28px);align-items:start;margin-top:58px}
+.branches{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.team{position:relative;min-width:0;background:#fff;border:1px solid #727f91;--cells:minmax(0,1fr) 19% 19%}
+.team:hover,.team:focus-within{border-color:var(--blue)}
+.person{gap:11px;width:100%;padding:13px 14px;border-bottom:1px solid #8491a4}
+.person strong{font-size:16px;font-weight:650}
+.person .index{font:13px var(--mono);color:var(--blue)}
+.person>svg{color:#788599}
+.person:hover,.person:hover>svg{color:var(--blue)}
+.team button,.chip,.path,.feature,.jump{overflow-wrap:anywhere}
+.module,.columns{display:grid;grid-template-columns:var(--cells);width:100%;align-items:stretch;gap:0}
+.columns{color:#536076;font-size:12px;background:#f4f6fa}
+.module>*,.columns>*{display:flex;align-items:center;padding:0 13px;min-height:43px}
+.columns>*{min-height:31px}
+.module>:not(:first-child),.columns>:not(:first-child){justify-content:center;padding-inline:0;border-left:1px solid var(--line)}
+.module{border-top:1px solid var(--line)}
+.module strong{font-size:14px;font-weight:500;line-height:1.5}
+.module .val{font:14px var(--mono);color:#344360}
+.module:hover,.selectmod:hover,.person:hover{background:var(--soft);color:var(--blue)}
+.module:hover .val{color:var(--blue)}
+.team .empty{font-size:13px;padding:20px 14px}
+/* Module inspector, shared with the write-set browser. */
+dialog{margin:0 0 0 auto;width:min(535px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border:0;padding:0;background:#fff;color:inherit}
+dialog::backdrop{background:#1623323d}
+.inspector{padding:0 27px 30px;overflow-wrap:anywhere}
+.inspector-top{position:sticky;top:0;z-index:1;background:white;min-height:66px;border-bottom:1px solid var(--line);margin-bottom:22px;gap:12px}
+.inspector-top svg,.picker h3 svg{color:var(--blue)}
+.inspector-top button{font-weight:600;overflow-wrap:anywhere}
+.inspector-top button:hover,.jump:hover,.feature:hover,.path:hover,.selectmod[aria-pressed=true]{color:var(--blue)}
+.close{margin-left:auto;height:32px;min-width:32px;justify-content:center;background:#f1f4f9;color:#536580}
+.info-title{font-size:21px;margin:0 0 4px}
+.info p{color:var(--dim);line-height:1.8;margin:14px 0}
+.block{margin-top:22px}
+.block h3{margin-bottom:11px}
+.group{border:1px solid var(--line);overflow:hidden}
+.feature,.path{display:flex;gap:10px;align-items:center;min-width:0;color:var(--ink);padding:12px 15px;font-weight:500}
+.group>*+*{border-top:1px solid #e2e6ee}.group{--cells:minmax(0,1fr) 19% 19%}
+.group a:hover,.table-row:hover{background:#f8faff}
+.flow-heading{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;min-width:0}
+.flow-heading strong{font-size:14px;font-weight:600}
+.flow-heading code{color:var(--blue);font-size:12px}
+.flow-summary{margin:6px 0 0;font-size:13px;font-weight:400;line-height:1.65;color:#43516a}
+.info .flow-summary{margin:7px 0;line-height:1.65}
+.steps{margin-top:7px;display:flex;align-items:center;gap:3px 6px;flex-wrap:wrap;color:#3d536e;font-size:12px;font-weight:400}
+.steps span{overflow-wrap:anywhere}
+.steps b{color:var(--blue);font:14px var(--mono)}
+.feature{align-items:flex-start;scroll-margin-top:78px}
+.feature>svg{margin-top:3px}
+.feature.focused,.feature.focused:hover{box-shadow:inset 3px 0 var(--blue);background:var(--soft)}
+.path>svg:first-child{color:#8191ab}
+.path strong{color:var(--ink);font-weight:600}
+.path code{font-size:13px}
+.path:hover strong{color:var(--blue)}
+.path .flags{flex-wrap:wrap;max-width:35%}
+.invalid{color:var(--red);padding:14px}
+.hint{font-size:12px;color:var(--dim);line-height:1.65;margin-top:20px;padding:14px;background:#f6f8fc;}
+.links{margin-top:18px;flex-wrap:wrap}
+.chip{padding:7px 12px;color:#3a4e72}
+.split{display:grid;grid-template-columns:minmax(270px,30%) minmax(0,1fr);align-items:start;gap:20px}
+.picker{padding:15px 11px;max-height:calc(100vh - 110px);overflow:auto;position:sticky;top:76px;scrollbar-width:thin}
+.picker select{width:calc(100% - 10px);margin:0 5px 4px}
+.picker h3{font-size:13px;color:var(--dim);font-weight:550;padding:17px 10px 5px}
+.picker h3 svg{color:var(--blue)}
+.selectmod{width:100%;padding:10px 12px;overflow-wrap:anywhere;font-weight:550}
+.selectmod[aria-pressed=true]{background:var(--soft)}
+.selectmod[aria-pressed=true] .badge{background:white;color:var(--blue)}
+.inspector.panel{padding:0 26px 24px}
+.selectmobile{display:none}
+.toolbar{padding:15px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.toolbar h2{font-size:15px}
+.table-row{display:grid;grid-template-columns:100px minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:16px;padding:13px 22px;overflow-wrap:anywhere;font-size:14px}
+.table-row+.table-row{border-top:1px solid #ebeff6}
+.table-row :not(.path)>code{display:block;margin-top:3px}
+.table-row .path{padding:0}
+.table-row .path>svg:last-child{display:none}
+.jump{color:#325bc8;font-size:14px;font-weight:550;line-height:1.65}
+.jump+.jump{margin-top:4px}
+.jump:hover{text-decoration:underline}
+.table-row .badge{padding:4px 10px}
+.audit-group{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.audit-group .jump{margin-left:auto}
+@media(max-width:1180px){
+ .wrap{width:95%}.board{padding:28px 18px}.teams{gap:16px;margin-top:44px}.person{gap:8px;padding:11px 9px}
+ .team{--cells:minmax(0,1fr) 17% 17%}.module strong,.columns span:first-child{padding-inline:9px}.module strong{font-size:13px}
+}
+@media(min-width:981px) and (max-height:790px){
+ .title{padding:17px 0}.board{padding-block:23px}.teams{margin-top:40px}.module>*{min-height:37px}
+ .person{padding-block:10px}.lead strong,.lead span{padding-block:8px}.foot{padding-top:10px}
+}
+@media(max-width:980px){
+ .top{height:auto;display:grid;grid-template-columns:1fr auto;gap:0;padding-top:12px}
+ nav{grid-column:1/-1;grid-row:2;gap:29px;height:47px;margin-top:5px}
+ .teams{grid-template-columns:repeat(min(2,var(--cols)),minmax(0,1fr));gap:22px;margin-top:34px}
+ .title{padding:19px 0}.summary{align-items:flex-start;flex-direction:column;gap:9px}
+ .metric:first-child:before{display:none}
+ .split{gap:12px;grid-template-columns:240px minmax(0,1fr)}.picker{top:120px;max-height:calc(100vh - 140px)}
+ .inspector.panel{padding-inline:18px}.table-row{grid-template-columns:82px minmax(0,1.4fr) minmax(0,1fr);padding:14px;gap:12px}
+}
+@media(max-width:720px){
+ h1{font-size:22px}.title{align-items:stretch;flex-direction:column;gap:14px}
+ .wrap{width:calc(100% - 32px)}.search{width:100%}.project{font-size:13px}
+ #project{max-width:32vw}.brand{font-size:18px;gap:6px}.brand svg{width:24px}.project:before{margin:0}
+ .outline{font-size:12px;padding:6px 9px;gap:5px}
+ nav{justify-content:space-between;gap:6px;height:45px}nav button{font-size:14px;gap:4px;padding:0}nav button svg{display:none}
+ .stats,.metric strong{font-size:13px}.metric:before{margin:0 4px 0 9px}.metric{gap:4px}
+ .lead strong{font-size:15px;padding:9px 12px}.lead span{font-size:12px;padding:9px 11px}
+ .board{padding:22px 13px}.foot{gap:8px}
+ .inspector{padding:0 17px 20px}.inspector-top{min-height:57px;margin-bottom:16px}.info-title{font-size:20px}
+ .split{display:block}.picker{max-height:none;position:static;display:flex;gap:8px;padding:0;border:0;margin-bottom:13px}
+ .picker h3,.picker .selectmod{display:none}.picker select{margin:0;width:50%;font-size:13px;padding:9px 6px}.selectmobile{display:block}
+ .table-row{grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:start}.table-row>:last-child{grid-column:2}
+ .table-row .path>svg{display:none}.table-row .badge{padding:3px 6px}.toolbar{padding:12px 14px}
+}
+@media(max-width:570px){
+ .teams{grid-template-columns:minmax(0,1fr);gap:18px;margin:22px 0 0 13px}
+ .person{padding:10px 13px}.module strong{font-size:14px}.module>*{min-height:39px}
+ .feature,.path{padding:12px 10px;gap:7px}
+}
+@media(max-width:380px){
+ nav button,.metric,.metric strong{font-size:12px}.metric:before{margin:0 1px 0 5px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+ <div class="brand"><svg width="27" height="29" viewBox="0 0 28 30" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M14 1 26 8V22L14 29 2 22V8Z M2 8l12 7 12-7M14 15v14M8 4.5l12 7v7L14 22l-6-3.5v-7l12-7"/></svg>ANS<div class="project"><span id="project"></span></div></div>
+ <nav aria-label="地图视图"></nav>
+ <button class="outline" id="export">导出 JSON</button>
+</div></header>
+<main class="wrap">
+ <div class="title">
+  <div class="summary"><h1 id="heading">项目地图</h1><div class="stats" id="stats"></div></div>
+  <label class="search"><input id="query" type="search" aria-label="搜索角色、模块、功能或文件" placeholder="搜索角色、模块、功能或文件"><kbd>/</kbd></label>
+ </div>
+ <div id="view"></div>
+ <footer class="foot"><span class="row" id="scope"></span><span id="note"></span></footer>
+</main>
+<dialog id="drawer" aria-labelledby="drawer-title"></dialog>
+<script id="data" type="application/json">{"schemaVersion":1,"status":"ok","project":"ans-skill","leader":{"roleId":"leader","roleName":"组长"},"summary":{"members":4,"modules":15,"features":39,"files":71,"unowned":26,"missing":0,"errors":0,"warnings":26},"sourceRoots":["scripts"],"members":[{"roleId":"task-tools","roleName":"任务工具角色","card":"角色卡/任务工具/role-card.md","boundary":"角色卡/任务工具/boundary.md","modules":[{"moduleId":"team","moduleName":"组员管理","flowId":"FLOW-TEAM","description":"核定组员职责和模块归属，维护角色资料与可修改文件范围。","flow":["确认分工","校验边界","更新组员资料"],"writeSet":["scripts/team.py","scripts/personnel.py","scripts/tests/test_team.py"],"features":[{"featureId":"recruit","featureName":"招募具名组员","flowId":"FLOW-TEAM-RECRUIT","description":"为新组员生成角色卡、边界、模块清单和基础目录，保留已有文件。","flow":["提交组员定义","检查重名和归属","创建角色目录"],"entry":"scripts/team.py"},{"featureId":"roster","featureName":"查看组员与模块","flowId":"FLOW-TEAM-ROSTER","description":"列出在岗组员的模块和功能点，跳过归档卡片。","flow":["读取角色登记","筛选在岗组员","汇总分工"],"entry":"scripts/team.py"},{"featureId":"scope","featureName":"核对模块写集","flowId":"FLOW-TEAM-SCOPE","description":"检查模块写集是否超出角色边界，核对任务选择的功能点和文件。","flow":["读取模块清单","比对边界与任务","放行或拒绝"],"entry":"scripts/team.py"},{"featureId":"manage","featureName":"更新或归档组员","flowId":"FLOW-TEAM-MANAGE","description":"修改组员姓名、组别或职责，离岗时保留原始资料和归档记录。","flow":["选择组员","核对在办任务","更新资料或归档"],"entry":"scripts/personnel.py"},{"featureId":"modules","featureName":"维护和移交模块与功能点","flowId":"FLOW-TEAM-MODULES","description":"调整模块和功能点，移交模块时同步更新双方的资料与边界。","flow":["提交变更","检查在办任务与冲突","同步分工"],"entry":"scripts/personnel.py"},{"featureId":"documents","featureName":"维护文档与基础配置","flowId":"FLOW-TEAM-DOCUMENTS","description":"允许组长维护角色资料、文档和基础配置，拒绝写入源码和独立证据。","flow":["提交修改","核对目标与权限","保存或拒绝"],"entry":"scripts/personnel.py"}]},{"moduleId":"tasks","moduleName":"任务执行","flowId":"FLOW-TASKS","description":"把已批准的任务分配给组员，跟踪执行版本和验收证据。","flow":["核对计划","派发节点","复核结果"],"writeSet":["scripts/task_ops.py","scripts/coordination_store.py","scripts/tests/test_task_ops.py","scripts/validate_task_flow.py","角色卡/任务工具/feature-map.md","角色卡/任务工具/functional-description.md","角色卡/任务工具/memo.md","角色卡/任务工具/docs/feature/task-authority.md"],"features":[{"featureId":"dispatch","featureName":"按模块和功能点派发","flowId":"FLOW-TASKS-DISPATCH","description":"派发前核对客户白板讲解、授权、依赖和模块写集，限制本次可修改的文件。","flow":["核对讲解与授权","核对依赖和写集","签发指派或拒绝"],"entry":"scripts/task_ops.py"},{"featureId":"acceptance","featureName":"核对版本和验收证据","flowId":"FLOW-TASKS-ACCEPTANCE","description":"检查验收身份、候选版本和执行证据是否匹配。","flow":["确认验收身份","比对候选与证据","记录状态或拒绝"],"entry":"scripts/task_ops.py"}]},{"moduleId":"map","moduleName":"项目地图与审计","flowId":"FLOW-MAP","description":"从角色清单建立项目地图，查找功能入口、文件归属和分工问题。","flow":["读取角色卡","汇总模块与写集","生成地图或报告"],"writeSet":["scripts/project_map.py","assets/project-map/index.html","scripts/tests/test_project_map.py","角色卡/任务工具/docs/feature/map/open.md","角色卡/任务工具/docs/feature/map/explore.md","角色卡/任务工具/docs/feature/map/ownership.md","角色卡/任务工具/docs/feature/map/audit.md"],"features":[{"featureId":"open","featureName":"打开项目地图","flowId":"FLOW-MAP-OPEN","description":"组长刷新项目地图并调用默认浏览器，无法启动时返回本地链接。","flow":["指定项目目录","刷新地图","打开页面或返回链接"],"entry":"角色卡/任务工具/docs/feature/map/open.md"},{"featureId":"explore","featureName":"浏览角色与功能地图","flowId":"FLOW-MAP-EXPLORE","description":"从组员定位到模块，查看功能说明、流程和可修改文件。","flow":["选择组员","打开模块","查看功能和写集"],"entry":"角色卡/任务工具/docs/feature/map/explore.md"},{"featureId":"ownership","featureName":"反查文件归属","flowId":"FLOW-MAP-OWNERSHIP","description":"按文件路径找出负责的组员和模块，标出待归属、未创建和重复认领的文件。","flow":["输入文件路径","匹配模块写集","显示归属或异常"],"entry":"角色卡/任务工具/docs/feature/map/ownership.md"},{"featureId":"audit","featureName":"审计项目分工","flowId":"FLOW-MAP-AUDIT","description":"核对在岗角色、流程标识、文件边界和功能入口，支持只读检查。","flow":["读取清单","核对边界与冲突","输出审计结果"],"entry":"角色卡/任务工具/docs/feature/map/audit.md"}]},{"moduleId":"whiteboard","moduleName":"需求白板","flowId":"FLOW-BOARD","description":"组长派人前向客户讲清问题和方案，记录当前版本的讲解依据。","flow":["准备白板","向客户讲解","登记讲解记录"],"writeSet":["scripts/whiteboard.py","assets/whiteboard/index.html","scripts/tests/test_whiteboard.py","references/whiteboard.md"],"features":[{"featureId":"prepare","featureName":"准备需求白板","description":"整理客户遇到的问题、改动或设计方案、操作步骤和验收条件。","flowId":"FLOW-BOARD-PREPARE","flow":["说明问题","写明方案","生成白板"],"entry":"references/whiteboard.md"},{"featureId":"present","featureName":"向客户讲解方案","description":"在白板上分步展示方案和异常情况，圈画重点并记录讨论意见。","flowId":"FLOW-BOARD-PRESENT","flow":["展示问题","演示方案","记录反馈"],"entry":"references/whiteboard.md"},{"featureId":"record","featureName":"核对派发前的讲解记录","description":"绑定沟通出处、任务版本与白板摘要，阻止缺失或过期的讲解记录用于派发。","flowId":"FLOW-BOARD-RECORD","flow":["登记讲解出处","对照计划和白板","放行或拒绝派发"],"entry":"references/whiteboard.md"}]}],"legacy":false,"navigation":"角色卡/任务工具/feature-map.md","group":"项目协作组","manifest":"角色卡/任务工具/member.json"},{"roleId":"技能规范","roleName":"技能规范角色","card":"角色卡/技能规范/role-card.md","boundary":"角色卡/技能规范/boundary.md","modules":[{"moduleId":"entry","moduleName":"技能入口","flowId":"FLOW-ENTRY","description":"帮助使用者判断何时启用技能，并完成安装和首次使用。","flow":["确认适用场景","安装技能","进入项目"],"writeSet":["SKILL.md","SKILL.zh.md","README.md"],"features":[{"featureId":"route","featureName":"识别适用任务","flowId":"FLOW-ENTRY-ROUTE","description":"说明哪些请求适用本技能，以及组长和组员分别需要读取的资料。","flow":["识别用户请求","确定当前职责","选择必读资料"],"entry":"SKILL.md"},{"featureId":"onboard","featureName":"引导安装与首次使用","flowId":"FLOW-ENTRY-ONBOARD","description":"提供中英文安装指引、首次使用示例和项目路径说明。","flow":["选择使用环境","确认项目路径","运行示例命令"],"entry":"README.md"}]},{"moduleId":"team-rules","moduleName":"组员协作与文件边界","flowId":"FLOW-TEAM-RULES","description":"说明如何分配模块、限定文件权限，以及何时需要跨组员协作。","flow":["明确分工","核对权限","约定交接"],"writeSet":["references/role-card.md","references/bootstrap-workflow.md","references/module-boundary.md","references/meeting.md","references/workflow.md","references/action-policy.md","角色卡/技能规范/docs/feature/role-groups.md","角色卡/技能规范/docs/feature/boundary-yaml.md"],"features":[{"featureId":"ownership","featureName":"说明组员与模块归属","flowId":"FLOW-TEAM-RULES-OWNERSHIP","description":"区分组长与组员职责，说明模块、功能点和文件写集的归属。","flow":["识别责任组员","确认模块","列出功能和写集"],"entry":"references/role-card.md"},{"featureId":"boundary","featureName":"说明边界与清单的交集","flowId":"FLOW-TEAM-RULES-BOUNDARY","description":"说明角色边界第 1 节、YAML 副本、模块写集和任务授权之间的关系。","flow":["核对角色边界","比对模块与配置","确定任务范围"],"entry":"references/module-boundary.md"},{"featureId":"lifecycle","featureName":"说明接单、评审和返工","flowId":"FLOW-TEAM-RULES-LIFECYCLE","description":"说明四类工作的接单条件、修复通道、评审和跨组员交接规则。","flow":["判断工作类型","核对接单条件","评审或返工"],"entry":"references/workflow.md"}]},{"moduleId":"architecture","moduleName":"五层框架与接口规范","flowId":"FLOW-ARCHITECTURE","description":"约定五层框架的调用方向，以及跨模块接口和共享组件的维护责任。","flow":["划分职责","确定调用关系","明确接口归属"],"writeSet":["references/architecture.md","references/shared-directories.md","references/api-spec.md","references/entrypoint.md"],"features":[{"featureId":"layers","featureName":"解释五层调用方向","flowId":"FLOW-ARCHITECTURE-LAYERS","description":"解释入口、流程、服务和资源层的调用方向，以及共享模型的用途。","flow":["识别业务入口","追踪逐层调用","核对共享模型"],"entry":"references/architecture.md"},{"featureId":"interfaces","featureName":"说明接口与共享组件归属","flowId":"FLOW-ARCHITECTURE-INTERFACES","description":"为公开接口、共享目录和装配入口标明维护人及使用约定。","flow":["识别共享能力","核对接口约定","确认维护人"],"entry":"references/api-spec.md"}]},{"moduleId":"delivery","moduleName":"任务操作与验证规范","flowId":"FLOW-DELIVERY","description":"说明任务状态如何推进，以及测试和验收分别需要哪些证据。","flow":["查询任务状态","核对操作条件","检查交付证据"],"writeSet":["references/proposal-review.md","references/testing.md","references/task-operations.md","references/coordination.md","references/evidence.md","角色卡/技能规范/docs/feature/role-authority-split.md"],"features":[{"featureId":"commands","featureName":"说明任务命令与状态","flowId":"FLOW-DELIVERY-COMMANDS","description":"说明任务命令的请求参数、依赖条件、返回结果和拒绝原因。","flow":["选择命令","核对请求与依赖","解读执行结果"],"entry":"references/task-operations.md"},{"featureId":"proof","featureName":"说明测试与验收依据","flowId":"FLOW-DELIVERY-PROOF","description":"区分技术评审、开发自测、独立测试和验收结论的证据要求。","flow":["确认验证环节","比对证据要求","标明缺口"],"entry":"references/evidence.md"}]},{"moduleId":"documentation","moduleName":"功能文档与工程记录","flowId":"FLOW-DOCUMENTATION","description":"组织功能说明、变更历史、工程规则和工作记录，便于追溯决策。","flow":["识别记录类型","确定维护位置","更新文档和链接"],"writeSet":["references/documentation.md","references/feature-point.md","references/project-rules.md","references/role-memo.md","角色卡/技能规范/docs/feature/project-rules-memo.md","角色卡/技能规范/feature-map.md","角色卡/技能规范/functional-description.md","角色卡/技能规范/memo.md"],"features":[{"featureId":"features","featureName":"组织功能说明与变更历史","flowId":"FLOW-DOCUMENTATION-FEATURES","description":"按模块定位功能说明，用流程标识和文档链接追踪行为及变更历史。","flow":["选择模块","查找功能流程","追溯历史记录"],"entry":"references/feature-point.md"},{"featureId":"records","featureName":"区分工程法案和工作备忘","flowId":"FLOW-DOCUMENTATION-RECORDS","description":"区分项目法案和工作备忘的维护人、依据和更新时机。","flow":["判断适用范围","确认维护人","选择记录位置"],"entry":"references/project-rules.md"}]},{"moduleId":"viewers","moduleName":"旧版查看工具指南","flowId":"FLOW-VIEWERS","description":"为已有项目说明旧索引、架构查看器和仪表盘的适用条件。","flow":["判断资料类型","选择查看工具","核对展示限制"],"writeSet":["references/project-context.md","references/role-architecture-viewer.md","references/dashboard.md"],"features":[{"featureId":"local","featureName":"说明旧项目资料的查询与展示","flowId":"FLOW-VIEWERS-LOCAL","description":"说明本地索引、旧架构查看器与当前 Markdown 导航的查询方式。","flow":["识别资料来源","选择查询入口","查看项目资料"],"entry":"references/project-context.md"},{"featureId":"dashboard","featureName":"说明 Dashboard 的可选用法","flowId":"FLOW-VIEWERS-DASHBOARD","description":"说明仪表盘的同步方式、可展示内容和使用限制，不涉及后端修改。","flow":["核对同步条件","查看展示数据","确认使用限制"],"entry":"references/dashboard.md"}]},{"moduleId":"site","moduleName":"中英文介绍页","flowId":"FLOW-SITE","description":"维护中英文介绍页、安装命令复制和静态站点的发布配置。","flow":["更新双语内容","检查页面交互","核对发布配置"],"writeSet":["site/index.html","site/en/index.html","site/style.css","site/main.js","site/sitemap.xml",".github/workflows/pages.yml","角色卡/技能规范/docs/feature/public-landing-page.md"],"features":[{"featureId":"pages","featureName":"同步双语页面和站点地图","flowId":"FLOW-SITE-PAGES","description":"同步两个语言入口、安装示例和站点地图，核对布局与链接。","flow":["修改双语页面","同步站点地图","核对入口和链接"],"entry":"site/index.html"},{"featureId":"copy","featureName":"维护命令复制与反馈","flowId":"FLOW-SITE-COPY","description":"复制安装命令并反馈结果，剪贴板不可用或脚本未运行时仍可手动复制。","flow":["查看安装命令","尝试复制","反馈结果或手动复制"],"entry":"site/main.js"},{"featureId":"publish","featureName":"维护静态站点发布声明","flowId":"FLOW-SITE-PUBLISH","description":"检查静态站点的发布内容和路径，实际发布需要另行授权。","flow":["检查工作流","核对发布目录","确认发布范围"],"entry":".github/workflows/pages.yml"}]}],"legacy":false,"navigation":"角色卡/技能规范/feature-map.md","group":"技能维护组","description":"维护技能入口、开发规则、协作说明和中英文介绍页，确保使用者能按实际工具行为完成任务。","manifest":"角色卡/技能规范/member.json"},{"roleId":"测试","roleName":"测试角色","card":"角色卡/测试/role-card.md","boundary":"角色卡/测试/boundary.md","modules":[{"moduleId":"cli","moduleName":"任务 CLI 集成验证","flowId":"FLOW-CLI","description":"用集成场景验证任务命令的授权、执行、返工和复验行为。","flow":["准备隔离项目","执行命令","核对状态和证据"],"writeSet":["scripts/tests/test_role_authority_flow.py"],"features":[{"featureId":"authorization","featureName":"验证角色授权与派发","flowId":"FLOW-CLI-AUTHORIZATION","description":"覆盖配置、凭证与版本校验，确认越权指派会被拒绝。","flow":["准备角色和凭证","提交指派","检查放行与拒绝"],"entry":"scripts/tests/test_role_authority_flow.py"},{"featureId":"lifecycle","featureName":"验证执行、报告和复验","flowId":"FLOW-CLI-LIFECYCLE","description":"核对任务执行、报告、依赖放行和返工时旧证据失效的行为。","flow":["执行依赖节点","提交报告并触发返工","检查复验状态"],"entry":"scripts/tests/test_role_authority_flow.py"}]},{"moduleId":"regression","moduleName":"回归计划与结果记录","flowId":"FLOW-REGRESSION","description":"根据变更风险选择回归场景，记录可复现结果和未覆盖范围。","flow":["界定影响范围","执行回归","交付验证记录"],"writeSet":["角色卡/测试/docs/validation/regression.md","角色卡/测试/feature-map.md","角色卡/测试/functional-description.md","角色卡/测试/memo.md"],"features":[{"featureId":"coverage","featureName":"选择回归场景","flowId":"FLOW-REGRESSION-COVERAGE","description":"从用户行为、模块交接和风险中选出正常路径与应拒绝的操作。","flow":["分析变更","识别风险","列出回归场景"],"entry":"角色卡/测试/docs/validation/regression.md"},{"featureId":"results","featureName":"记录复现与未测范围","flowId":"FLOW-REGRESSION-RESULTS","description":"关联候选版本、命令、实际结果和阻塞原因，供验收组员复核。","flow":["绑定候选版本","记录执行结果","标明阻塞与未测项"],"entry":"角色卡/测试/docs/validation/regression.md"}]}],"legacy":false,"navigation":"角色卡/测试/feature-map.md","group":"项目协作组","description":"独立验证任务命令、角色权限和跨组员工作流程，向组长与验收组员提交可复核的测试事实。","manifest":"角色卡/测试/member.json"},{"roleId":"acceptance","roleName":"验收角色","card":"角色卡/验收/role-card.md","boundary":"角色卡/验收/boundary.md","modules":[{"moduleId":"criteria","moduleName":"验收基线与标准","flowId":"FLOW-CRITERIA","description":"在实施前明确本次验收的版本、范围、判断标准和证据要求。","flow":["确认验收对象","拆分标准","指定证据"],"writeSet":["角色卡/验收/docs/acceptance/criteria.md","角色卡/验收/functional-description.md"],"features":[{"featureId":"baseline","featureName":"确认验收对象与版本","flowId":"FLOW-CRITERIA-BASELINE","description":"核对需求、方案或修复基线，区分本次必需项和未选项。","flow":["读取确认记录","比对版本","确定验收范围"],"entry":"角色卡/验收/docs/acceptance/criteria.md"},{"featureId":"criteria","featureName":"定义可核对的标准","flowId":"FLOW-CRITERIA-CRITERIA","description":"逐项定义预期行为、反例、必须覆盖的节点和证据类型。","flow":["拆分验收项","描述预期与反例","指定验证依据"],"entry":"角色卡/验收/docs/acceptance/criteria.md"}]},{"moduleId":"verdict","moduleName":"证据复核与验收结论","flowId":"FLOW-VERDICT","description":"根据已确认标准复核候选版本和证据，给出结论与复验范围。","flow":["锁定候选版本","逐项核验证据","记录结论"],"writeSet":["角色卡/验收/docs/acceptance/results.md","角色卡/验收/feature-map.md","角色卡/验收/memo.md"],"features":[{"featureId":"evidence","featureName":"复核证据与候选是否匹配","flowId":"FLOW-VERDICT-EVIDENCE","description":"核查执行环境、原始输出、依赖和未测范围能否证明当前候选的行为。","flow":["比对版本","核查原始输出","标记证据缺口"],"entry":"角色卡/验收/docs/acceptance/results.md"},{"featureId":"verdict","featureName":"给出结论与复验范围","flowId":"FLOW-VERDICT-VERDICT","description":"按标准记录通过、返工或证据不足，并指出下一步需要复验的内容。","flow":["汇总逐项判断","给出结论","列明复验范围"],"entry":"角色卡/验收/docs/acceptance/results.md"}]}],"legacy":false,"navigation":"角色卡/验收/feature-map.md","group":"项目协作组","description":"实施前从已确认的行为中提取验收条件，交付时独立核对同一版本的原始证据并作出结论。","manifest":"角色卡/验收/member.json"}],"files":[{"path":".github/workflows/pages.yml","exists":true,"owners":[{"roleId":"技能规范","moduleId":"site"}]},{"path":"assets/project-map/index.html","exists":true,"owners":[{"roleId":"task-tools","moduleId":"map"}]},{"path":"assets/whiteboard/index.html","exists":true,"owners":[{"roleId":"task-tools","moduleId":"whiteboard"}]},{"path":"README.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"entry"}]},{"path":"references/action-policy.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"team-rules"}]},{"path":"references/api-spec.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"architecture"}]},{"path":"references/architecture.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"architecture"}]},{"path":"references/bootstrap-workflow.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"team-rules"}]},{"path":"references/coordination.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"delivery"}]},{"path":"references/dashboard.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"viewers"}]},{"path":"references/documentation.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"documentation"}]},{"path":"references/entrypoint.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"architecture"}]},{"path":"references/evidence.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"delivery"}]},{"path":"references/feature-point.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"documentation"}]},{"path":"references/meeting.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"team-rules"}]},{"path":"references/module-boundary.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"team-rules"}]},{"path":"references/project-context.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"viewers"}]},{"path":"references/project-rules.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"documentation"}]},{"path":"references/proposal-review.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"delivery"}]},{"path":"references/role-architecture-viewer.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"viewers"}]},{"path":"references/role-card.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"team-rules"}]},{"path":"references/role-memo.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"documentation"}]},{"path":"references/shared-directories.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"architecture"}]},{"path":"references/task-operations.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"delivery"}]},{"path":"references/testing.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"delivery"}]},{"path":"references/whiteboard.md","exists":true,"owners":[{"roleId":"task-tools","moduleId":"whiteboard"}]},{"path":"references/workflow.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"team-rules"}]},{"path":"scripts/check_dashboard_sync.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/context_store.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/coordination_store.py","exists":true,"owners":[{"roleId":"task-tools","moduleId":"tasks"}],"scanned":true},{"path":"scripts/personnel.py","exists":true,"owners":[{"roleId":"task-tools","moduleId":"team"}],"scanned":true},{"path":"scripts/project_map.py","exists":true,"owners":[{"roleId":"task-tools","moduleId":"map"}],"scanned":true},{"path":"scripts/query_atlas.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/render_architecture.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/role_atlas.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/scaffold.ps1","exists":true,"owners":[],"scanned":true},{"path":"scripts/scaffold.sh","exists":true,"owners":[],"scanned":true},{"path":"scripts/serve_dashboard.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/sync_atlas.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/task_ops.py","exists":true,"owners":[{"roleId":"task-tools","moduleId":"tasks"}],"scanned":true},{"path":"scripts/team.py","exists":true,"owners":[{"roleId":"task-tools","moduleId":"team"}],"scanned":true},{"path":"scripts/tests/fixtures/architecture-example.json","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/fixtures/timer-repair.json","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/helpers/architecture_viewer.cjs","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/helpers/timer_regression.cjs","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_atlas_layout.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_auto_update.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_cloud_dashboard.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_context_store.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_dashboard.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_dashboard_local_config.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_project_map.py","exists":true,"owners":[{"roleId":"task-tools","moduleId":"map"}],"scanned":true},{"path":"scripts/tests/test_query_atlas.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_render_architecture.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_role_atlas.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_role_authority_flow.py","exists":true,"owners":[{"roleId":"测试","moduleId":"cli"}],"scanned":true},{"path":"scripts/tests/test_role_channel.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_sync_atlas.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_sync_runtime.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_task_ops.py","exists":true,"owners":[{"roleId":"task-tools","moduleId":"tasks"}],"scanned":true},{"path":"scripts/tests/test_team.py","exists":true,"owners":[{"roleId":"task-tools","moduleId":"team"}],"scanned":true},{"path":"scripts/tests/test_versioned_sync.py","exists":true,"owners":[],"scanned":true},{"path":"scripts/tests/test_whiteboard.py","exists":true,"owners":[{"roleId":"task-tools","moduleId":"whiteboard"}],"scanned":true},{"path":"scripts/validate_task_flow.py","exists":true,"owners":[{"roleId":"task-tools","moduleId":"tasks"}],"scanned":true},{"path":"scripts/whiteboard.py","exists":true,"owners":[{"roleId":"task-tools","moduleId":"whiteboard"}],"scanned":true},{"path":"site/en/index.html","exists":true,"owners":[{"roleId":"技能规范","moduleId":"site"}]},{"path":"site/index.html","exists":true,"owners":[{"roleId":"技能规范","moduleId":"site"}]},{"path":"site/main.js","exists":true,"owners":[{"roleId":"技能规范","moduleId":"site"}]},{"path":"site/sitemap.xml","exists":true,"owners":[{"roleId":"技能规范","moduleId":"site"}]},{"path":"site/style.css","exists":true,"owners":[{"roleId":"技能规范","moduleId":"site"}]},{"path":"SKILL.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"entry"}]},{"path":"SKILL.zh.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"entry"}]},{"path":"角色卡/任务工具/docs/feature/map/audit.md","exists":true,"owners":[{"roleId":"task-tools","moduleId":"map"}]},{"path":"角色卡/任务工具/docs/feature/map/explore.md","exists":true,"owners":[{"roleId":"task-tools","moduleId":"map"}]},{"path":"角色卡/任务工具/docs/feature/map/open.md","exists":true,"owners":[{"roleId":"task-tools","moduleId":"map"}]},{"path":"角色卡/任务工具/docs/feature/map/ownership.md","exists":true,"owners":[{"roleId":"task-tools","moduleId":"map"}]},{"path":"角色卡/任务工具/docs/feature/task-authority.md","exists":true,"owners":[{"roleId":"task-tools","moduleId":"tasks"}]},{"path":"角色卡/任务工具/feature-map.md","exists":true,"owners":[{"roleId":"task-tools","moduleId":"tasks"}]},{"path":"角色卡/任务工具/functional-description.md","exists":true,"owners":[{"roleId":"task-tools","moduleId":"tasks"}]},{"path":"角色卡/任务工具/memo.md","exists":true,"owners":[{"roleId":"task-tools","moduleId":"tasks"}]},{"path":"角色卡/技能规范/docs/feature/boundary-yaml.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"team-rules"}]},{"path":"角色卡/技能规范/docs/feature/project-rules-memo.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"documentation"}]},{"path":"角色卡/技能规范/docs/feature/public-landing-page.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"site"}]},{"path":"角色卡/技能规范/docs/feature/role-authority-split.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"delivery"}]},{"path":"角色卡/技能规范/docs/feature/role-groups.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"team-rules"}]},{"path":"角色卡/技能规范/feature-map.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"documentation"}]},{"path":"角色卡/技能规范/functional-description.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"documentation"}]},{"path":"角色卡/技能规范/memo.md","exists":true,"owners":[{"roleId":"技能规范","moduleId":"documentation"}]},{"path":"角色卡/测试/docs/validation/regression.md","exists":true,"owners":[{"roleId":"测试","moduleId":"regression"}]},{"path":"角色卡/测试/feature-map.md","exists":true,"owners":[{"roleId":"测试","moduleId":"regression"}]},{"path":"角色卡/测试/functional-description.md","exists":true,"owners":[{"roleId":"测试","moduleId":"regression"}]},{"path":"角色卡/测试/memo.md","exists":true,"owners":[{"roleId":"测试","moduleId":"regression"}]},{"path":"角色卡/验收/docs/acceptance/criteria.md","exists":true,"owners":[{"roleId":"acceptance","moduleId":"criteria"}]},{"path":"角色卡/验收/docs/acceptance/results.md","exists":true,"owners":[{"roleId":"acceptance","moduleId":"verdict"}]},{"path":"角色卡/验收/feature-map.md","exists":true,"owners":[{"roleId":"acceptance","moduleId":"verdict"}]},{"path":"角色卡/验收/functional-description.md","exists":true,"owners":[{"roleId":"acceptance","moduleId":"criteria"}]},{"path":"角色卡/验收/memo.md","exists":true,"owners":[{"roleId":"acceptance","moduleId":"verdict"}]}],"issues":[{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/check_dashboard_sync.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/context_store.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/query_atlas.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/render_architecture.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/role_atlas.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/scaffold.ps1"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/scaffold.sh"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/serve_dashboard.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/sync_atlas.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/fixtures/architecture-example.json"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/fixtures/timer-repair.json"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/helpers/architecture_viewer.cjs"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/helpers/timer_regression.cjs"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_atlas_layout.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_auto_update.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_cloud_dashboard.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_context_store.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_dashboard.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_dashboard_local_config.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_query_atlas.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_render_architecture.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_role_atlas.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_role_channel.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_sync_atlas.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_sync_runtime.py"},{"severity":"warning","code":"unowned-file","message":"扫描范围内的文件尚未登记到模块。","path":"scripts/tests/test_versioned_sync.py"}]}</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('data').textContent);
+const {summary:s,members,issues,files}=data;
+const el=id=>document.getElementById(id);
+const icons={
+ folder:'M3 19V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z',
+ tree:'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4H6v4M12 12h6v4',
+ code:'m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+ book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14',
+ test:'M9 3h6M10 3v7l-6 9a1.5 1.5 0 0 0 1.5 2h13a1.5 1.5 0 0 0 1.5-2l-6-9V3M8 14h8',
+ shield:'m12 2 8 3v6q0 7-8 11-8-4-8-11V5Zm-3.5 9.5 2.5 2.5 4.5-5',
+ chevron:'m9 6 6 6-6 6',
+ close:'M6 6l12 12M18 6 6 18',
+ clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+ users:'M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M17 4a3.5 3.5 0 0 1 0 6.5M18.5 14.5A4 4 0 0 1 21 18v2',
+ layers:'M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5',
+ file:'M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h6',
+ audit:'M4 3h16v18H4zM8 8h8M8 12h8M8 16h4',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+ open:'M6 18 18 6M7 6h11v11',
+ down:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4'
+};
+function icon(name,size=17){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:size,height:size,fill:'none',stroke:'currentColor','stroke-width':1.6,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':true}))svg.setAttribute(k,v);
+ const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',icons[name]);svg.append(p);return svg;
+}
+function node(tag,cls='',text){
+ const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x;
+}
+function box(cls,...items){const x=node('div',cls);x.append(...items);return x}
+function button(cls,title,onClick){const x=node('button',cls,title);x.onclick=onClick;return x}
+function badge(value,cls=''){return node('span','badge '+cls,value)}
+function link(title,path,cls=''){
+ if(!path||path.split('/').some(p=>!p||p==='..'||p==='.'))return node('span',cls,title);
+ const a=node('a',cls,title);
+ a.href='../'+path.split('/').map(encodeURIComponent).join('/');
+ a.target='_blank';a.rel='noopener noreferrer';a.title=path;return a;
+}
+function empty(message){return node('div','empty',message)}
+
+const tabs={
+ map:['tree','项目地图'],writes:['layers','模块写集'],files:['folder','文件归属'],issues:['audit','审计结果']
+};
+const query=el('query'),drawer=el('drawer');
+let view='map',filter='all',selectedModule;
+const byPath=new Map(files.map(f=>[f.path.toLowerCase(),f]));
+const outside=new Set(issues.filter(i=>i.code==='outside-boundary').map(i=>i.roleId+'/'+i.moduleId+'/'+i.path));
+const matches=(...fields)=>fields.join(' ').toLowerCase().includes(query.value.trim().toLowerCase());
+const moduleRows=members.flatMap(r=>r.modules.map(m=>({r,m})));
+function symbol(r){
+ const name=r.roleName+' '+r.roleId;
+ if(/验收|acceptance/i.test(name))return 'shield';
+ if(/测试|test|qa\b/i.test(name))return 'test';
+ if(/规范|文档|docs/i.test(name))return 'book';
+ if(/工具|开发|dev/i.test(name))return 'code';
+ return 'users';
+}
+function go(next,scope='all'){
+ if(drawer.open)drawer.close();
+ view=next;filter=scope;query.value='';render();window.scrollTo(0,0);
+}
+el('project').textContent=data.project;
+document.querySelector('.search').prepend(icon('search',18));
+el('scope').append(icon('clock',14),'本地快照 · '+data.project);
+el('export').prepend(icon('down',15));
+el('export').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const a=node('a');a.href=url;a.download='project-map.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+for(const [key,[glyph,text]] of Object.entries(tabs)){
+ const btn=button('','',()=>go(key));btn.dataset.tab=key;btn.append(icon(glyph,16),text);
+ if(key==='issues'&&issues.length)btn.append(badge(issues.length,s.errors?'bad':'warn'));
+ document.querySelector('nav').append(btn);
+}
+function pageTitle(){
+ const title=tabs[view][1];
+ el('heading').textContent=title;
+ document.title=data.project+' · '+title;
+ const stats={
+  map:[[s.members,'名组员'],[s.modules,'个模块'],[s.features,'个功能点'],[s.files,'个写集文件']],
+  writes:[[s.modules,'个模块'],[s.files,'个写集文件'],[s.missing,'个文件未创建']],
+  files:[[files.length,'个文件'],[s.files,'个已登记'],[s.unowned,'个待归属']],
+  issues:[[s.errors,'个错误'],[s.warnings,'条提醒'],[s.unowned,'个文件待归属']]
+ };
+ el('stats').replaceChildren(...stats[view].map(([n,t])=>box('metric',node('strong','',n),t)));
+ el('note').textContent=view==='map'?'点击角色或模块查看详情 · 写集按文件数统计':view==='writes'?'实际修改范围由任务授权决定':'额外扫描目录  '+(data.sourceRoots.join('、')||'无');
+ query.placeholder=view==='issues'?'搜索问题、流程编号或文件':view==='files'?'搜索路径、角色或模块':'搜索角色、模块、功能、流程或文件';
+ query.setAttribute('aria-label',query.placeholder);
+}
+function columns(){
+ return box('columns',node('span','','模块'),node('span','','功能点'),node('span','','写集'));
+}
+function moduleButton(r,m){
+ const btn=button('module','',()=>inspect(r,m));
+ btn.setAttribute('aria-label',m.moduleName+'，'+m.features.length+' 个功能点，写集 '+m.writeSet.length+' 个文件');
+ btn.append(node('strong','',m.moduleName),node('span','val',m.features.length),
+   m.writeSet.length?node('span','val',m.writeSet.length):node('span','invalid-text','异常'));
+ return btn;
+}
+function graph(){
+ const leader=box('lead',node('strong','','组长'),node('span','','需求 · 架构 · 人事 · 调度'));
+ const board=box('board',box('tick start'),box('tick end'),leader);
+ if(!members.length){board.append(empty('暂无在岗组员，请先建立角色卡。'));return board}
+ const teams=box('teams');
+ teams.style.setProperty('--cols',Math.min(4,members.length));
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('class','branches');svg.setAttribute('aria-hidden','true');board.append(svg);
+ for(const [i,r] of members.entries()){
+  const person=button('person','',()=>inspect(r));
+  person.append(node('span','index',String(i+1).padStart(2,'0')),node('strong','grow',r.roleName));
+  if(r.invalid||r.legacy)person.append(badge(r.invalid?'异常':'旧卡',r.invalid?'bad':'warn'));
+  person.append(icon('open',16));
+  const col=node('section','team');
+  col.append(person);
+  if(r.modules.length)col.append(columns());
+  for(const m of r.modules)col.append(moduleButton(r,m));
+  if(!r.modules.length)col.append(empty(r.legacy?'尚未登记模块':'清单不可用'));
+  teams.append(col);
+ }
+ board.append(teams);return board;
+}
+function branches(){
+ const svg=document.querySelector('.branches');if(!svg)return;
+ const bounds=svg.getBoundingClientRect(),lead=document.querySelector('.lead').getBoundingClientRect();
+ if(!bounds.width)return;
+ const snap=v=>Math.round(v)+.5;
+ const cx=snap(lead.left+lead.width/2-bounds.left),top=snap(lead.bottom-bounds.top);
+ const cards=[...document.querySelectorAll('.team')].map(c=>c.getBoundingClientRect());
+ const bus=snap((top+cards[0].top-bounds.top)/2);
+ let wires='',ports='';
+ function port(x,y){ports+='M'+(x-3.5)+' '+(y-3.5)+'h7v7h-7Z'}
+ wires='M'+cx+' '+top+'V'+bus;
+ port(cx,top);
+ for(const b of cards){
+  if(b.top===cards[0].top&&(cards.length===1||b.width<bounds.width*.8)){
+   const x=snap(b.left+b.width/2-bounds.left),y=snap(b.top-bounds.top);
+   wires+='M'+cx+' '+bus+'H'+x+'V'+y;port(x,y);
+  }else{
+   const x=snap(b.left-bounds.left),y=snap(b.top-bounds.top+22);
+   wires+='M'+cx+' '+bus+'H'+(x-9)+'V'+y+'H'+x;port(x,y);
+  }
+ }
+ function path(d,stroke,fill){
+  const p=document.createElementNS(svg.namespaceURI,'path');
+  p.setAttribute('d',d);p.setAttribute('fill',fill);p.setAttribute('stroke',stroke);return p;
+ }
+ svg.replaceChildren(path(wires,'#607795','none'),path(ports,'none','#154fdf'));
+}
+function fileStatus(f){
+ if(f.owners.length>1)return badge('多处认领','bad');
+ if(!f.exists)return badge('未创建','warn');
+ return f.owners.length?badge('已归属','good'):badge('待归属','warn');
+}
+function fileLink(path,owner){
+ const f=byPath.get(path.toLowerCase());
+ const a=link('',f?.exists?path:null,'path'),i=path.lastIndexOf('/');
+ const text=node('code','grow',path.slice(0,i+1));
+ text.append(node('strong','',path.slice(i+1)));
+ a.title=path;
+ a.append(icon('file',18),text);
+ if(owner){
+  const flags=box('row flags');
+  if(outside.has(owner+'/'+path))flags.append(badge('超出边界','bad'));
+  if(f?.owners.length>1)flags.append(badge('多处认领','bad'));
+  if(f&&!f.exists)flags.append(badge('未创建','warn'));
+  if(flags.childElementCount)a.append(flags);
+ }
+ if(a.href)a.append(icon('open',16));
+ return a;
+}
+function section(name,count){
+ const list=box('group');
+ const root=box('block',box('row',node('h3','',name)));
+ if(count!=null)root.firstChild.firstChild.append(' ',badge(count));
+ root.append(list);return {root,list};
+}
+function docs(r){
+ const links=box('row links');
+ for(const [title,path] of [['角色卡',r.card],['角色边界',r.boundary],['功能导航',r.navigation],['成员清单',r.manifest]]){
+  if(!path)continue;
+  const a=link(title,path,'chip');a.append(icon('open',14));links.append(a);
+ }
+ return links;
+}
+function matchesFlow(item){
+ return matches(item.flowId,item.description,...(item.flow||[]));
+}
+function describe(parent,item){
+ if(item.description)parent.append(node('p','flow-summary',item.description));
+ if(!item.flow)return;
+ const steps=box('steps');
+ for(const step of item.flow){
+  if(steps.childElementCount)steps.append(node('b','','→'));
+  steps.append(node('span','',step));
+ }
+ parent.append(steps);
+}
+function details(r,m,inline=false,focus){
+ const root=box(inline?'inspector panel':'inspector');
+
+ const head=box('row inspector-top');
+ if(m){
+  const roleButton=button('','',()=>inspect(r));roleButton.append(icon(symbol(r),17),r.roleName);
+  head.append(roleButton,icon('chevron',15),node('small','','模块详情'));
+ }else head.append(icon(symbol(r),17),node('strong','','组员详情'));
+ if(!inline){
+  const close=button('close','',()=>drawer.close());
+  close.setAttribute('aria-label','关闭详情');close.autofocus=true;close.append(icon('close',18));head.append(close);
+ }
+ const heading=node('h2','info-title',m?m.moduleName:r.roleName);
+ if(!inline)heading.id='drawer-title';
+ const title=box('flow-heading',heading);
+ if(m?.flowId)title.append(node('code','',m.flowId));
+ const info=box('info',title,node('code','',[r.roleId,m?.moduleId].filter(Boolean).join(' / ')));
+ root.append(head,info);
+ if(m){
+  describe(info,m);
+  const feats=section('功能点',m.features.length),writes=section('模块写集',m.writeSet.length);
+  m.features.forEach(f=>{
+   const a=link('',f.entry,'feature');
+   const body=box('grow',box('flow-heading',node('strong','',f.featureName),node('code','',f.flowId||f.featureId)));
+   describe(body,f);
+   a.append(body);
+   a.title=[f.featureId,f.entry].filter(Boolean).join(' · ');
+   if(f===focus||inline&&query.value.trim()&&(matches(f.featureName,f.featureId)||matchesFlow(f)))a.classList.add('focused');
+   if(a.href)a.append(icon('open',16));
+   feats.list.append(a);
+  });
+  for(const path of m.writeSet)writes.list.append(fileLink(path,r.roleId+'/'+m.moduleId));
+  if(!m.writeSet.length)writes.list.append(node('p','invalid','写集为空或无效，请核对成员清单。'));
+  root.append(...(inline?[writes.root,feats.root]:[feats.root,writes.root]));
+  root.append(node('div','hint','功能点共用本模块的文件写集。每次任务只能修改写集中已获本次授权的文件。'));
+ }else{
+  if(r.group)info.append(' · ',node('small','',r.group));
+  if(r.description)info.append(node('p','',r.description));
+  if(r.modules.length){
+   const mods=section('负责模块',r.modules.length);
+   mods.list.append(columns());
+   for(const m of r.modules)mods.list.append(moduleButton(r,m));
+   root.append(mods.root);
+  }
+  if(r.scopes?.length){
+   const scopes=section('旧卡边界',r.scopes.length);
+   for(const p of r.scopes)scopes.list.append(box('feature',node('code','',p)));
+   root.append(scopes.root);
+  }
+ }
+ root.append(docs(r));
+ if(r.invalid||r.legacy)root.append(button('jump links','查看审计结果 →',()=>go('issues')));
+ return root;
+}
+function inspect(r,m,focus){
+ if(m)selectedModule=moduleRows.find(item=>item.m===m);
+ drawer.replaceChildren(details(r,m,false,focus));
+ if(!drawer.open)drawer.showModal();
+ drawer.scrollTop=0;drawer.querySelector('.close').focus({preventScroll:true});
+ const row=drawer.querySelector('.focused');
+ if(row)drawer.scrollTop=Math.max(0,row.offsetTop-drawer.clientHeight/2+row.offsetHeight/2);
+}
+drawer.addEventListener('click',e=>{if(e.clientX<drawer.getBoundingClientRect().left)drawer.close()});
+function writeSets(){
+ const picker=box('panel picker');
+ const roles=node('select');roles.setAttribute('aria-label','按组员筛选');
+ roles.add(new Option('全部组员','all'));
+ for(const r of members)if(r.modules.length)roles.add(new Option(r.roleName,r.card));
+ roles.value=filter;roles.onchange=()=>{filter=roles.value;render()};
+ const select=node('select','selectmobile');select.setAttribute('aria-label','选择模块');
+ picker.append(roles,select);
+ const result=moduleRows.filter(({r,m})=>(filter==='all'||filter===r.card)&&
+  (matches(r.roleName,r.roleId,m.moduleName,m.moduleId,r.roleId+' / '+m.moduleId)||matchesFlow(m)||
+   m.writeSet.some(p=>matches(p))||m.features.some(f=>matches(f.featureName,f.featureId)||matchesFlow(f))));
+ if(!result.includes(selectedModule))selectedModule=result[0];
+ const content=box('split',picker);
+ if(!selectedModule){
+  select.add(new Option('无匹配模块'));select.disabled=true;
+  content.append(box('panel',empty('没有匹配的模块，请调整筛选条件。')));return content;
+ }
+ let previous;
+ function display(item){
+  selectedModule=item;
+  picker.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',result[i]===item));
+  select.value=String(result.indexOf(item));
+  const panel=details(item.r,item.m,true);
+  if(content.children.length>1)content.lastChild.replaceWith(panel);else content.append(panel);
+ }
+ for(const [i,item] of result.entries()){
+  const {r,m}=item;
+  if(previous!==r){
+   const title=node('h3','row',r.roleName);
+   title.prepend(icon(symbol(r),16));picker.append(title);previous=r;
+  }
+  const b=button('selectmod','',()=>{
+   display(item);
+   if(content.getBoundingClientRect().top<0)window.scrollTo(0,0);
+  });
+
+  b.append(node('span','grow',m.moduleName),m.writeSet.length?badge(m.writeSet.length+' 个文件'):badge('异常','bad'));
+  picker.append(b);
+  select.add(new Option(m.moduleName+' · '+r.roleName,String(i)));
+ }
+ select.onchange=()=>display(result[Number(select.value)]);
+ display(selectedModule);
+ const active=picker.querySelector('[aria-pressed=true]');
+ requestAnimationFrame(()=>{if(active?.isConnected&&active.offsetTop>picker.clientHeight-50)picker.scrollTop=active.offsetTop-65});
+ return content;
+}
+function ownerLinks(owners){
+ const cell=box('');
+ for(const o of owners){
+  const r=members.find(x=>x.roleId===o.roleId),m=r?.modules.find(x=>x.moduleId===o.moduleId);
+  if(!r)continue;
+  const f=m?.features.find(x=>x.featureId===o.featureId);
+  const title=[r.roleName,m?.moduleName,f?.featureName].filter(Boolean).join(' / ');
+  cell.append(button('jump',title,()=>inspect(r,m,f)));
+ }
+ return cell;
+}
+function table(rows,options=[],unit='条结果'){
+ const bar=box('toolbar',node('h2','',rows.length+' '+unit));
+ if(options.length){
+  const select=node('select');select.setAttribute('aria-label','筛选结果');
+  for(const [key,name] of options)select.add(new Option(name,key));
+  select.value=filter;select.onchange=()=>{filter=select.value;render()};bar.append(select);
+ }
+ const out=box('panel',bar);
+ if(!rows.length)out.append(empty(query.value?'没有匹配结果，请更换关键词。':'当前没有对应记录。'));
+ let shown=0;
+ function more(){
+  const end=Math.min(shown+100,rows.length);
+  for(;shown<end;shown++)out.append(rows[shown]());
+  if(shown<rows.length){
+   const b=button('jump','继续显示（剩余 '+(rows.length-shown)+' 条）',()=>{b.parentNode.remove();more()});
+   out.append(box('toolbar',b));
+  }
+ }
+ more();return out;
+}
+function fileRows(){
+ return files.filter(f=>{
+  const state=filter==='all'||filter==='free'&&!f.owners.length||filter==='missing'&&!f.exists||filter==='overlap'&&f.owners.length>1||filter==='owned'&&f.owners.length;
+  return state&&matches(f.path,...f.owners.flatMap(o=>{
+   const r=members.find(m=>m.roleId===o.roleId);return [o.roleId,o.moduleId,r?.roleName,r?.modules.find(m=>m.moduleId===o.moduleId)?.moduleName];
+  }));
+ }).map(f=>()=>box('table-row',fileStatus(f),fileLink(f.path),f.owners.length?ownerLinks(f.owners):node('small','','未登记到模块')));
+}
+function audit(){
+ const rows=issues.filter(i=>(filter==='all'||filter===i.severity||filter===i.code)&&matches(i.message,i.code,i.path,i.roleId,i.moduleId,i.featureId,i.flowId));
+ const pending=rows.filter(i=>i.code==='unowned-file');
+ const list=table(rows.filter(i=>i.code!=='unowned-file').map(i=>()=>{
+  const ref=[i.roleId,i.moduleId,i.featureId,i.flowId].filter(Boolean).join(' / ');
+  return box('table-row',i.severity==='error'?badge('错误','bad'):badge('提醒','warn'),
+    box('',node('p','',i.message),node('code','',[i.path,ref].filter(Boolean).join(' · '))),
+    ownerLinks(i.owners||[i]));
+ }),[['all','全部问题'],['error','错误'],['warning','提醒'],['unowned-file','待归属'],['missing-file','文件缺失'],['invalid-write-set','无效写集'],['outside-boundary','超出边界'],['duplicate-owner','多处认领']]);
+ if(pending.length){
+  list.querySelector('h2').textContent=rows.length+' 条结果';
+  list.querySelector('.empty')?.remove();
+  const details=button('jump','查看待归属文件 →',()=>{
+   const term=query.value.trim();
+   go('files','free');
+   if(term&&pending.every(i=>i.path.toLowerCase().includes(term.toLowerCase()))){
+    query.value=term;render();
+   }
+  });
+  list.querySelector('.toolbar').after(box('audit-group',badge('提醒','warn'),node('strong','',pending.length+' 个文件尚未登记到模块'),details));
+ }
+ return list;
+}
+function search(){
+ const rows=[];
+ for(const r of members){
+  function result(type,name,sub,m,entry,f){
+   const item=f||m;
+   const cell=box('',button('jump',name,()=>inspect(r,m,f)),node('code','',[sub,item?.flowId].filter(Boolean).join(' · ')));
+   if(item?.description)cell.append(node('p','flow-summary',item.description));
+   rows.push(()=>box('table-row',badge(type),cell,entry?link('打开入口 ↗',entry):node('small','',r.roleName)));
+  }
+  if(matches(r.roleId,r.roleName,r.group))result('组员',r.roleName,r.roleId,null,r.card);
+  for(const m of r.modules){
+   const path=r.roleId+' / '+m.moduleId;
+   if(matches(m.moduleId,m.moduleName)||matchesFlow(m))result('模块',m.moduleName,path,m,r.navigation);
+   for(const f of m.features)if(matches(f.featureName,f.featureId,path+' / '+f.featureId)||matchesFlow(f))result('功能点',f.featureName,path+' / '+f.featureId,m,f.entry,f);
+  }
+ }
+ return table(rows.concat(fileRows()));
+}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===view));
+ pageTitle();
+ let panel;
+ if(view==='writes')panel=writeSets();
+ else if(view==='issues')panel=audit();
+ else if(view==='files')panel=table(fileRows(),[['all','全部文件'],['owned','已登记'],['free','待归属'],['overlap','多处认领'],['missing','未创建']]);
+ else panel=query.value.trim()?search():graph();
+ el('view').replaceChildren(panel);branches();
+}
+query.oninput=render;
+window.addEventListener('keydown',event=>{
+ if(drawer.open)return;
+ if(event.key==='/'&&document.activeElement!==query){event.preventDefault();query.focus()}
+ if(event.key==='Escape'&&document.activeElement===query){query.value='';render();query.blur()}
+});
+new ResizeObserver(branches).observe(el('view'));
+render();
+</script>
+</body>
+</html>

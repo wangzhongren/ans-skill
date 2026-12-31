@@ -32,13 +32,13 @@ events:
 ```text
 scripts/serve_dashboard.py
 scripts/tests/test_dashboard.py
-assets/role-dashboard/index.html
+dashboard/index.html
 references/dashboard.md
 ```
 
 - [启动与接入说明](../../references/dashboard.md)
 - [服务](../../scripts/serve_dashboard.py)
-- [页面](../../assets/role-dashboard/index.html)
+- [页面](../../dashboard/index.html)
 - [测试](../../scripts/tests/test_dashboard.py)
 
 中英文 Skill 导航、README 和协同表参考已接入看板。原业务示例源码和用户调度数据未修改。

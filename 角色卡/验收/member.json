@@ -1,0 +1,87 @@
+{
+  "roleId": "acceptance",
+  "roleName": "验收角色",
+  "group": "项目协作组",
+  "description": "实施前从已确认的行为中提取验收条件，交付时独立核对同一版本的原始证据并作出结论。",
+  "modules": [
+    {
+      "moduleId": "criteria",
+      "moduleName": "验收基线与标准",
+      "flowId": "FLOW-CRITERIA",
+      "description": "在实施前明确本次验收的版本、范围、判断标准和证据要求。",
+      "flow": [
+        "确认验收对象",
+        "拆分标准",
+        "指定证据"
+      ],
+      "writeSet": [
+        "角色卡/验收/docs/acceptance/criteria.md",
+        "角色卡/验收/functional-description.md"
+      ],
+      "features": [
+        {
+          "featureId": "baseline",
+          "featureName": "确认验收对象与版本",
+          "flowId": "FLOW-CRITERIA-BASELINE",
+          "description": "核对需求、方案或修复基线，区分本次必需项和未选项。",
+          "flow": [
+            "读取确认记录",
+            "比对版本",
+            "确定验收范围"
+          ]
+        },
+        {
+          "featureId": "criteria",
+          "featureName": "定义可核对的标准",
+          "flowId": "FLOW-CRITERIA-CRITERIA",
+          "description": "逐项定义预期行为、反例、必须覆盖的节点和证据类型。",
+          "flow": [
+            "拆分验收项",
+            "描述预期与反例",
+            "指定验证依据"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "verdict",
+      "moduleName": "证据复核与验收结论",
+      "flowId": "FLOW-VERDICT",
+      "description": "根据已确认标准复核候选版本和证据，给出结论与复验范围。",
+      "flow": [
+        "锁定候选版本",
+        "逐项核验证据",
+        "记录结论"
+      ],
+      "writeSet": [
+        "角色卡/验收/docs/acceptance/results.md",
+        "角色卡/验收/feature-map.md",
+        "角色卡/验收/memo.md"
+      ],
+      "features": [
+        {
+          "featureId": "evidence",
+          "featureName": "复核证据与候选是否匹配",
+          "flowId": "FLOW-VERDICT-EVIDENCE",
+          "description": "核查执行环境、原始输出、依赖和未测范围能否证明当前候选的行为。",
+          "flow": [
+            "比对版本",
+            "核查原始输出",
+            "标记证据缺口"
+          ]
+        },
+        {
+          "featureId": "verdict",
+          "featureName": "给出结论与复验范围",
+          "flowId": "FLOW-VERDICT-VERDICT",
+          "description": "按标准记录通过、返工或证据不足，并指出下一步需要复验的内容。",
+          "flow": [
+            "汇总逐项判断",
+            "给出结论",
+            "列明复验范围"
+          ]
+        }
+      ]
+    }
+  ]
+}

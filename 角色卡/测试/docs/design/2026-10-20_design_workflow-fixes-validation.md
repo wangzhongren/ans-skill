@@ -21,9 +21,9 @@ events:
 
 ## 1. 输入、范围和已知事实
 
-- 源仓库基线 `main d95d0068d219c2a8870d585364af2b34999bec3c`。工作区已有本轮治理和其他角色文档，均是只读输入，不属于QA成果。写权来自[测试角色卡](../../role-card.md)及[Section 1](../../boundary.md)；适用[工程法案](../../../项目管理/docs/project-rules.md)的DOC-01、TASK-01、ROLE-01。
-- 产品依据：[P1](../../../策划/docs/design/2026-10-20_design_workflow-friction-product.md)，本次读取SHA-256 `29b9a4c5c7e8a7b48d1f875d7f55964fae50a90bb354a88974c46219fe6f849b`。
-- 技术依据：[PM D1](../../../项目管理/docs/design/2026-10-20_design_workflow-fixes.md)，本次读取SHA-256 `2850eeda827c3fdfa1136ae32b7f19ea576aa942b837b99dccaab41b4f5bea15`；已采用第7节B方案，即复制20文件及必要角色、根内绑定源工具并重跑原60项。D1仍标not ready，不能把它当实施指令。最终批准版本须重新绑定，本文不冻结PM后续修订。
+- 源仓库基线 `main d95d0068d219c2a8870d585364af2b34999bec3c`。工作区已有本轮治理和其他角色文档，均是只读输入，不属于QA成果。写权来自[测试角色卡](../../role-card.md)及[Section 1](../../boundary.md)；适用[工程法案](../../../../docs/history/project-rules-v4.md)的DOC-01、TASK-01、ROLE-01。
+- 产品依据：[P1](../../../../docs/planning/2026-10-20_design_workflow-friction-product.md)，本次读取SHA-256 `29b9a4c5c7e8a7b48d1f875d7f55964fae50a90bb354a88974c46219fe6f849b`。
+- 技术依据：[PM D1](../../../../docs/design/2026-10-20_design_workflow-fixes.md)，本次读取SHA-256 `2850eeda827c3fdfa1136ae32b7f19ea576aa942b837b99dccaab41b4f5bea15`；已采用第7节B方案，即复制20文件及必要角色、根内绑定源工具并重跑原60项。D1仍标not ready，不能把它当实施指令。最终批准版本须重新绑定，本文不冻结PM后续修订。
 - 独立标准：[C1-draft-1](../../../验收/docs/acceptance/2026-10-20_workflow-fixes-criteria.md)，读取SHA-256 `cef4ae7e40a1e84bf505184e0ad76f1a3715a435b99bd46d8487dc83ed4720bf`。其形成于D1交付前，WF-01结构检查及两节点阶段语义待原验收按下述意见对齐。
 - 已读[工具owner评估](../../../任务工具/docs/fix/2026-10-20_fix_workflow-gaps.md)、[规范owner评估](../../../技能规范/docs/fix/2026-10-20_fix_workflow-gaps.md)、[库存观察](../../../../../ans-full-trial-2026-10-19-bqf0vjof/角色卡/scheduler/docs/handoff/2026-10-19_trial-observations.md)、[库存最终交接](../../../../../ans-full-trial-2026-10-19-bqf0vjof/角色卡/scheduler/docs/handoff/2026-10-19_final-handoff.md)及其最终候选清单和原配置。只定点查看原边界、检查argv与集成测试定位方式，未重复全源码调查。
 

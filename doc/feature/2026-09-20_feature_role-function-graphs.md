@@ -32,7 +32,7 @@ events:
 
 - [生成器](../../scripts/role_atlas.py)
 - [功能查看器](../../assets/role-atlas/index.html)
-- [Dashboard](../../assets/role-dashboard/index.html)
+- [Dashboard](../../dashboard/index.html)
 - [本地只读服务](../../scripts/serve_dashboard.py)
 - [角色图谱测试](../../scripts/tests/test_role_atlas.py)
 - [使用规范和数据格式](../../references/role-atlas.md)

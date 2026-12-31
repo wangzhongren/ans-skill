@@ -21,7 +21,7 @@ events:
 
 # 让调度与独立验收使用不同凭证
 
-旧任务 CLI 的协调令牌同时能派发与通过验收。本轮依照[已批准方案](../../../项目管理/docs/design/2026-10-19_design_role-authority-split.md)和[前置标准](../../../验收/docs/acceptance/2026-10-19_role-authority-split-criteria.md)，在 `scripts/task_ops.py` 用户入口实现独立凭证、派发前预检、三种结论及当前有效证据判断；`scripts/coordination_store.py` 保持单份 Markdown、事件链、锁和原子替换。当前功能见[任务工具](../feature/task-authority.md)。
+旧任务 CLI 的协调令牌同时能派发与通过验收。本轮依照[已批准方案](../../../../docs/design/2026-10-19_design_role-authority-split.md)和[前置标准](../../../验收/docs/acceptance/2026-10-19_role-authority-split-criteria.md)，在 `scripts/task_ops.py` 用户入口实现独立凭证、派发前预检、三种结论及当前有效证据判断；`scripts/coordination_store.py` 保持单份 Markdown、事件链、锁和原子替换。当前功能见[任务工具](../feature/task-authority.md)。
 
 状态 v2 删除旧协调与工作认证字段，旧 Markdown/JSON 只读。配置和计划输入仍为 schema 1。验收摘要只来自已审核配置，调度初始化不能生成、覆盖或取得验收秘密。`accept-plan` 固定标准、客户确认来源、全部必需节点和独立测试覆盖；`verify` 接收 pass/needs-work/missing-evidence，只有当前批次、候选、标准、报告、实际检查及祖先证据全部有效才释放依赖。最终完成由所有节点的当前有效通过派生。
 

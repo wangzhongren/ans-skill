@@ -1,19 +1,19 @@
-# 统一任务操作：调度与验收分权
+# 两层团队的任务操作
 
 使用 [task_ops.py](../scripts/task_ops.py) 维护任务记录，不手工改状态 JSON 或 Markdown 机器块。程序核对角色范围、依赖、版本确认、反馈身份和实际检查证据，通过一个加锁存储统一写记录。它不会创建代理、执行操作系统权限隔离或独立认证客户身份。
 
-既有分权字段对应[分权设计](../角色卡/项目管理/docs/design/2026-10-19_design_role-authority-split.md)；本轮角色文档与环境v2按客户已确认的[D1-final-1](../角色卡/项目管理/docs/design/2026-10-20_design_workflow-fixes.md)同步。新增CLI字段已按任务工具owner交付接口核对，独立测试与验收仍待各原报告，不将文档接口核对当作执行通过。配置和计划仍使用 `schemaVersion: 1`，新任务状态使用 `schemaVersion: 2`。接口已实现不等于整体验证通过：开发单测、真实 CLI 与独立验收分别以各所有者原报告为准。
+组长先用[招募工具](team-formation.md)登记组员。所有人事命令都不需要任务 ID。`check-conflicts` 可检查登记与在办任务，`transfer-module` 负责移交归属。新组员 `member.json` 位于角色卡同目录。`preflight-role` 检查其模块文件与边界，`init` 还要求每个模块化节点指定 `moduleId`、`featureId`，精确写集必须属于所选模块。`dispatch` 和 `status` 返回对应名称和编号。清单内容被固定到节点版本，改变后需重新规划。没有清单的原有组员继续按原接口运行。
 
 ## 谁持有什么权限
 
 | 持有者 | 允许做什么 | 不得到什么 |
 | --- | --- | --- |
-| 调度／可信操作端 | 建计划、逐角色授权和范围预留、派发、记录修订、核对恢复 | 独立验收凭证、直接设通过或关闭任务的权限 |
+| 组长／可信操作端 | 建计划、逐角色授权和范围预留、派发、记录修订、核对恢复 | 独立验收凭证、直接设通过或关闭任务的权限 |
 | 指定执行者 | 确认自己的版本、运行配置允许的真实检查、报告和确认停止 | 其他执行者、调度或验收权限 |
-| 独立验收 | 实施前核对客户标准和计划，交付时判通过、返工或证据不足 | 派发实现、扩权、修改业务代码或别人的报告 |
-| 内置 ANS 人事 | 按统筹写入 `docs/scheduling/` 的团队计划写/改 worker 角色卡与文件边界 | 自行决定招聘、日常任务派发或交付验收 |
+| 独立验收组员 | 实施前核对客户标准和计划，交付时判通过、返工或证据不足 | 派发实现、扩权、修改业务代码或别人的报告 |
+| 组长人事工具 | 凭 `leaderToken` 管理角色、写集、模块和功能点，维护文档与基础配置 | 自动执行授权、任务凭证、全局写权 |
 
-调度直接安排每个具体 `roleId`，并接收它的原始反馈。`group` 只分类；不设组长、组内职责或组内派发。所有请求仍经同一个单写工具序列提交，验收决定独立不表示第二个人手工改任务文件。
+组长使用 `schedulerToken` 调度组员并接收反馈。所有任务操作通过同一工具串行提交，独立验收由持有 `acceptanceToken` 的组员通过工具记录。
 
 客户／可信端审核一份项目执行配置（通常 `.ans/project.json`），固定实际内容摘要。AI 自己计算摘要不是客户批准；配置须说明真实角色卡、边界、精确写入文件、允许操作、检查命令与自动派发权限。任务写入集合只能缩小已确认边界。配置中目录归属和计划中精确文件是两件事：获准目录可长出任务必要文件，但执行前仍须列入已审核配置和当前任务。
 
@@ -23,26 +23,26 @@
 
 现有配置 `schemaVersion: 1` 可增加 `roleDefinitions`，不新建配置文件。每个实际roleId登记 `card`、`boundary`、`requiredWorkDocuments`、`apiSpec`、`apiSpecReason`。card/boundary是存在、可读、无符号链接的精确项目相对路径，必须同父；该父目录才是角色根，不能从roleId拼目录。重复或相互嵌套的角色根拒绝。roles执行者和acceptanceAuthority的card/boundary必须与登记一致，schedulerRoleId也须已登记。
 
-登记涵盖本项目全部实际角色。worker 角色用其角色卡和边界登记；五个内置管理角色以各自参考文档和默认写权作为职责与范围依据，不另建项目角色卡。当前 `preflight-role` 的 `card`/`boundary` 同根且角色根不重叠校验尚未覆盖多个内置角色共用 `references/` 的情况；具体登记形式由人事与任务工具 owner 对齐，不能为通过校验给内置角色补造项目卡或伪造边界。人事准备实际清单，原 owner 核对适用性，调度与验收核对完整性；工具只能验证提供的登记，不能证明不存在未登记角色，也不递归把隔离样例当项目角色。
+新项目可把 `schedulerRoleId` 设为 `leader`。既有配置可继续沿用 `scheduler` 或已批准的其他编号。原 `kind: "built-in"` 参考路径继续兼容。
 
-内置管理角色登记使用 `kind: "built-in"`：`card`/`boundary` 指向技能参考文件，可以使用绝对路径，或相对 `skillRoot` 的路径；不要求与项目角色卡同父，不参与角色根不重叠检查，`requiredWorkDocuments` 可以省略，`apiSpec` 使用 `not-applicable`。`preflight-role` 只核对参考文件存在、可读、无符号链接；内置角色是登记身份，不进入 `roles` 执行范围，不因此获得项目写权。示例片段：
+组长使用 `kind: "built-in"` 登记，`card` 和 `boundary` 可指定绝对路径或相对 `skillRoot` 的参考文档。预检只核对参考文件存在、可读、无符号链接。组长不进入执行者 `roles`。示例片段如下。
 
 ```json
-"roleDefinitions": {
-  "planner": {
+{"schedulerRoleId": "leader", "roleDefinitions": {
+  "leader": {
     "kind": "built-in",
     "skillRoot": "<installed skill root>",
-    "card": "references/planning-role.md",
+    "card": "references/group-leadership.md",
     "boundary": "references/built-in-boundary.md",
     "apiSpec": "not-applicable",
-    "apiSpecReason": "Built-in management role reference"
+    "apiSpecReason": "Team leader reference"
   }
-}
+}}
 ```
 
 `requiredWorkDocuments` 是职责需要的精确工作文件，仅用于预检许可，不授权、不接受目录通配，也不限制已获边界覆盖的未来日期文档。最低列实际角色根下feature-map.md、memo.md、functional-description.md；有真实对外代码/shared能力或装配接口时 `apiSpec: "required"` 并加入根api-spec.md，否则可声明 `"not-applicable"`。两种取值都须非空、可核对的apiSpecReason，不能凭角色名判断或临时漏填。纯协作角色写真实职责、交接和文档位置，无系统功能/代码就明说，不虚构代码层。
 
-人事按统筹写入 `docs/scheduling/` 的团队计划，只准备完整登记内容与角色权限定义；调度在其自身默认 `docs/scheduling/` 范围内写候选执行配置。新项目不需要先接受调度定义：内置调度在一个独立固定上下文里仅做配置准备，随后运行只读预检；齐全后再交接/派发其余实际工作。已有项目由原调度准备配置。此顺序不授权人事写配置，也不新增审批，也不以配置准备代替客户配置审核或派发门禁。候选配置具备后，运行真实只读入口：
+组长准备候选配置，核对实际模块文件、角色权限和检查命令。配置需经审核，以下预检仅做检查。
 
 ```sh
 python3 /path/to/skill/scripts/task_ops.py --root /path/to/project preflight-role --request -
@@ -50,15 +50,15 @@ python3 /path/to/skill/scripts/task_ops.py --root /path/to/project preflight-rol
 
 标准输入只传 `{"configPath":".ans/project.json"}`，替换成实际候选配置路径。不要求 `--task`、凭证或审批动作；此分支在Store构造/加锁之前执行，不创建任务、runtime、忽略文件、锁或日志，不运行checks，也不修改文档或边界。响应有 `status`、`permissionsComplete`、逐角色 `roles`（含documents和issues）以及全局 `issues`；指出角色、实际路径、缺权/重叠/保护问题及文档存在情况。成功退出0，缺项或冲突退出2。文件尚不存在可报告 `exists=false`，不能把许可齐全说成内容已完成。
 
-预检读取全部登记角色真实Section 1，既查requiredWorkDocuments归本人且获许可，也查未选入当前writeFiles的权限重叠。失败交统筹判断并写入团队计划，由人事处理所需授权差额并重查；适用性不清返回职责定义owner。成功不等于客户批准、派发或验收。新配置启用roleDefinitions时，init复用同源检查，失败不创建任务记录；后续定义改变仍按现有哈希门禁失效。
+预检读取已登记组员第 1 节，检查工作文档权限、模块归属和未选入任务的权限冲突。缺权或冲突交组长修订后重查。
 
 无roleDefinitions的旧配置保持原执行范围语义；申请新增角色文档能力，须完整登记、新审核配置和新任务，不能改旧批准内容或configHash自动扩权。此规则与旧JSON任务状态的只读兼容是两件事。
 
 ### 哪些工作文件可以进入执行范围
 
-角色文档必须同时处于以下交集：**自身有限根工作文件或自身有界docs内精确Markdown ∩ 实际Section 1 ∩ 审核配置精确writeFiles ∩ 当前节点精确writeSet**。根文件限feature-map、memo、functional-description及适用api-spec；不开放任意根文件或整个角色根。Section 1可授自身docs/或明确docs子树，配置/节点仍只能选择本轮精确文件，目录不能进入writeFiles/writeSet。代码文件及common/test原限制保持。
+角色文档必须同时处于以下交集：**自身有限根工作文件或自身有界docs内精确Markdown ∩ 实际Section 1 ∩ 适用时的模块写集 ∩ 审核配置精确writeFiles ∩ 当前节点精确writeSet**。根文件限feature-map、memo、functional-description及适用api-spec；不开放任意根文件或整个角色根。Section 1可授自身docs/或明确docs子树，配置/节点仍只能选择本轮精确文件，目录不能进入writeFiles/writeSet。代码文件及common/test原限制保持。
 
-先构造全部角色保护集合，再判断许可：全部实际card/boundary、同名boundary YAML、根changelog，包含自定义治理路径；docs内治理命名也不作普通工作文件。`.ans/`与`docs/scheduling/`及子路径继续拒绝普通执行写入，其他角色资料受保护。目录授权也检查是否包含保护文件、包含或进入其他角色根、与其他角色文件/目录相交；路径按组件判断，docs/a不覆盖docs/ab。同角色文件在自己的目录许可内可去重。
+先构造全部角色保护集合，再判断许可：全部实际card/boundary、同目录 member.json、同名boundary YAML、根changelog，包含自定义治理路径；docs内治理命名也不作普通工作文件。`.ans/`与`docs/scheduling/`及子路径继续拒绝普通执行写入，其他角色资料受保护。目录授权也检查是否包含保护文件、包含或进入其他角色根、与其他角色文件/目录相交；路径按组件判断，docs/a不覆盖docs/ab。同角色文件在自己的目录许可内可去重。
 
 完整登记中的调度合法管理范围（如.ans/runtime和docs/scheduling）可以参与规范所有权核对，不因此成为普通执行writeFiles；调度状态仍由Store路由统一写入，不能借文档许可直接改机器记录。治理覆盖资料也不属于允许的普通工作文件。
 
@@ -86,7 +86,7 @@ python3 scripts/task_ops.py --root <项目根> --task <任务 ID> git --request 
 ```json
 {
   "schemaVersion": 1,
-  "schedulerRoleId": "scheduler",
+  "schedulerRoleId": "leader",
   "acceptanceAuthority": {
     "roleId": "acceptance",
     "card": "role-cards/acceptance/role-card.md",
@@ -114,6 +114,8 @@ python3 /path/to/skill/scripts/task_ops.py --root /path/to/project --task repair
 | --- | --- |
 | `preflight-role` | 无任务只读命令，请求仅configPath；返回status/permissionsComplete/roles及issues；不授予写权 |
 | `init` | `configPath`（默认 `.ans/project.json`）、`approvedConfigSha256`、完整 `plan`；可带至少 32 字符 `schedulerToken`，否则生成；返回 `schedulerToken`。拒绝请求中的 `coordinatorToken`、`acceptanceToken`、`acceptanceAuthority`、`credentialHash`，不返回验收秘密 |
+| `whiteboard` / `open-whiteboard` | [准备白板或打开讲解](whiteboard.md)。带任务编号时需 `schedulerToken`，返回当前计划对应的白板路径、摘要和版本 |
+| `record-briefing` | 实际讲解后提交 `schedulerToken`、`planRevision`、`whiteboardSha256` 和沟通出处 `reference`。记录绑定本次任务与白板，更新 `stateRevision` |
 | `accept-plan` | `acceptanceToken`、当前整数 `stateRevision`、`planRevision`、`criteria`、`customerApproval`、`requiredNodes`、`independentTests`；记录计划预检 |
 | `dispatch` | `schedulerToken`、`nodeId`、`workerId`；非自动派发还须 `consent` 或 `consentPath` 及 `approvedConsentSha256`；失败/阻塞重试须 `retryReason`；返回一次性工作 `assignment` |
 | `ack` | 工作 assignment 中的 `nodeId`、`attemptId`、`workerId`、`token`、`revisions`；确认实际分配版本 |
@@ -126,6 +128,8 @@ python3 /path/to/skill/scripts/task_ops.py --root /path/to/project --task repair
 | `recover` | 仅新版 `schedulerToken`；验证并返回已有状态，不重置权限或代验收 |
 
 非自动派发的同意回执必须匹配该次 `taskId/nodeId/roleId/workerId/operation/writeSet/planRevision/attemptNumber`，不能把一次同意跨批次重放。返回的 assignment 只交指定角色：除上述认证字段，还包含 `taskId`、`roleId`、`writeSet`、`card` 和 `boundary`。调度凭证与执行者凭证都不能调用验收命令。
+
+首次派发前必须完成[白板讲解](whiteboard.md)。`status` 中 `whiteboardCurrent` 表示讲解记录是否匹配当前任务版本和白板文件。`dispatch` 对自动派发、手动派发、重试和独立测试都执行此检查。讲解登记不代替客户批准、执行授权或独立验收。旧任务没有记录时，先补讲并登记。
 
 `accept-plan` 请求例子（假设计划正好有 `repair` 与 `integration` 两个节点）：
 
@@ -244,4 +248,4 @@ Dashboard 继续只读展示同一记录；云端一个项目 Key 和管理员�
 
 开发与回归使用 `python3 -m unittest discover -s scripts/tests -v`，真实 CLI 由独立测试角色检查。隔离 Timer 回放脚本为 [validate_task_flow.py](../scripts/validate_task_flow.py)，输入与现有源码保持只读；支持 TypeScript stripping 的实际 Node 路径由运行方提供。回放不是浏览器、DOM 或 TypeScript 编译验证。
 
-既有分权接口与本轮新增接口的核对状态分别见本文开头及[D1](../角色卡/项目管理/docs/design/2026-10-20_design_workflow-fixes.md)。以下是2026-10-19既有工作事实，不作为本轮修复的通过结论。[开发者原报告](../角色卡/任务工具/docs/change/2026-10-19_change_task-authority.md)已记录 49 项单测和隔离 timer 回放通过；回放使用子进程、标准输入 JSON 调用真实 CLI，并使用独立测试角色。固定测试的实际命令、受测候选、结果和限制以其[原报告](../角色卡/测试/docs/change/2026-10-19_change_role-authority-split-validation.md)为准，当前正在整理最终证据；独立验收尚未给终验结论。开发自测和接口说明不代替独立 QA 或最终验收。
+既有分权接口与本轮新增接口的核对状态分别见本文开头及[D1](../docs/design/2026-10-20_design_workflow-fixes.md)。以下是2026-10-19既有工作事实，不作为本轮修复的通过结论。[开发者原报告](../角色卡/任务工具/docs/change/2026-10-19_change_task-authority.md)已记录 49 项单测和隔离 timer 回放通过；回放使用子进程、标准输入 JSON 调用真实 CLI，并使用独立测试角色。固定测试的实际命令、受测候选、结果和限制以其[原报告](../角色卡/测试/docs/change/2026-10-19_change_role-authority-split-validation.md)为准，当前正在整理最终证据；独立验收尚未给终验结论。开发自测和接口说明不代替独立 QA 或最终验收。

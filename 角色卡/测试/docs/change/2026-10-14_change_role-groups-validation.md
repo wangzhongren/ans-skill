@@ -21,7 +21,7 @@ events:
 
 - 技能文档候选：按下列固定顺序，对每个 UTF-8 相对路径、NUL 字节、文件原始字节、NUL 字节连续计算 SHA-256，结果为 `33655e2c5832b8a1b9d58fb0665d8bd613b4cb521ad0c1a76a464a93e1b56960`：`SKILL.md`、`SKILL.zh.md`、`README.md`、`references/role-card.md`、`references/project-role.md`、`references/bootstrap-workflow.md`、`references/module-boundary.md`、`references/test-role.md`、`references/scheduler.md`、`角色卡/技能规范/feature-map.md`、`角色卡/技能规范/docs/feature/role-groups.md`、`角色卡/技能规范/docs/change/2026-10-14_change_role-groups.md`。初检后原文档 owner 只更新功能导航和 feature/change 的状态、验证事件及报告链接；项目管理只更新方案验证状态、真实结果和报告链接。我短复核了这些收尾，未发现规则或范围变化，并重算上述最终哈希。
 - 代码检查输入：基线 Git `54ff93307ee2ee8bdac52d13789d0c4e6cce1675`；`scripts/task_ops.py` SHA-256 `90c8644f202913144a5f83e01b7276f14f67240f55519b5c6435775cd21f1017`。临时验证直接调用现有 `roles_valid`；该函数使用 `claim_scope` 按 `role_id` 拒绝跨角色重叠，并要求每个写入文件出现在该角色 boundary Section 1。没有修改该脚本。
-- 方案依据：[客户确认的项目管理方案](../../../项目管理/docs/design/2026-10-14_design_role-groups.md)及其“本轮分工与验证”要求；同时按项目工程法案 DOC-01 核对新功能、历史文档和双向链接沿用现有 `docs/` 结构。TASK-01 的执行工具与正式任务记录规则没有因本次文档改动而改变。
+- 方案依据：[客户确认的项目管理方案](../../../../docs/design/2026-10-14_design_role-groups.md)及其“本轮分工与验证”要求；同时按项目工程法案 DOC-01 核对新功能、历史文档和双向链接沿用现有 `docs/` 结构。TASK-01 的执行工具与正式任务记录规则没有因本次文档改动而改变。
 
 ## 检查结果
 
@@ -52,4 +52,4 @@ events:
 
 - 当前规则：[平级角色组别功能说明](../../../技能规范/docs/feature/role-groups.md)
 - 文档改动：[技能规范变更记录](../../../技能规范/docs/change/2026-10-14_change_role-groups.md)
-- 方案与评审：[项目管理方案](../../../项目管理/docs/design/2026-10-14_design_role-groups.md)
+- 方案与评审：[项目管理方案](../../../../docs/design/2026-10-14_design_role-groups.md)

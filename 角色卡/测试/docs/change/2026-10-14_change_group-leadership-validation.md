@@ -25,7 +25,7 @@ events:
 - 本轮技能文档候选共 17 个路径。按固定顺序，对 UTF-8 相对路径、NUL 字节、文件原始字节、NUL 字节连续计算 SHA-256，最终结果为 `d972b8ea50dc1f7a5fa6e7bdbdae9eb2275d3aa629f49a161e719048b9b43f07`。路径顺序：`SKILL.md`、`SKILL.zh.md`、`README.md`、`references/role-card.md`、`references/project-role.md`、`references/bootstrap-workflow.md`、`references/module-boundary.md`、`references/test-role.md`、`references/scheduler.md`、`references/group-leadership.md`、`references/meeting.md`、`references/task-operations.md`、`references/coordination.md`、`references/built-in-assembly.md`、`角色卡/技能规范/feature-map.md`、`角色卡/技能规范/docs/feature/role-groups.md`、`角色卡/技能规范/docs/change/2026-10-14_change_group-leadership.md`。首次报告后，规范 owner 只更新 feature-map 的结果行、feature/change 状态和验证事件/报告链接；项目管理只更新方案状态、事件和结果限制。短复核确认这些收尾与本报告证据一致，规则内容未变；重新计算后的哈希是以上最终候选值。
 - 接续基线是上轮未提交工作树；其技能候选摘要为 `33655e2c5832b8a1b9d58fb0665d8bd613b4cb521ad0c1a76a464a93e1b56960`，当前仓库 `HEAD` 仍是 `54ff93307ee2ee8bdac52d13789d0c4e6cce1675`。上轮三份历史记录未重写；上轮逐角色边界检查结果不代替本轮检查。
 - 只读核对 `scripts/task_ops.py`（SHA-256 `90c8644f202913144a5f83e01b7276f14f67240f55519b5c6435775cd21f1017`）与 `references/task-operations.md`。任务工具仍以具体 `roleId`、已审核配置、角色边界和独立 worker token 工作；`coordinatorToken` 命令、全局记录写入和全局验证属于项目管理／可信操作端。源码没有本轮修改，也没有组长字段或组长 CLI 命令。
-- 按实际[项目工程法案](../../../项目管理/docs/project-rules.md)核对 DOC-01 与 TASK-01：功能仍沿用技能规范角色已有 `docs/feature/` 和日期 `docs/change/`，并维护历史链接；没有改任务执行程序、执行配置或正式 task 记录。
+- 按实际[项目工程法案](../../../../docs/history/project-rules-v4.md)核对 DOC-01 与 TASK-01：功能仍沿用技能规范角色已有 `docs/feature/` 和日期 `docs/change/`，并维护历史链接；没有改任务执行程序、执行配置或正式 task 记录。
 
 ## 文档检查结果
 
@@ -74,4 +74,4 @@ events:
 
 - 当前流程：[平级角色与组内协作](../../../技能规范/docs/feature/role-groups.md)
 - 本轮规范改动：[组长协调与工作量评估变更](../../../技能规范/docs/change/2026-10-14_change_group-leadership.md)
-- 方案与项目管理评审：[组长与工作量评估方案](../../../项目管理/docs/design/2026-10-14_design_group-leadership.md)
+- 方案与项目管理评审：[组长与工作量评估方案](../../../../docs/design/2026-10-14_design_group-leadership.md)

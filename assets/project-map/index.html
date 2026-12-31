@@ -1,0 +1,623 @@
+<!doctype html>
+<!-- ANS project-map v1 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>项目地图 · ANS</title>
+<style>
+:root{--ink:#152030;--dim:#596679;--line:#d5dbe4;--rule:#98a5b8;--blue:#124fde;--soft:#eef4ff;--red:#b72c2c;--green:#147558;--gold:#98550f;--mono:"SFMono-Regular",Consolas,"Liberation Mono","Microsoft YaHei UI",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fff;font:14px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+input,button,select{font:inherit;color:inherit}
+a,button{cursor:pointer;text-decoration:none}
+button{padding:0;background:none;border:none;text-align:left}
+:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+svg{display:block;flex-shrink:0}
+h1,h2,h3,p{margin:0}
+h1{font-size:24px;line-height:1.25;letter-spacing:-.6px}
+h2{font-size:18px}
+h3{font-size:15px}
+a{color:var(--blue)}
+small,.muted{color:var(--dim);font-size:13px}
+code,kbd{font:12px/1.55 var(--mono);color:var(--dim);overflow-wrap:anywhere}
+.wrap{width:min(100% - clamp(40px,7vw,130px),1536px);margin:auto}
+.row,.top,.brand,.project,nav,button,.badge,.search,.stats,.metric,.lead,.toolbar,.foot,.title,.chip,.path,.summary{display:flex;align-items:center;gap:8px;min-width:0}
+.top,.toolbar,.title,.foot{justify-content:space-between}
+.grow{flex:1;min-width:0}
+header{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid var(--line)}
+.top{height:60px;gap:24px}
+.brand{font:700 21px/1 var(--mono);letter-spacing:-.7px;gap:9px}
+.brand svg{color:var(--blue)}
+.project{font:14px var(--mono);letter-spacing:0;color:#36435a}
+.project:before{content:"/";color:var(--rule);margin:0 5px 0 3px}
+#project{max-width:clamp(88px,14vw,235px);text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+nav{align-self:stretch;gap:clamp(14px,2.4vw,40px)}
+nav button{color:#48556a;font-weight:500;white-space:nowrap;position:relative;padding:0 3px;height:100%;gap:7px}
+nav button[aria-pressed=true],nav button:hover{color:var(--blue)}
+nav button[aria-pressed=true]:after{position:absolute;content:"";height:2px;left:0;right:0;bottom:-1px;background:var(--blue)}
+.outline,select,.chip{border:1px solid #cbd3df;background:white;font-size:13px;padding:7px 12px;font-weight:500;white-space:nowrap;max-width:100%}
+.outline:hover,.chip:hover{color:var(--blue);border-color:var(--blue)}
+.badge{display:inline-flex;justify-content:center;width:fit-content;font-size:12px;font-weight:500;color:#46556b;white-space:nowrap;padding:1px 7px;background:#f0f3f7;gap:5px;flex-shrink:0}
+.bad,.invalid-text{color:var(--red);background:#ffeeef}
+.good{color:var(--green);background:#eaf8f4}
+.warn{color:var(--gold);background:#fff3df}
+nav .badge{font:600 12px/18px var(--mono);padding:0 5px}
+main{padding:0 0 12px}
+.title{gap:18px;padding:28px 0 24px}
+.summary{gap:22px}
+.stats{gap:0;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.metric{gap:5px;line-height:1.3;white-space:nowrap}
+.metric:before{content:"";background:var(--line);height:14px;width:1px;margin:0 10px 0 15px}
+.metric:first-child:before{margin-left:0}
+.metric strong{font:600 15px/1.2 var(--mono);color:var(--ink)}
+.search{position:relative;width:clamp(270px,26vw,370px)}
+.search>svg{position:absolute;left:11px;color:var(--dim)}
+input{color:var(--ink);background:white;border:1px solid var(--line);padding:9px 35px;width:100%;font-size:13px}
+input::placeholder{color:#738195}
+input:focus{outline:1px solid var(--blue);outline-offset:-1px}
+kbd{position:absolute;right:9px;border:1px solid var(--line);padding:0 6px;pointer-events:none}
+input:not(:placeholder-shown)+kbd,input:focus+kbd{display:none}
+.foot{padding:14px 0 0;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+.foot .row{gap:6px}
+.panel{border:1px solid var(--line);background:#fff;overflow:hidden;min-width:0}
+.empty{text-align:center;padding:52px 18px;color:var(--dim)}
+/* The wiring follows the actual member terminals after every reflow. */
+.board{position:relative;isolation:isolate;border:1px solid var(--line);padding:36px clamp(18px,2vw,42px);background-color:#fcfdff;background-image:linear-gradient(#d8e0ec55 1px,transparent 1px),linear-gradient(90deg,#d8e0ec55 1px,transparent 1px);background-size:24px 24px;background-position:center top}
+.tick:before,.tick:after{position:absolute;content:"";width:13px;height:13px;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat,linear-gradient(var(--rule),var(--rule)) center/1px 100% no-repeat}
+.tick:before{left:-7px}.tick:after{right:-7px}
+.tick.start:before,.tick.start:after{top:-7px}
+.tick.end:before,.tick.end:after{bottom:-7px}
+.lead{position:relative;width:fit-content;max-width:100%;margin:auto;gap:0;background:#fff;border:1.5px solid var(--blue);color:var(--blue)}
+.lead strong{font-size:16px;letter-spacing:1px;padding:10px 19px;white-space:nowrap}
+.lead span{border-left:1px solid var(--blue);font-size:13px;letter-spacing:.3px;align-self:stretch;display:flex;align-items:center;color:#2a3b55;padding:10px 19px}
+.teams{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(16px,1.7vw,28px);align-items:start;margin-top:58px}
+.branches{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.team{position:relative;min-width:0;background:#fff;border:1px solid #727f91;--cells:minmax(0,1fr) 19% 19%}
+.team:hover,.team:focus-within{border-color:var(--blue)}
+.person{gap:11px;width:100%;padding:13px 14px;border-bottom:1px solid #8491a4}
+.person strong{font-size:16px;font-weight:650}
+.person .index{font:13px var(--mono);color:var(--blue)}
+.person>svg{color:#788599}
+.person:hover,.person:hover>svg{color:var(--blue)}
+.team button,.chip,.path,.feature,.jump{overflow-wrap:anywhere}
+.module,.columns{display:grid;grid-template-columns:var(--cells);width:100%;align-items:stretch;gap:0}
+.columns{color:#536076;font-size:12px;background:#f4f6fa}
+.module>*,.columns>*{display:flex;align-items:center;padding:0 13px;min-height:43px}
+.columns>*{min-height:31px}
+.module>:not(:first-child),.columns>:not(:first-child){justify-content:center;padding-inline:0;border-left:1px solid var(--line)}
+.module{border-top:1px solid var(--line)}
+.module strong{font-size:14px;font-weight:500;line-height:1.5}
+.module .val{font:14px var(--mono);color:#344360}
+.module:hover,.selectmod:hover,.person:hover{background:var(--soft);color:var(--blue)}
+.module:hover .val{color:var(--blue)}
+.team .empty{font-size:13px;padding:20px 14px}
+/* Module inspector, shared with the write-set browser. */
+dialog{margin:0 0 0 auto;width:min(535px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border:0;padding:0;background:#fff;color:inherit}
+dialog::backdrop{background:#1623323d}
+.inspector{padding:0 27px 30px;overflow-wrap:anywhere}
+.inspector-top{position:sticky;top:0;z-index:1;background:white;min-height:66px;border-bottom:1px solid var(--line);margin-bottom:22px;gap:12px}
+.inspector-top svg,.picker h3 svg{color:var(--blue)}
+.inspector-top button{font-weight:600;overflow-wrap:anywhere}
+.inspector-top button:hover,.jump:hover,.feature:hover,.path:hover,.selectmod[aria-pressed=true]{color:var(--blue)}
+.close{margin-left:auto;height:32px;min-width:32px;justify-content:center;background:#f1f4f9;color:#536580}
+.info-title{font-size:21px;margin:0 0 4px}
+.info p{color:var(--dim);line-height:1.8;margin:14px 0}
+.block{margin-top:22px}
+.block h3{margin-bottom:11px}
+.group{border:1px solid var(--line);overflow:hidden}
+.feature,.path{display:flex;gap:10px;align-items:center;min-width:0;color:var(--ink);padding:12px 15px;font-weight:500}
+.group>*+*{border-top:1px solid #e2e6ee}.group{--cells:minmax(0,1fr) 19% 19%}
+.group a:hover,.table-row:hover{background:#f8faff}
+.flow-heading{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;min-width:0}
+.flow-heading strong{font-size:14px;font-weight:600}
+.flow-heading code{color:var(--blue);font-size:12px}
+.flow-summary{margin:6px 0 0;font-size:13px;font-weight:400;line-height:1.65;color:#43516a}
+.info .flow-summary{margin:7px 0;line-height:1.65}
+.steps{margin-top:7px;display:flex;align-items:center;gap:3px 6px;flex-wrap:wrap;color:#3d536e;font-size:12px;font-weight:400}
+.steps span{overflow-wrap:anywhere}
+.steps b{color:var(--blue);font:14px var(--mono)}
+.feature{align-items:flex-start;scroll-margin-top:78px}
+.feature>svg{margin-top:3px}
+.feature.focused,.feature.focused:hover{box-shadow:inset 3px 0 var(--blue);background:var(--soft)}
+.path>svg:first-child{color:#8191ab}
+.path strong{color:var(--ink);font-weight:600}
+.path code{font-size:13px}
+.path:hover strong{color:var(--blue)}
+.path .flags{flex-wrap:wrap;max-width:35%}
+.invalid{color:var(--red);padding:14px}
+.hint{font-size:12px;color:var(--dim);line-height:1.65;margin-top:20px;padding:14px;background:#f6f8fc;}
+.links{margin-top:18px;flex-wrap:wrap}
+.chip{padding:7px 12px;color:#3a4e72}
+.split{display:grid;grid-template-columns:minmax(270px,30%) minmax(0,1fr);align-items:start;gap:20px}
+.picker{padding:15px 11px;max-height:calc(100vh - 110px);overflow:auto;position:sticky;top:76px;scrollbar-width:thin}
+.picker select{width:calc(100% - 10px);margin:0 5px 4px}
+.picker h3{font-size:13px;color:var(--dim);font-weight:550;padding:17px 10px 5px}
+.picker h3 svg{color:var(--blue)}
+.selectmod{width:100%;padding:10px 12px;overflow-wrap:anywhere;font-weight:550}
+.selectmod[aria-pressed=true]{background:var(--soft)}
+.selectmod[aria-pressed=true] .badge{background:white;color:var(--blue)}
+.inspector.panel{padding:0 26px 24px}
+.selectmobile{display:none}
+.toolbar{padding:15px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.toolbar h2{font-size:15px}
+.table-row{display:grid;grid-template-columns:100px minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:16px;padding:13px 22px;overflow-wrap:anywhere;font-size:14px}
+.table-row+.table-row{border-top:1px solid #ebeff6}
+.table-row :not(.path)>code{display:block;margin-top:3px}
+.table-row .path{padding:0}
+.table-row .path>svg:last-child{display:none}
+.jump{color:#325bc8;font-size:14px;font-weight:550;line-height:1.65}
+.jump+.jump{margin-top:4px}
+.jump:hover{text-decoration:underline}
+.table-row .badge{padding:4px 10px}
+.audit-group{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.audit-group .jump{margin-left:auto}
+@media(max-width:1180px){
+ .wrap{width:95%}.board{padding:28px 18px}.teams{gap:16px;margin-top:44px}.person{gap:8px;padding:11px 9px}
+ .team{--cells:minmax(0,1fr) 17% 17%}.module strong,.columns span:first-child{padding-inline:9px}.module strong{font-size:13px}
+}
+@media(min-width:981px) and (max-height:790px){
+ .title{padding:17px 0}.board{padding-block:23px}.teams{margin-top:40px}.module>*{min-height:37px}
+ .person{padding-block:10px}.lead strong,.lead span{padding-block:8px}.foot{padding-top:10px}
+}
+@media(max-width:980px){
+ .top{height:auto;display:grid;grid-template-columns:1fr auto;gap:0;padding-top:12px}
+ nav{grid-column:1/-1;grid-row:2;gap:29px;height:47px;margin-top:5px}
+ .teams{grid-template-columns:repeat(min(2,var(--cols)),minmax(0,1fr));gap:22px;margin-top:34px}
+ .title{padding:19px 0}.summary{align-items:flex-start;flex-direction:column;gap:9px}
+ .metric:first-child:before{display:none}
+ .split{gap:12px;grid-template-columns:240px minmax(0,1fr)}.picker{top:120px;max-height:calc(100vh - 140px)}
+ .inspector.panel{padding-inline:18px}.table-row{grid-template-columns:82px minmax(0,1.4fr) minmax(0,1fr);padding:14px;gap:12px}
+}
+@media(max-width:720px){
+ h1{font-size:22px}.title{align-items:stretch;flex-direction:column;gap:14px}
+ .wrap{width:calc(100% - 32px)}.search{width:100%}.project{font-size:13px}
+ #project{max-width:32vw}.brand{font-size:18px;gap:6px}.brand svg{width:24px}.project:before{margin:0}
+ .outline{font-size:12px;padding:6px 9px;gap:5px}
+ nav{justify-content:space-between;gap:6px;height:45px}nav button{font-size:14px;gap:4px;padding:0}nav button svg{display:none}
+ .stats,.metric strong{font-size:13px}.metric:before{margin:0 4px 0 9px}.metric{gap:4px}
+ .lead strong{font-size:15px;padding:9px 12px}.lead span{font-size:12px;padding:9px 11px}
+ .board{padding:22px 13px}.foot{gap:8px}
+ .inspector{padding:0 17px 20px}.inspector-top{min-height:57px;margin-bottom:16px}.info-title{font-size:20px}
+ .split{display:block}.picker{max-height:none;position:static;display:flex;gap:8px;padding:0;border:0;margin-bottom:13px}
+ .picker h3,.picker .selectmod{display:none}.picker select{margin:0;width:50%;font-size:13px;padding:9px 6px}.selectmobile{display:block}
+ .table-row{grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:start}.table-row>:last-child{grid-column:2}
+ .table-row .path>svg{display:none}.table-row .badge{padding:3px 6px}.toolbar{padding:12px 14px}
+}
+@media(max-width:570px){
+ .teams{grid-template-columns:minmax(0,1fr);gap:18px;margin:22px 0 0 13px}
+ .person{padding:10px 13px}.module strong{font-size:14px}.module>*{min-height:39px}
+ .feature,.path{padding:12px 10px;gap:7px}
+}
+@media(max-width:380px){
+ nav button,.metric,.metric strong{font-size:12px}.metric:before{margin:0 1px 0 5px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+ <div class="brand"><svg width="27" height="29" viewBox="0 0 28 30" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M14 1 26 8V22L14 29 2 22V8Z M2 8l12 7 12-7M14 15v14M8 4.5l12 7v7L14 22l-6-3.5v-7l12-7"/></svg>ANS<div class="project"><span id="project"></span></div></div>
+ <nav aria-label="地图视图"></nav>
+ <button class="outline" id="export">导出 JSON</button>
+</div></header>
+<main class="wrap">
+ <div class="title">
+  <div class="summary"><h1 id="heading">项目地图</h1><div class="stats" id="stats"></div></div>
+  <label class="search"><input id="query" type="search" aria-label="搜索角色、模块、功能或文件" placeholder="搜索角色、模块、功能或文件"><kbd>/</kbd></label>
+ </div>
+ <div id="view"></div>
+ <footer class="foot"><span class="row" id="scope"></span><span id="note"></span></footer>
+</main>
+<dialog id="drawer" aria-labelledby="drawer-title"></dialog>
+<script id="data" type="application/json">__MAP_JSON__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('data').textContent);
+const {summary:s,members,issues,files}=data;
+const el=id=>document.getElementById(id);
+const icons={
+ folder:'M3 19V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z',
+ tree:'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4H6v4M12 12h6v4',
+ code:'m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+ book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14',
+ test:'M9 3h6M10 3v7l-6 9a1.5 1.5 0 0 0 1.5 2h13a1.5 1.5 0 0 0 1.5-2l-6-9V3M8 14h8',
+ shield:'m12 2 8 3v6q0 7-8 11-8-4-8-11V5Zm-3.5 9.5 2.5 2.5 4.5-5',
+ chevron:'m9 6 6 6-6 6',
+ close:'M6 6l12 12M18 6 6 18',
+ clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+ users:'M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M17 4a3.5 3.5 0 0 1 0 6.5M18.5 14.5A4 4 0 0 1 21 18v2',
+ layers:'M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5',
+ file:'M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h6',
+ audit:'M4 3h16v18H4zM8 8h8M8 12h8M8 16h4',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+ open:'M6 18 18 6M7 6h11v11',
+ down:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4'
+};
+function icon(name,size=17){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:size,height:size,fill:'none',stroke:'currentColor','stroke-width':1.6,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':true}))svg.setAttribute(k,v);
+ const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',icons[name]);svg.append(p);return svg;
+}
+function node(tag,cls='',text){
+ const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x;
+}
+function box(cls,...items){const x=node('div',cls);x.append(...items);return x}
+function button(cls,title,onClick){const x=node('button',cls,title);x.onclick=onClick;return x}
+function badge(value,cls=''){return node('span','badge '+cls,value)}
+function link(title,path,cls=''){
+ if(!path||path.split('/').some(p=>!p||p==='..'||p==='.'))return node('span',cls,title);
+ const a=node('a',cls,title);
+ a.href='../'+path.split('/').map(encodeURIComponent).join('/');
+ a.target='_blank';a.rel='noopener noreferrer';a.title=path;return a;
+}
+function empty(message){return node('div','empty',message)}
+
+const tabs={
+ map:['tree','项目地图'],writes:['layers','模块写集'],files:['folder','文件归属'],issues:['audit','审计结果']
+};
+const query=el('query'),drawer=el('drawer');
+let view='map',filter='all',selectedModule;
+const byPath=new Map(files.map(f=>[f.path.toLowerCase(),f]));
+const outside=new Set(issues.filter(i=>i.code==='outside-boundary').map(i=>i.roleId+'/'+i.moduleId+'/'+i.path));
+const matches=(...fields)=>fields.join(' ').toLowerCase().includes(query.value.trim().toLowerCase());
+const moduleRows=members.flatMap(r=>r.modules.map(m=>({r,m})));
+function symbol(r){
+ const name=r.roleName+' '+r.roleId;
+ if(/验收|acceptance/i.test(name))return 'shield';
+ if(/测试|test|qa\b/i.test(name))return 'test';
+ if(/规范|文档|docs/i.test(name))return 'book';
+ if(/工具|开发|dev/i.test(name))return 'code';
+ return 'users';
+}
+function go(next,scope='all'){
+ if(drawer.open)drawer.close();
+ view=next;filter=scope;query.value='';render();window.scrollTo(0,0);
+}
+el('project').textContent=data.project;
+document.querySelector('.search').prepend(icon('search',18));
+el('scope').append(icon('clock',14),'本地快照 · '+data.project);
+el('export').prepend(icon('down',15));
+el('export').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const a=node('a');a.href=url;a.download='project-map.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+for(const [key,[glyph,text]] of Object.entries(tabs)){
+ const btn=button('','',()=>go(key));btn.dataset.tab=key;btn.append(icon(glyph,16),text);
+ if(key==='issues'&&issues.length)btn.append(badge(issues.length,s.errors?'bad':'warn'));
+ document.querySelector('nav').append(btn);
+}
+function pageTitle(){
+ const title=tabs[view][1];
+ el('heading').textContent=title;
+ document.title=data.project+' · '+title;
+ const stats={
+  map:[[s.members,'名组员'],[s.modules,'个模块'],[s.features,'个功能点'],[s.files,'个写集文件']],
+  writes:[[s.modules,'个模块'],[s.files,'个写集文件'],[s.missing,'个文件未创建']],
+  files:[[files.length,'个文件'],[s.files,'个已登记'],[s.unowned,'个待归属']],
+  issues:[[s.errors,'个错误'],[s.warnings,'条提醒'],[s.unowned,'个文件待归属']]
+ };
+ el('stats').replaceChildren(...stats[view].map(([n,t])=>box('metric',node('strong','',n),t)));
+ el('note').textContent=view==='map'?'点击角色或模块查看详情 · 写集按文件数统计':view==='writes'?'实际修改范围由任务授权决定':'额外扫描目录  '+(data.sourceRoots.join('、')||'无');
+ query.placeholder=view==='issues'?'搜索问题、流程编号或文件':view==='files'?'搜索路径、角色或模块':'搜索角色、模块、功能、流程或文件';
+ query.setAttribute('aria-label',query.placeholder);
+}
+function columns(){
+ return box('columns',node('span','','模块'),node('span','','功能点'),node('span','','写集'));
+}
+function moduleButton(r,m){
+ const btn=button('module','',()=>inspect(r,m));
+ btn.setAttribute('aria-label',m.moduleName+'，'+m.features.length+' 个功能点，写集 '+m.writeSet.length+' 个文件');
+ btn.append(node('strong','',m.moduleName),node('span','val',m.features.length),
+   m.writeSet.length?node('span','val',m.writeSet.length):node('span','invalid-text','异常'));
+ return btn;
+}
+function graph(){
+ const leader=box('lead',node('strong','','组长'),node('span','','需求 · 架构 · 人事 · 调度'));
+ const board=box('board',box('tick start'),box('tick end'),leader);
+ if(!members.length){board.append(empty('暂无在岗组员，请先建立角色卡。'));return board}
+ const teams=box('teams');
+ teams.style.setProperty('--cols',Math.min(4,members.length));
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('class','branches');svg.setAttribute('aria-hidden','true');board.append(svg);
+ for(const [i,r] of members.entries()){
+  const person=button('person','',()=>inspect(r));
+  person.append(node('span','index',String(i+1).padStart(2,'0')),node('strong','grow',r.roleName));
+  if(r.invalid||r.legacy)person.append(badge(r.invalid?'异常':'旧卡',r.invalid?'bad':'warn'));
+  person.append(icon('open',16));
+  const col=node('section','team');
+  col.append(person);
+  if(r.modules.length)col.append(columns());
+  for(const m of r.modules)col.append(moduleButton(r,m));
+  if(!r.modules.length)col.append(empty(r.legacy?'尚未登记模块':'清单不可用'));
+  teams.append(col);
+ }
+ board.append(teams);return board;
+}
+function branches(){
+ const svg=document.querySelector('.branches');if(!svg)return;
+ const bounds=svg.getBoundingClientRect(),lead=document.querySelector('.lead').getBoundingClientRect();
+ if(!bounds.width)return;
+ const snap=v=>Math.round(v)+.5;
+ const cx=snap(lead.left+lead.width/2-bounds.left),top=snap(lead.bottom-bounds.top);
+ const cards=[...document.querySelectorAll('.team')].map(c=>c.getBoundingClientRect());
+ const bus=snap((top+cards[0].top-bounds.top)/2);
+ let wires='',ports='';
+ function port(x,y){ports+='M'+(x-3.5)+' '+(y-3.5)+'h7v7h-7Z'}
+ wires='M'+cx+' '+top+'V'+bus;
+ port(cx,top);
+ for(const b of cards){
+  if(b.top===cards[0].top&&(cards.length===1||b.width<bounds.width*.8)){
+   const x=snap(b.left+b.width/2-bounds.left),y=snap(b.top-bounds.top);
+   wires+='M'+cx+' '+bus+'H'+x+'V'+y;port(x,y);
+  }else{
+   const x=snap(b.left-bounds.left),y=snap(b.top-bounds.top+22);
+   wires+='M'+cx+' '+bus+'H'+(x-9)+'V'+y+'H'+x;port(x,y);
+  }
+ }
+ function path(d,stroke,fill){
+  const p=document.createElementNS(svg.namespaceURI,'path');
+  p.setAttribute('d',d);p.setAttribute('fill',fill);p.setAttribute('stroke',stroke);return p;
+ }
+ svg.replaceChildren(path(wires,'#607795','none'),path(ports,'none','#154fdf'));
+}
+function fileStatus(f){
+ if(f.owners.length>1)return badge('多处认领','bad');
+ if(!f.exists)return badge('未创建','warn');
+ return f.owners.length?badge('已归属','good'):badge('待归属','warn');
+}
+function fileLink(path,owner){
+ const f=byPath.get(path.toLowerCase());
+ const a=link('',f?.exists?path:null,'path'),i=path.lastIndexOf('/');
+ const text=node('code','grow',path.slice(0,i+1));
+ text.append(node('strong','',path.slice(i+1)));
+ a.title=path;
+ a.append(icon('file',18),text);
+ if(owner){
+  const flags=box('row flags');
+  if(outside.has(owner+'/'+path))flags.append(badge('超出边界','bad'));
+  if(f?.owners.length>1)flags.append(badge('多处认领','bad'));
+  if(f&&!f.exists)flags.append(badge('未创建','warn'));
+  if(flags.childElementCount)a.append(flags);
+ }
+ if(a.href)a.append(icon('open',16));
+ return a;
+}
+function section(name,count){
+ const list=box('group');
+ const root=box('block',box('row',node('h3','',name)));
+ if(count!=null)root.firstChild.firstChild.append(' ',badge(count));
+ root.append(list);return {root,list};
+}
+function docs(r){
+ const links=box('row links');
+ for(const [title,path] of [['角色卡',r.card],['角色边界',r.boundary],['功能导航',r.navigation],['成员清单',r.manifest]]){
+  if(!path)continue;
+  const a=link(title,path,'chip');a.append(icon('open',14));links.append(a);
+ }
+ return links;
+}
+function matchesFlow(item){
+ return matches(item.flowId,item.description,...(item.flow||[]));
+}
+function describe(parent,item){
+ if(item.description)parent.append(node('p','flow-summary',item.description));
+ if(!item.flow)return;
+ const steps=box('steps');
+ for(const step of item.flow){
+  if(steps.childElementCount)steps.append(node('b','','→'));
+  steps.append(node('span','',step));
+ }
+ parent.append(steps);
+}
+function details(r,m,inline=false,focus){
+ const root=box(inline?'inspector panel':'inspector');
+
+ const head=box('row inspector-top');
+ if(m){
+  const roleButton=button('','',()=>inspect(r));roleButton.append(icon(symbol(r),17),r.roleName);
+  head.append(roleButton,icon('chevron',15),node('small','','模块详情'));
+ }else head.append(icon(symbol(r),17),node('strong','','组员详情'));
+ if(!inline){
+  const close=button('close','',()=>drawer.close());
+  close.setAttribute('aria-label','关闭详情');close.autofocus=true;close.append(icon('close',18));head.append(close);
+ }
+ const heading=node('h2','info-title',m?m.moduleName:r.roleName);
+ if(!inline)heading.id='drawer-title';
+ const title=box('flow-heading',heading);
+ if(m?.flowId)title.append(node('code','',m.flowId));
+ const info=box('info',title,node('code','',[r.roleId,m?.moduleId].filter(Boolean).join(' / ')));
+ root.append(head,info);
+ if(m){
+  describe(info,m);
+  const feats=section('功能点',m.features.length),writes=section('模块写集',m.writeSet.length);
+  m.features.forEach(f=>{
+   const a=link('',f.entry,'feature');
+   const body=box('grow',box('flow-heading',node('strong','',f.featureName),node('code','',f.flowId||f.featureId)));
+   describe(body,f);
+   a.append(body);
+   a.title=[f.featureId,f.entry].filter(Boolean).join(' · ');
+   if(f===focus||inline&&query.value.trim()&&(matches(f.featureName,f.featureId)||matchesFlow(f)))a.classList.add('focused');
+   if(a.href)a.append(icon('open',16));
+   feats.list.append(a);
+  });
+  for(const path of m.writeSet)writes.list.append(fileLink(path,r.roleId+'/'+m.moduleId));
+  if(!m.writeSet.length)writes.list.append(node('p','invalid','写集为空或无效，请核对成员清单。'));
+  root.append(...(inline?[writes.root,feats.root]:[feats.root,writes.root]));
+  root.append(node('div','hint','功能点共用本模块的文件写集。每次任务只能修改写集中已获本次授权的文件。'));
+ }else{
+  if(r.group)info.append(' · ',node('small','',r.group));
+  if(r.description)info.append(node('p','',r.description));
+  if(r.modules.length){
+   const mods=section('负责模块',r.modules.length);
+   mods.list.append(columns());
+   for(const m of r.modules)mods.list.append(moduleButton(r,m));
+   root.append(mods.root);
+  }
+  if(r.scopes?.length){
+   const scopes=section('旧卡边界',r.scopes.length);
+   for(const p of r.scopes)scopes.list.append(box('feature',node('code','',p)));
+   root.append(scopes.root);
+  }
+ }
+ root.append(docs(r));
+ if(r.invalid||r.legacy)root.append(button('jump links','查看审计结果 →',()=>go('issues')));
+ return root;
+}
+function inspect(r,m,focus){
+ if(m)selectedModule=moduleRows.find(item=>item.m===m);
+ drawer.replaceChildren(details(r,m,false,focus));
+ if(!drawer.open)drawer.showModal();
+ drawer.scrollTop=0;drawer.querySelector('.close').focus({preventScroll:true});
+ const row=drawer.querySelector('.focused');
+ if(row)drawer.scrollTop=Math.max(0,row.offsetTop-drawer.clientHeight/2+row.offsetHeight/2);
+}
+drawer.addEventListener('click',e=>{if(e.clientX<drawer.getBoundingClientRect().left)drawer.close()});
+function writeSets(){
+ const picker=box('panel picker');
+ const roles=node('select');roles.setAttribute('aria-label','按组员筛选');
+ roles.add(new Option('全部组员','all'));
+ for(const r of members)if(r.modules.length)roles.add(new Option(r.roleName,r.card));
+ roles.value=filter;roles.onchange=()=>{filter=roles.value;render()};
+ const select=node('select','selectmobile');select.setAttribute('aria-label','选择模块');
+ picker.append(roles,select);
+ const result=moduleRows.filter(({r,m})=>(filter==='all'||filter===r.card)&&
+  (matches(r.roleName,r.roleId,m.moduleName,m.moduleId,r.roleId+' / '+m.moduleId)||matchesFlow(m)||
+   m.writeSet.some(p=>matches(p))||m.features.some(f=>matches(f.featureName,f.featureId)||matchesFlow(f))));
+ if(!result.includes(selectedModule))selectedModule=result[0];
+ const content=box('split',picker);
+ if(!selectedModule){
+  select.add(new Option('无匹配模块'));select.disabled=true;
+  content.append(box('panel',empty('没有匹配的模块，请调整筛选条件。')));return content;
+ }
+ let previous;
+ function display(item){
+  selectedModule=item;
+  picker.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',result[i]===item));
+  select.value=String(result.indexOf(item));
+  const panel=details(item.r,item.m,true);
+  if(content.children.length>1)content.lastChild.replaceWith(panel);else content.append(panel);
+ }
+ for(const [i,item] of result.entries()){
+  const {r,m}=item;
+  if(previous!==r){
+   const title=node('h3','row',r.roleName);
+   title.prepend(icon(symbol(r),16));picker.append(title);previous=r;
+  }
+  const b=button('selectmod','',()=>{
+   display(item);
+   if(content.getBoundingClientRect().top<0)window.scrollTo(0,0);
+  });
+
+  b.append(node('span','grow',m.moduleName),m.writeSet.length?badge(m.writeSet.length+' 个文件'):badge('异常','bad'));
+  picker.append(b);
+  select.add(new Option(m.moduleName+' · '+r.roleName,String(i)));
+ }
+ select.onchange=()=>display(result[Number(select.value)]);
+ display(selectedModule);
+ const active=picker.querySelector('[aria-pressed=true]');
+ requestAnimationFrame(()=>{if(active?.isConnected&&active.offsetTop>picker.clientHeight-50)picker.scrollTop=active.offsetTop-65});
+ return content;
+}
+function ownerLinks(owners){
+ const cell=box('');
+ for(const o of owners){
+  const r=members.find(x=>x.roleId===o.roleId),m=r?.modules.find(x=>x.moduleId===o.moduleId);
+  if(!r)continue;
+  const f=m?.features.find(x=>x.featureId===o.featureId);
+  const title=[r.roleName,m?.moduleName,f?.featureName].filter(Boolean).join(' / ');
+  cell.append(button('jump',title,()=>inspect(r,m,f)));
+ }
+ return cell;
+}
+function table(rows,options=[],unit='条结果'){
+ const bar=box('toolbar',node('h2','',rows.length+' '+unit));
+ if(options.length){
+  const select=node('select');select.setAttribute('aria-label','筛选结果');
+  for(const [key,name] of options)select.add(new Option(name,key));
+  select.value=filter;select.onchange=()=>{filter=select.value;render()};bar.append(select);
+ }
+ const out=box('panel',bar);
+ if(!rows.length)out.append(empty(query.value?'没有匹配结果，请更换关键词。':'当前没有对应记录。'));
+ let shown=0;
+ function more(){
+  const end=Math.min(shown+100,rows.length);
+  for(;shown<end;shown++)out.append(rows[shown]());
+  if(shown<rows.length){
+   const b=button('jump','继续显示（剩余 '+(rows.length-shown)+' 条）',()=>{b.parentNode.remove();more()});
+   out.append(box('toolbar',b));
+  }
+ }
+ more();return out;
+}
+function fileRows(){
+ return files.filter(f=>{
+  const state=filter==='all'||filter==='free'&&!f.owners.length||filter==='missing'&&!f.exists||filter==='overlap'&&f.owners.length>1||filter==='owned'&&f.owners.length;
+  return state&&matches(f.path,...f.owners.flatMap(o=>{
+   const r=members.find(m=>m.roleId===o.roleId);return [o.roleId,o.moduleId,r?.roleName,r?.modules.find(m=>m.moduleId===o.moduleId)?.moduleName];
+  }));
+ }).map(f=>()=>box('table-row',fileStatus(f),fileLink(f.path),f.owners.length?ownerLinks(f.owners):node('small','','未登记到模块')));
+}
+function audit(){
+ const rows=issues.filter(i=>(filter==='all'||filter===i.severity||filter===i.code)&&matches(i.message,i.code,i.path,i.roleId,i.moduleId,i.featureId,i.flowId));
+ const pending=rows.filter(i=>i.code==='unowned-file');
+ const list=table(rows.filter(i=>i.code!=='unowned-file').map(i=>()=>{
+  const ref=[i.roleId,i.moduleId,i.featureId,i.flowId].filter(Boolean).join(' / ');
+  return box('table-row',i.severity==='error'?badge('错误','bad'):badge('提醒','warn'),
+    box('',node('p','',i.message),node('code','',[i.path,ref].filter(Boolean).join(' · '))),
+    ownerLinks(i.owners||[i]));
+ }),[['all','全部问题'],['error','错误'],['warning','提醒'],['unowned-file','待归属'],['missing-file','文件缺失'],['invalid-write-set','无效写集'],['outside-boundary','超出边界'],['duplicate-owner','多处认领']]);
+ if(pending.length){
+  list.querySelector('h2').textContent=rows.length+' 条结果';
+  list.querySelector('.empty')?.remove();
+  const details=button('jump','查看待归属文件 →',()=>{
+   const term=query.value.trim();
+   go('files','free');
+   if(term&&pending.every(i=>i.path.toLowerCase().includes(term.toLowerCase()))){
+    query.value=term;render();
+   }
+  });
+  list.querySelector('.toolbar').after(box('audit-group',badge('提醒','warn'),node('strong','',pending.length+' 个文件尚未登记到模块'),details));
+ }
+ return list;
+}
+function search(){
+ const rows=[];
+ for(const r of members){
+  function result(type,name,sub,m,entry,f){
+   const item=f||m;
+   const cell=box('',button('jump',name,()=>inspect(r,m,f)),node('code','',[sub,item?.flowId].filter(Boolean).join(' · ')));
+   if(item?.description)cell.append(node('p','flow-summary',item.description));
+   rows.push(()=>box('table-row',badge(type),cell,entry?link('打开入口 ↗',entry):node('small','',r.roleName)));
+  }
+  if(matches(r.roleId,r.roleName,r.group))result('组员',r.roleName,r.roleId,null,r.card);
+  for(const m of r.modules){
+   const path=r.roleId+' / '+m.moduleId;
+   if(matches(m.moduleId,m.moduleName)||matchesFlow(m))result('模块',m.moduleName,path,m,r.navigation);
+   for(const f of m.features)if(matches(f.featureName,f.featureId,path+' / '+f.featureId)||matchesFlow(f))result('功能点',f.featureName,path+' / '+f.featureId,m,f.entry,f);
+  }
+ }
+ return table(rows.concat(fileRows()));
+}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===view));
+ pageTitle();
+ let panel;
+ if(view==='writes')panel=writeSets();
+ else if(view==='issues')panel=audit();
+ else if(view==='files')panel=table(fileRows(),[['all','全部文件'],['owned','已登记'],['free','待归属'],['overlap','多处认领'],['missing','未创建']]);
+ else panel=query.value.trim()?search():graph();
+ el('view').replaceChildren(panel);branches();
+}
+query.oninput=render;
+window.addEventListener('keydown',event=>{
+ if(drawer.open)return;
+ if(event.key==='/'&&document.activeElement!==query){event.preventDefault();query.focus()}
+ if(event.key==='Escape'&&document.activeElement===query){query.value='';render();query.blur()}
+});
+new ResizeObserver(branches).observe(el('view'));
+render();
+</script>
+</body>
+</html>

@@ -40,4 +40,4 @@ events:
 
 规范只覆盖真正的边界文件，不为所有 Markdown 文档生成 YAML。格式没有新增 schema version、权限配置、哈希体系、JSON 数据库或导出 CLI。治理角色负责实际角色边界对；本角色只负责技能规范与内置参考样例，未写任何实际角色 `boundary.md`、YAML 或本地 Governance 覆盖。`task_ops` 仍读取 Markdown，未更改工具、配置、依赖或测试源码。
 
-本轮五组边界副本（68条目、15项 notes）逐项一致，十个失配负例均被拒绝，同步更新正例通过；详见[独立测试报告](../../../测试/docs/change/2026-10-16_change_boundary-yaml-validation.md)。检查使用 Ruby safe_load，官方 `quick_validate.py` 因环境缺少 PyYAML 未运行。没有验证 `task_ops` 解析 YAML、CLI 组级权限或文件系统拦截行为。当前流程见[边界文档的同名 YAML 副本](../feature/boundary-yaml.md)，客户确认和评审范围见[本轮方案](../../../项目管理/docs/design/2026-10-16_design_boundary-yaml.md)。
+本轮五组边界副本（68条目、15项 notes）逐项一致，十个失配负例均被拒绝，同步更新正例通过；详见[独立测试报告](../../../测试/docs/change/2026-10-16_change_boundary-yaml-validation.md)。检查使用 Ruby safe_load，官方 `quick_validate.py` 因环境缺少 PyYAML 未运行。没有验证 `task_ops` 解析 YAML、CLI 组级权限或文件系统拦截行为。当前流程见[边界文档的同名 YAML 副本](../feature/boundary-yaml.md)，客户确认和评审范围见[本轮方案](../../../../docs/design/2026-10-16_design_boundary-yaml.md)。

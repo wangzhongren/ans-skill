@@ -6,11 +6,11 @@
 
 ## 来源与当前约束
 
-- [策划产品方案 P1](../../../策划/docs/design/2026-10-20_design_workflow-friction-product.md)，当前实读 SHA-256：`a14d8a82b0a0b1462fc0a85eb5b9394cb30441eff9f3565f16321482213ba25c`。较草稿所读版本，原策划把图中“无法确认”的分支统一为“当前无效并说明原因”，与正文一致，没有增加第三种工具状态。
+- [策划产品方案 P1](../../../../docs/planning/2026-10-20_design_workflow-friction-product.md)，当前实读 SHA-256：`a14d8a82b0a0b1462fc0a85eb5b9394cb30441eff9f3565f16321482213ba25c`。较草稿所读版本，原策划把图中“无法确认”的分支统一为“当前无效并说明原因”，与正文一致，没有增加第三种工具状态。
 - 源仓库基线 HEAD：`d95d0068d219c2a8870d585364af2b34999bec3c`；读取时已有治理边界及 P1 工作区改动，不能把它们当成本验收上下文的产物或覆盖它们。
-- [验收角色](../../role-card.md)、[本角色 Section 1](../../boundary.md)、[项目工程法案 v3](../../../项目管理/docs/project-rules.md)、[独立验收规则](../../../../references/acceptance-role.md)、[证据规则](../../../../references/evidence.md)、[任务操作与阶段标准语义](../../../../references/task-operations.md)。
+- [验收角色](../../role-card.md)、[本角色 Section 1](../../boundary.md)、[项目工程法案 v3](../../../../docs/history/project-rules-v4.md)、[独立验收规则](../../../../references/acceptance-role.md)、[证据规则](../../../../references/evidence.md)、[任务操作与阶段标准语义](../../../../references/task-operations.md)。
 - 昨天库存项目的[真实观察](../../../../../ans-full-trial-2026-10-19-bqf0vjof/角色卡/scheduler/docs/handoff/2026-10-19_trial-observations.md)、[最终交接](../../../../../ans-full-trial-2026-10-19-bqf0vjof/角色卡/scheduler/docs/handoff/2026-10-19_final-handoff.md)与[最终候选快照](../../../../../ans-full-trial-2026-10-19-bqf0vjof/角色卡/scheduler/docs/handoff/2026-10-19_final-candidate.json)。这些是原作者的历史实测证据，不是本轮重新执行的结果。
-- [PM 技术设计 D1](../../../项目管理/docs/design/2026-10-20_design_workflow-fixes.md)、[任务工具 owner 评估及两项语义修订](../../../任务工具/docs/fix/2026-10-20_fix_workflow-gaps.md)、[规范 owner 原评估](../../../技能规范/docs/fix/2026-10-20_fix_workflow-gaps.md)。本标准采用 D1 的同源预检、完整登记、环境 v2、隔离复制 B 和两个文档节点，并明确吸收工具 owner 的 v2 禁止回退、既有状态机／报告门禁两项限制。
+- [PM 技术设计 D1](../../../../docs/design/2026-10-20_design_workflow-fixes.md)、[任务工具 owner 评估及两项语义修订](../../../任务工具/docs/fix/2026-10-20_fix_workflow-gaps.md)、[规范 owner 原评估](../../../技能规范/docs/fix/2026-10-20_fix_workflow-gaps.md)。本标准采用 D1 的同源预检、完整登记、环境 v2、隔离复制 B 和两个文档节点，并明确吸收工具 owner 的 v2 禁止回退、既有状态机／报告门禁两项限制。
 - [固定测试验证设计 QA-T1-draft-1](../../../测试/docs/design/2026-10-20_design_workflow-fixes-validation.md)：本次实读139行，T01–T11、两条源回归命令、六条库存回归命令、两节点真实流程及 Q1–Q4 与本标准一致。Q1复制／执行双基线、Q2本轮根内批准输入、Q3根外保全与根内manifest证明界限、Q4报告先固定后正式检查，均已写入 WF-05。
 
 以上按原文版本与明确修订单向引用，不建立文档互相嵌入对方摘要的循环。批准／执行时由统筹一次固定实际呈现版本及精确根内输入摘要；本标准不要求 PM 为更新引用再反复重写 D1。

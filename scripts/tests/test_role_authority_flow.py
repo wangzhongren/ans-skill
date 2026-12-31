@@ -164,6 +164,11 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
                 'independentTests': [{'nodeId': 't', 'covers': [n['nodeId'] for n in self.plan['nodes'] if n['nodeId'] != 't']}]}
 
     def approve(self):
+        if not self.snapshot()['whiteboardCurrent']:
+            board = self.cli('whiteboard', dict(schedulerToken=self.scheduler,
+                problem='Fixture needs independent checks', solution='Implement the stages and test them'))
+            self.cli('record-briefing', dict(schedulerToken=self.scheduler, planRevision=board['planRevision'],
+                whiteboardSha256=board['whiteboardSha256'], reference='Isolated QA walkthrough fixture'))
         return self.cli('accept-plan', self.approval_request())
 
     def dispatch(self, node='a', **extra):

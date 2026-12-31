@@ -24,7 +24,7 @@ events:
 
 # 用独立凭证派发和验收任务
 
-统筹可把已批准工作直接派发给对应角色，但只能由独立验收决定阶段是否通过。工作者的完成反馈仍是待验收；只有全部必需节点和独立测试节点都具有当前有效通过结论，工具才显示任务完成。2026-10-19 的分权版本已由[固定测试原报告](../../../测试/docs/change/2026-10-19_change_role-authority-split-validation.md)和[独立验收](../../../验收/docs/acceptance/2026-10-19_role-authority-split-result.md)确认；2026-10-20 的[工作流修复](../fix/2026-10-20_fix_workflow-gaps.md)已实施，开发69项通过，仍待本轮固定测试与独立验收。当前命令字段以[任务操作指南](../../../../references/task-operations.md)和 `scripts/task_ops.py` 为准。
+组长先用[白板](../../../../references/whiteboard.md)向客户说明问题与方案，登记当前任务版本的讲解出处。核对授权与独立预检后，组长才能把已批准的工作派发给对应组员。每个节点由独立验收组员判断是否通过。工作者的完成反馈仍是待验收；只有全部必需节点和独立测试节点都具有当前有效通过结论，工具才显示任务完成。2026-10-19 的分权版本已由[固定测试原报告](../../../测试/docs/change/2026-10-19_change_role-authority-split-validation.md)和[独立验收](../../../验收/docs/acceptance/2026-10-19_role-authority-split-result.md)确认；2026-10-20 的[工作流修复](../fix/2026-10-20_fix_workflow-gaps.md)已实施，开发69项通过，仍待本轮固定测试与独立验收。当前命令字段以[任务操作指南](../../../../references/task-operations.md)和 `scripts/task_ops.py` 为准。
 
 ```mermaid
 flowchart TD
@@ -34,8 +34,10 @@ flowchart TD
   correction --> preflight
   allowed -->|是| policy[可信端固定配置及独立验收摘要]
   policy --> init[调度init同源复核并建立v2任务]
-  init --> plan[独立验收accept-plan固定标准和全计划]
-  plan --> dispatch[调度检查授权预约与全部祖先证据后派发]
+  init --> board[组长用白板向客户讲清问题和方案]
+  board --> record[record-briefing登记当前版本的讲解出处]
+  record --> plan[独立验收accept-plan固定标准和全计划]
+  plan --> dispatch[组长核对讲解记录、授权、预约与全部祖先证据后派发]
   dispatch --> ack[对应角色ack确认版本]
   ack --> check[run-check实际执行配置argv]
   check --> report[角色提交complete报告和当前候选]
@@ -81,6 +83,6 @@ status、verify与依赖消费都使用原快照跟踪值重核实际程序路�
 
 | 日期 | 类型 | 状态 | 变化 |
 | --- | --- | --- | --- |
-| 2026-10-19 | 修改 | 独立测试与验收通过 | [独立凭证与验收门禁](../change/2026-10-19_change_task-authority.md)；[批准设计](../../../项目管理/docs/design/2026-10-19_design_role-authority-split.md) |
-| 2026-10-20 | 修复 | 已实施，开发69项通过；待独立验证 | [工作文档与环境有效性修复](../fix/2026-10-20_fix_workflow-gaps.md)；[D1-final-1](../../../项目管理/docs/design/2026-10-20_design_workflow-fixes.md) |
+| 2026-10-19 | 修改 | 独立测试与验收通过 | [独立凭证与验收门禁](../change/2026-10-19_change_task-authority.md)；[批准设计](../../../../docs/design/2026-10-19_design_role-authority-split.md) |
+| 2026-10-20 | 修复 | 已实施，开发69项通过；待独立验证 | [工作文档与环境有效性修复](../fix/2026-10-20_fix_workflow-gaps.md)；[D1-final-1](../../../../docs/design/2026-10-20_design_workflow-fixes.md) |
 | 2026-10-24 | 修改 | 已实施，新增单测通过；待独立测试及验收 | [任务操作指南](../../../../references/task-operations.md)；内置角色技能参考登记与受限 Git 操作 |

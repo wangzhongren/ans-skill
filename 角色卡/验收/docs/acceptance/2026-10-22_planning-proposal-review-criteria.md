@@ -5,7 +5,7 @@
 - 日期：2026-10-22
 - 作者：固定独立【验收 / acceptance】上下文
 - 状态：实施前验收标准；B2 结果未写，尚无验收结论。本文件不是客户确认、不是实施授权、不是验收报告，也不是对任何候选的通过结论。
-- 验收基线：客户在闸门 1 确认的策划方案 P1：[2026-10-22_design_planning-proposal-review.md](../../../策划/docs/design/2026-10-22_design_planning-proposal-review.md)，写本文件时实读 SHA-256 `ae1cdbd74ca4bebafa850db26b307ede5826cdee497f3968c30336be0069dbdd`。
+- 验收基线：客户在闸门 1 确认的策划方案 P1：[2026-10-22_design_planning-proposal-review.md](../../../../docs/planning/2026-10-22_design_planning-proposal-review.md)，写本文件时实读 SHA-256 `ae1cdbd74ca4bebafa850db26b307ede5826cdee497f3968c30336be0069dbdd`。
 - 验收对象：实施后的冻结候选，由 B2 记录候选快照和证据；B1 只写标准，不判断成果。
 
 这份标准回答一件事：**策划方案复核实施后，怎样算做到。** 它只把客户确认的 P1 第 10 节 C1–C10、团队计划第 11.2 节的边界/一致性检查、第 11.4 节的 T3 回归检查写成可核对条目；不自造标准，不增加需求。复核记录、走查样本和沟通材料包都不是验收基线；验收只按客户在闸门 1 确认的 P1 版本判断。
@@ -27,7 +27,7 @@ P1 文件 frontmatter 仍为 `status: draft`，正文第 0、13 节仍写“尚�
 
 | 文件 | SHA-256 | 说明 |
 | --- | --- | --- |
-| `角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review.md`（P1） | `ae1cdbd74ca4bebafa850db26b307ede5826cdee497f3968c30336be0069dbdd` | 客户闸门 1 确认的方案版本；验收标准的唯一来源。 |
+| `docs/planning/2026-10-22_design_planning-proposal-review.md`（P1） | `ae1cdbd74ca4bebafa850db26b307ede5826cdee497f3968c30336be0069dbdd` | 客户闸门 1 确认的方案版本；验收标准的唯一来源。 |
 | `docs/communication/2026-10-22_communication_planning-proposal-review.md` | `a65113e20ec01e2e41dc9d7d863cff61300c25312a6ec69c65ce10a2e87ea04a` | 闸门 0/1/2 记录；确认事实以此为准。 |
 | `docs/scheduling/2026-10-22_planning-proposal-review.md` | `d1b41fcdd526026e7d44b45ac61288f77b890848b9c2078c692a756b92d9c105` | 团队计划；写集、边界变更、检查方法和返工口径的依据。 |
 
@@ -46,14 +46,14 @@ P1 文件 frontmatter 仍为 `status: draft`，正文第 0、13 节仍写“尚�
 
 | 材料 | 性质 | 限制 |
 | --- | --- | --- |
-| D1 走查样本 `角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review-walkthrough.md` | 策划按 P1 派生的小型走查样本 | **不是客户确认对象，不是实施方案，不是验收基线**；不修改 P1 正文，不冒充真实闸门 1 提交。 |
-| D2 复核记录 `角色卡/策划/docs/design/2026-10-22_review_planning-proposal-review-walkthrough.md` | 同一策划角色独立只读上下文的复核记录 | **不是客户确认，不是验收基线，不是任务状态**；只用于追溯复核了什么、结论是什么、作者怎样处置。 |
+| D1 走查样本 `docs/planning/2026-10-22_design_planning-proposal-review-walkthrough.md` | 策划按 P1 派生的小型走查样本 | **不是客户确认对象，不是实施方案，不是验收基线**；不修改 P1 正文，不冒充真实闸门 1 提交。 |
+| D2 复核记录 `docs/planning/2026-10-22_review_planning-proposal-review-walkthrough.md` | 同一策划角色独立只读上下文的复核记录 | **不是客户确认，不是验收基线，不是任务状态**；只用于追溯复核了什么、结论是什么、作者怎样处置。 |
 | D3 沟通材料包 `docs/communication/2026-10-22_communication_planning-proposal-review-walkthrough.md` | 沟通组织的走查材料包 | **不是客户确认**；必须明确标注“走查材料，不是客户确认”。 |
 | 团队计划、闸门 2 记录、任何角色自述或工具成功 | 计划、授权或过程记录 | 都不是客户对 P1 的确认，也不是验收通过。 |
 
 ### 1.5 闸门 1 已选范围说明
 
-闸门 1 确认的推荐默认选项包括：复核者为同一策划角色的独立只读上下文；轻量复核按 P1 第 8.2 节条件；复核记录默认 `docs/planning/YYYY-MM-DD_review_<topic>.md`，本仓库为 `角色卡/策划/docs/design/YYYY-MM-DD_review_<topic>.md`；**O1 选中、O2 不默认启用**；复核缺口或客户豁免记录并在闸门 1 披露；`references/planning-proposal-review.md` 由人事维护；P1 第 9.4 节文档清单为本次实施范围。
+闸门 1 确认的推荐默认选项包括：复核者为同一策划角色的独立只读上下文；轻量复核按 P1 第 8.2 节条件；复核记录默认 `docs/planning/YYYY-MM-DD_review_<topic>.md`，本仓库为 `docs/planning/YYYY-MM-DD_review_<topic>.md`；**O1 选中、O2 不默认启用**；复核缺口或客户豁免记录并在闸门 1 披露；`references/planning-proposal-review.md` 由人事维护；P1 第 9.4 节文档清单为本次实施范围。
 
 因此，C2 的证据核对 `references/planning-proposal-review.md` 是否包含已选 **O1 调研方案轻量复核**（依据闸门 1 推荐默认选项 4 与团队计划第 5.2、9.1 节）。O2 本轮不实现，不作为 C1–C10 的失败条件。
 
@@ -103,10 +103,10 @@ B2 的总体结论只能是 **通过、返工、证据不足**：
 
 | ID | 方案条目/标准 | 需要的证据 | 实际证据路径/哈希（B2 填写） | 候选版本（B2 填写） | 产出角色 | 结果（B2 填写） | 验收判断（B2 填写） |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| C1 | 策划、沟通角色定义写明：方案交沟通后、闸门 1 前，由同一策划角色的独立只读上下文复核；复核意见回作者处置；复核只作建议。核对要点：三段定义均含时机、复核者、回作者处置、只作建议；互链可解析；无相反表述。 | [references/planning-role.md](../../../../references/planning-role.md)、[references/communication-role.md](../../../../references/communication-role.md)、[角色卡/策划/role-card.md](../../../策划/role-card.md) 的相关段落及互链；`git diff HEAD` 显示这些文件实际修改，且未改变五角色模型和闸门顺序。 | 待 B2 填写 | 待 B2 冻结 | 人事 | 待 B2 核对 | 待 B2 判定 |
+| C1 | 策划、沟通角色定义写明：方案交沟通后、闸门 1 前，由同一策划角色的独立只读上下文复核；复核意见回作者处置；复核只作建议。核对要点：三段定义均含时机、复核者、回作者处置、只作建议；互链可解析；无相反表述。 | [references/planning-role.md](../../../../references/planning-role.md)、[references/communication-role.md](../../../../references/communication-role.md)、原策划角色卡（已移除） 的相关段落及互链；`git diff HEAD` 显示这些文件实际修改，且未改变五角色模型和闸门顺序。 | 待 B2 填写 | 待 B2 冻结 | 人事 | 待 B2 核对 | 待 B2 判定 |
 | C2 | 存在可执行的复核规则参考，含 OD-1 至 OD-5、MK-1 至 MK-6、轻量与完整两档、记录模板、三种建议、处置要求；按闸门 1 已选 O1，同一参考还应包含调研方案轻量复核。核对要点：清单编号齐全；轻量模式用 L1–L6；完整/轻量适用条件与升级规则存在；记录模板含版本、模式、清单结果、发现、三种建议、限制和再复核；其他文档链接到该参考，不复制完整清单。 | [references/planning-proposal-review.md](../../../../references/planning-proposal-review.md) 的对应章节与锚点；其他文档链接到它的段落；对“O1 调研方案轻量复核”的实际条款。 | 待 B2 填写 | 待 B2 冻结 | 人事 | 待 B2 核对 | 待 B2 判定 |
 | C3 | 权力矩阵和技能入口明确：复核不是客户闸门、不是第六个内置角色、不是实施授权；五角色模型和闸门顺序不变。核对要点：三份文件均含相应表述；全库检索无相反现行表述；历史日期化记录按原文保留不算现行相反表述。 | [references/authority-matrix.md](../../../../references/authority-matrix.md)、[SKILL.md](../../../../SKILL.md)、[SKILL.zh.md](../../../../SKILL.zh.md) 的相关段落；对“复核”“第六个内置角色”“闸门”“实施授权”等关键表述的全库检索结果。 | 待 B2 填写 | 待 B2 冻结 | 人事、技能规范 | 待 B2 核对 | 待 B2 判定 |
-| C4 | 复核记录有明确位置和命名；本仓库策划边界 MD/YAML 包含复核记录路径且内容一致；方案中有“复核处置”节。核对要点：文档规则写明默认路径和本仓库覆盖路径；`角色卡/策划/boundary.md` 与 `boundary.yaml` 的条目、类型、路径、用途一致；D1 样本的“复核处置”节逐项列发现编号、处置、理由和改动位置/版本。 | [references/documentation.md](../../../../references/documentation.md)、[角色卡/策划/boundary.md](../../../策划/boundary.md)、[角色卡/策划/boundary.yaml](../../../策划/boundary.yaml)、D1 样本的“复核处置”节。 | 待 B2 填写 | 待 B2 冻结 | 技能规范、人事、策划 | 待 B2 核对 | 待 B2 判定 |
+| C4 | 复核记录有明确位置和命名；本仓库策划边界 MD/YAML 包含复核记录路径且内容一致；方案中有“复核处置”节。核对要点：文档规则写明默认路径和本仓库覆盖路径；`原策划边界说明` 与 `boundary.yaml` 的条目、类型、路径、用途一致；D1 样本的“复核处置”节逐项列发现编号、处置、理由和改动位置/版本。 | [references/documentation.md](../../../../references/documentation.md)、原策划边界说明（已移除）、原策划边界 YAML（已移除）、D1 样本的“复核处置”节。 | 待 B2 填写 | 待 B2 冻结 | 技能规范、人事、策划 | 待 B2 核对 | 待 B2 判定 |
 | C5 | 实现提案审核与策划方案复核能按对象、时机、审核者、记录区分，且实现提案审核流程未被改变。核对要点：区分说明和互链存在；`git diff HEAD -- references/proposal-review.md` 只出现区分说明、互链和必要衔接，不改变原有对象、时机、审核者、结论或流程步骤。 | [references/proposal-review.md](../../../../references/proposal-review.md) 的区分说明与互链；`git diff HEAD -- references/proposal-review.md`；A3 回链到 `proposal-review.md` 的段落。 | 待 B2 填写 | 待 B2 冻结 | 技能规范 | 待 B2 核对 | 待 B2 判定 |
 | C6 | 用一个小型真实方案做一次轻量复核走查：产生复核记录、作者处置、闸门 1 材料包含复核记录和未解决意见；全程不改代码。核对要点：D1 明确标注走查样本及“三不是”；D2 按 L1–L6 复核并给三种建议之一；D1 的 W2 有逐项处置；D3 含 D1（W2）、D2、处置摘要、未解决意见、选装状态，并明确“不是客户确认”；`scripts/`、`test/` 无变更。若验收认为 P1 派生样本不足以证明“真实闸门 1 前”的走查，按第 4.3 节记 `insufficient evidence`/待补，不得把样本写成真实客户确认。 | D1、D2、D3；D1 的 W1/W2 版本；D2 的 L1–L6、发现、结论和版本链接；D3 的材料清单和“不是客户确认”标注；`git diff HEAD -- scripts/ test/` 为空。 | 待 B2 填写 | 待 B2 冻结 | 策划、沟通 | 待 B2 核对 | 待 B2 判定 |
 | C7 | 用一次实质修订走查再复核：只复核受影响部分，复核记录更新版本和结论；未变化的版本不重复复核。核对要点：D1 保留 W1/W2/W3 版本对照；W3 的实质修订触及复核关注点（如补失败分支或改完成标准）；D2 有再复核章节，写明版本、范围、受影响发现更新和结论；未变化部分未重复复核。 | D1 的 W1/W2/W3 版本对照；D2 的再复核章节与结论；D3 对 W3/再复核的引用（如有）。 | 待 B2 填写 | 待 B2 冻结 | 策划 | 待 B2 核对 | 待 B2 判定 |
@@ -122,8 +122,8 @@ B2 的总体结论只能是 **通过、返工、证据不足**：
 
 | 证据 | 路径 | 必须包含 | 明确不是 |
 | --- | --- | --- | --- |
-| D1 走查样本 | `角色卡/策划/docs/design/2026-10-22_design_planning-proposal-review-walkthrough.md` | 文件头明确标注“走查样本，不是客户确认对象，不是实施方案，不是验收基线”；从 P1 抽取的小型、可独立核对的方案内容（不复制整份 P1）；W1/W2/W3 版本对照；W1 声明轻量复核适用条件；W2 的“复核处置”节逐项写发现编号、采纳/部分采纳/不采纳、理由、改动位置/版本；W3 的实质修订触及复核关注点；全程不改代码。 | 不是客户确认；不是实施方案；不是验收基线。 |
-| D2 复核记录 | `角色卡/策划/docs/design/2026-10-22_review_planning-proposal-review-walkthrough.md` | 被复核方案的路径、版本标识和日期（能取到哈希时记录哈希）；复核模式（轻量/完整）及依据；同一策划角色独立只读上下文的说明；闸门 0 记录链接；L1–L6 逐项结果；发现清单（编号、类别、严重度、位置、问题、依据、建议）；三种建议之一；未检查事项、限制、未解决意见；再复核章节（版本、范围、受影响发现更新、结论）。 | 不是客户确认；不是验收基线；不是任务状态。 |
+| D1 走查样本 | `docs/planning/2026-10-22_design_planning-proposal-review-walkthrough.md` | 文件头明确标注“走查样本，不是客户确认对象，不是实施方案，不是验收基线”；从 P1 抽取的小型、可独立核对的方案内容（不复制整份 P1）；W1/W2/W3 版本对照；W1 声明轻量复核适用条件；W2 的“复核处置”节逐项写发现编号、采纳/部分采纳/不采纳、理由、改动位置/版本；W3 的实质修订触及复核关注点；全程不改代码。 | 不是客户确认；不是实施方案；不是验收基线。 |
+| D2 复核记录 | `docs/planning/2026-10-22_review_planning-proposal-review-walkthrough.md` | 被复核方案的路径、版本标识和日期（能取到哈希时记录哈希）；复核模式（轻量/完整）及依据；同一策划角色独立只读上下文的说明；闸门 0 记录链接；L1–L6 逐项结果；发现清单（编号、类别、严重度、位置、问题、依据、建议）；三种建议之一；未检查事项、限制、未解决意见；再复核章节（版本、范围、受影响发现更新、结论）。 | 不是客户确认；不是验收基线；不是任务状态。 |
 | D3 沟通材料包 | `docs/communication/2026-10-22_communication_planning-proposal-review-walkthrough.md` | D1（W2/W3）、D2、处置摘要、未解决意见、选装及确认状态；明确标注“走查材料，不是客户确认”；复核缺口披露样本（C8）；同对象/同版本/同范围复用说明（C9）。 | 不是客户确认；不是真实闸门 1 提交包（是走查材料包）；不是验收基线。 |
 
 ### 4.2 版本链与核对方法
@@ -145,13 +145,13 @@ B2 的总体结论只能是 **通过、返工、证据不足**：
 | ID | 检查项/标准 | 需要的证据 | 实际证据路径/哈希（B2 填写） | 候选版本（B2 填写） | 产出角色 | 结果（B2 填写） | 验收判断（B2 填写） |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B-01 | **改动范围**：实际变更/新增文件与团队计划第 2 节覆盖图一致，无计划外文件；`scripts/`、`test/`、`dashboard/`、`site/`、构建配置无变更。团队计划文件本身是调度记录，不是被验收的实施交付；验收说明其存在即可，不把它计入 C1–C10 的产品证据。 | `git status --porcelain -uall`；`git diff --name-status HEAD`；未跟踪文件清单；与团队计划第 2.1 节 A1–A14、S1–S4、D1–D4、E1 的逐项对照；`git diff HEAD -- scripts/ test/ dashboard/ site/` 和构建配置为空。 | 待 B2 填写 | 待 B2 冻结 | 验收核对；各实施角色交付 | 待 B2 核对 | 待 B2 判定 |
-| B-02 | **唯一所有者**：所有变更/新增文件在边界更新后恰好一个 Section 1 所有者；A3、B1、B2 已进入对应边界与 YAML；无目录级扩权。 | 解析 `角色卡/governance-boundary.md`/`.yaml`、`角色卡/策划/boundary.md`/`.yaml`、`角色卡/验收/boundary.md`/`.yaml` 及其他相关 `boundary.md` Section 1；逐个匹配变更/新增文件；检查 A3 在治理边界、B1/B2 在验收边界、策划设计目录用途扩展。 | 待 B2 填写 | 待 B2 冻结 | 人事（边界）；验收（核对） | 待 B2 核对 | 待 B2 判定 |
-| B-03 | **MD/YAML 一致**：`角色卡/governance-boundary.md`/`.yaml`、`角色卡/策划/boundary.md`/`.yaml`、`角色卡/验收/boundary.md`/`.yaml` 三对的条目集合、类型、路径（以及策划边界的用途说明）一致。 | 三对文件的逐项解析和比对结果；A3、B1、B2 的精确路径；策划设计目录用途说明的前后对照。 | 待 B2 填写 | 待 B2 冻结 | 人事（同步）；验收（比对） | 待 B2 核对 | 待 B2 判定 |
+| B-02 | **唯一所有者**：所有变更/新增文件在边界更新后恰好一个 Section 1 所有者；A3、B1、B2 已进入对应边界与 YAML；无目录级扩权。 | 解析 `角色卡/governance-boundary.md`/`.yaml`、`原策划边界说明`/`.yaml`、`角色卡/验收/boundary.md`/`.yaml` 及其他相关 `boundary.md` Section 1；逐个匹配变更/新增文件；检查 A3 在治理边界、B1/B2 在验收边界、策划设计目录用途扩展。 | 待 B2 填写 | 待 B2 冻结 | 人事（边界）；验收（核对） | 待 B2 核对 | 待 B2 判定 |
+| B-03 | **MD/YAML 一致**：`角色卡/governance-boundary.md`/`.yaml`、`原策划边界说明`/`.yaml`、`角色卡/验收/boundary.md`/`.yaml` 三对的条目集合、类型、路径（以及策划边界的用途说明）一致。 | 三对文件的逐项解析和比对结果；A3、B1、B2 的精确路径；策划设计目录用途说明的前后对照。 | 待 B2 填写 | 待 B2 冻结 | 人事（同步）；验收（比对） | 待 B2 核对 | 待 B2 判定 |
 | B-04 | **单一来源**：OD-1 至 OD-5、MK-1 至 MK-6、L1 至 L6、记录模板、三种建议、处置和复用规则只在 `references/planning-proposal-review.md` 定义；其他文档只做摘要和链接，没有复制完整清单或完整决策表。 | 对变更/相关文档检索 OD/MK/L 编号和“复核清单”“决策表”等关键词；A3 的章节结构；`references/planning-role.md`、`references/communication-role.md`、`references/authority-matrix.md`、`references/documentation.md`、`SKILL.md`、`SKILL.zh.md` 是否只摘要/链接。 | 待 B2 填写 | 待 B2 冻结 | 人事、技能规范（文档）；验收（核对） | 待 B2 核对 | 待 B2 判定 |
-| B-05 | **措辞一致**：所有相关文档一致写明“复核不是闸门、不是第六个角色、不是实施授权、不是验收基线；闸门顺序不变；实现提案审核不变；所有实施方案和调研方案仍由策划写”。 | 在变更/相关文档中检索上述关键表述；检查 `references/authority-matrix.md`、`SKILL.md`、`SKILL.zh.md`、`references/planning-role.md`、`references/communication-role.md`、`角色卡/策划/role-card.md`、A3、`references/documentation.md`、`references/proposal-review.md` 的适用段落；确认无相反现行表述。 | 待 B2 填写 | 待 B2 冻结 | 人事、技能规范（文档）；验收（核对） | 待 B2 核对 | 待 B2 判定 |
+| B-05 | **措辞一致**：所有相关文档一致写明“复核不是闸门、不是第六个角色、不是实施授权、不是验收基线；闸门顺序不变；实现提案审核不变；所有实施方案和调研方案仍由策划写”。 | 在变更/相关文档中检索上述关键表述；检查 `references/authority-matrix.md`、`SKILL.md`、`SKILL.zh.md`、`references/planning-role.md`、`references/communication-role.md`、`原策划角色卡`、A3、`references/documentation.md`、`references/proposal-review.md` 的适用段落；确认无相反现行表述。 | 待 B2 填写 | 待 B2 冻结 | 人事、技能规范（文档）；验收（核对） | 待 B2 核对 | 待 B2 判定 |
 | B-06 | **链接/锚点**：变更文档中的本地链接和锚点可解析；新增参考文件的锚点可被引用。 | 对变更 `.md` 解析 Markdown 行内链接、相对路径和锚点；检查 A3 被引用锚点的存在；`site` 根绝对路径按部署路由处理；排除 fenced code block 示例、`doc/` legacy 和已知模板占位符。 | 待 B2 填写 | 待 B2 冻结 | 验收（检查）；文档所有者（修复） | 待 B2 核对 | 待 B2 判定 |
 | B-07 | **空白/格式**：`git diff --check HEAD` 退出码 0。 | 命令输出（含退出码）；如有错误，列出文件、行和错误类型。 | 待 B2 填写 | 待 B2 冻结 | 验收 | 待 B2 核对 | 待 B2 判定 |
-| B-08 | **记录一致**：`references/governance-changelog.md`、`角色卡/策划/changelog.md`、`角色卡/验收/changelog.md` 与实际 diff 一致；不把未发生的修改写成已发生，不补造历史授权。 | 三份 changelog 与 `git diff HEAD` 的逐条对照；新增条目涉及的文件、日期、事实和依据；历史条目是否保留原样（纠正需有明确记录）。 | 待 B2 填写 | 待 B2 冻结 | 人事（记录）；验收（核对） | 待 B2 核对 | 待 B2 判定 |
+| B-08 | **记录一致**：`references/governance-changelog.md`、`docs/history/planning.md#变更记录`、`角色卡/验收/changelog.md` 与实际 diff 一致；不把未发生的修改写成已发生，不补造历史授权。 | 三份 changelog 与 `git diff HEAD` 的逐条对照；新增条目涉及的文件、日期、事实和依据；历史条目是否保留原样（纠正需有明确记录）。 | 待 B2 填写 | 待 B2 冻结 | 人事（记录）；验收（核对） | 待 B2 核对 | 待 B2 判定 |
 | B-09 | **候选快照**：B2 写报告前记录 `git status --porcelain -uall \| sort` 与关键文件 SHA-256；报告只对冻结候选负责。 | 快照输出；关键文件哈希清单；B2 引用的候选标识；写 B2 前的时间点/状态；后续如有变化，受影响证据失效的说明。 | 待 B2 填写 | 待 B2 冻结 | 验收（记录）；统筹（冻结） | 待 B2 核对 | 待 B2 判定 |
 
 **边界匹配方法说明：** 按各 `boundary.md` Section 1 解析条目，逐个匹配变更/新增文件。本仓库以 `角色卡/governance-boundary.md`/`.yaml` 的本地覆盖为生效依据；如果某个文件同时出现在通用内置边界和本地治理边界，按既有本地覆盖口径解释为单一适用所有者，不把它当作实际双重授权；但同一条边界内重复列出同一路径、或目录级授权覆盖他人精确路径，仍按违反“唯一所有者”处理。
@@ -179,7 +179,7 @@ B2 的总体结论只能是 **通过、返工、证据不足**：
 
 | 所有者 | 应补证据 | 对应标准 |
 | --- | --- | --- |
-| 人事 | A1–A14 的实际文件/差异：`references/planning-role.md`、`references/communication-role.md`、`references/planning-proposal-review.md`、`references/authority-matrix.md`、`references/governance-changelog.md`、`角色卡/策划/role-card.md`、`角色卡/策划/boundary.md`/`.yaml`、`角色卡/策划/changelog.md`、`角色卡/governance-boundary.md`/`.yaml`、`角色卡/验收/boundary.md`/`.yaml`、`角色卡/验收/changelog.md` | C1–C5、B-02、B-03、B-08 |
+| 人事 | A1–A14 的实际文件/差异：`references/planning-role.md`、`references/communication-role.md`、`references/planning-proposal-review.md`、`references/authority-matrix.md`、`references/governance-changelog.md`、`原策划角色卡`、`原策划边界说明`/`.yaml`、`docs/history/planning.md#变更记录`、`角色卡/governance-boundary.md`/`.yaml`、`角色卡/验收/boundary.md`/`.yaml`、`角色卡/验收/changelog.md` | C1–C5、B-02、B-03、B-08 |
 | 技能规范 | S1–S4 的实际文件/差异：`references/documentation.md`、`references/proposal-review.md`、`SKILL.md`、`SKILL.zh.md` | C3–C5、B-04、B-05 |
 | 策划 | D1 走查样本（W1/W2/W3）与 D2 复核记录 | C4、C6、C7 |
 | 沟通 | D3 走查材料包；D4 闸门 2 记录；如发生真实复核缺口，真实缺口记录 | C6、C8、C9 |

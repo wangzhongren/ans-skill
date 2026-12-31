@@ -6,7 +6,7 @@
 
 - 2026-10-19：按用户后续决定，移除技能规范卡片的组长/组员身份与默认组内调度；`group` 仅作分类，规范角色仍只维护产品规则。角色模板和旧组内协作指南的产品更新由技能规范角色维护。Doc: [role-card.md](role-card.md)、[boundary.md](boundary.md)、[boundary.yaml](boundary.yaml)。
 
-- 2026-10-19：依据用户确认的角色职责拆分和已确认方案，明确本角色只维护用户可读规则、模板和产品流程；团队建卡归 ANS Governance（现人事），全局派发归统筹调度，CLI 开发、独立测试和最终验收分别归其所有者。本角色组长职责限于技能维护组。Doc: [role-card.md](role-card.md)、[角色职责拆分方案](../项目管理/docs/design/2026-10-19_design_role-authority-split.md)。
+- 2026-10-19：依据用户确认的角色职责拆分和已确认方案，明确本角色只维护用户可读规则、模板和产品流程；团队建卡归 ANS Governance（现人事），全局派发归统筹调度，CLI 开发、独立测试和最终验收分别归其所有者。本角色组长职责限于技能维护组。Doc: [role-card.md](role-card.md)、[角色职责拆分方案](../../docs/design/2026-10-19_design_role-authority-split.md)。
 
 - 2026-10-19：依据用户确认拆分团队组建（现人事）、统筹调度与独立验收职责，并保留项目管理的架构/公共代码职责及测试、组长的既有业务职责；为后续技能规范工作增加八份参考文档及本轮功能/变更文档的精确白名单。仅做边界准备，未授权程序测试目录。Doc: [boundary.md](boundary.md)、[boundary.yaml](boundary.yaml)。
 
@@ -17,7 +17,7 @@
 - 2026-10-14：按客户确认的扁平角色分组方案，角色卡增加“组别：技能维护组”，添加组别功能及修改记录的单文件白名单。组别不授予权限；本轮技能规则维护仍限现有产品白名单。Doc: [role-card.md](role-card.md)、[boundary.md](boundary.md)。
 
 - 2026-10-10：移除角色卡导航中的本轮交付进度，保留稳定的功能导航与当前说明链接。Doc: [role-card.md](role-card.md)。
-- 2026-10-10：本角色卡已接入[项目法案指南](../../references/project-rules.md)、[角色 memo 指南](../../references/role-memo.md)、共同的[项目工程法案](../项目管理/docs/project-rules.md)、本角色 memo 和[本地治理覆盖](../governance-boundary.md)；链接现有功能导航及功能说明。授权仍限本轮，不构成永久自动派发。Doc: [role-card.md](role-card.md)。
+- 2026-10-10：本角色卡已接入[项目法案指南](../../references/project-rules.md)、[角色 memo 指南](../../references/role-memo.md)、共同的[项目工程法案](../../docs/history/project-rules-v4.md)、本角色 memo 和[本地治理覆盖](../governance-boundary.md)；链接现有功能导航及功能说明。授权仍限本轮，不构成永久自动派发。Doc: [role-card.md](role-card.md)。
 - 2026-10-10：将“项目法案与角色备忘录支持”记录为本角色负责的 ANS 技能产品功能；该记录作成时功能说明待建，后续已建立，见[当前功能说明](docs/feature/project-rules-memo.md)。Doc: [role-card.md](role-card.md)。
 
 - 2026-10-10：创建本角色卡、边界与变更记录；授权依据为用户明确委派实施已确认方案并限定本轮角色范围。该授权不是永久自动派发授权。记录依据：[role-card.md](role-card.md) 与 [边界](boundary.md)。
@@ -63,8 +63,12 @@ Doc: [boundary.md](boundary.md)、[boundary.yaml](boundary.yaml)。
 
 ## 2026-11-03 — 四类工作与修复窄快速通道的共享入口、流程参考与文档规则
 
-依据客户选定并指示直接实施的 P1 方案 `角色卡/策划/docs/design/2026-11-03_design_four-work-types.md`（912 行，SHA-256 `1ab5e0593f0c92e5389deefdcea7c2c324cd3de44fec387c0e945a2634f3daab`）、客户选择记录 `docs/communication/2026-11-03_communication_four-work-types.md` 和统筹计划 `docs/scheduling/2026-11-03_p1-direct-implementation.md` 第 3.1、3.2 节，本轮技能规范按 S1–S10 实施 P1：`SKILL.md`、`SKILL.zh.md`、`README.md`、`references/workflow.md`（详细规则单一来源）、`references/action-policy.md`、`references/proposal-review.md`、`references/documentation.md`、`site/index.html`、`site/en/index.html` 和 `角色卡/技能规范/memo.md` 为工作区可见的修改；内容一致性由独立复核核对，本记录不作验收结论。本条由 ANS 人事按统筹计划 A21 追加，替代未获路径授权的 S15 变更记录。D1–D3 按 P1 原样保留；闸门 2 未逐项单独确认；四份 `references/documentation-*` 指南仍无 Section 1、`docs/fix`/`docs/change` 仍无目录授权、未创建 `references/work-types.md`。不新增角色、边界或权限；未改代码/测试。Doc: [SKILL.md](../../SKILL.md)、[workflow.md](../../references/workflow.md)、[documentation.md](../../references/documentation.md)。
+依据客户选定并指示直接实施的 P1 方案 `docs/planning/2026-11-03_design_four-work-types.md`（912 行，SHA-256 `1ab5e0593f0c92e5389deefdcea7c2c324cd3de44fec387c0e945a2634f3daab`）、客户选择记录 `docs/communication/2026-11-03_communication_four-work-types.md` 和统筹计划 `docs/scheduling/2026-11-03_p1-direct-implementation.md` 第 3.1、3.2 节，本轮技能规范按 S1–S10 实施 P1：`SKILL.md`、`SKILL.zh.md`、`README.md`、`references/workflow.md`（详细规则单一来源）、`references/action-policy.md`、`references/proposal-review.md`、`references/documentation.md`、`site/index.html`、`site/en/index.html` 和 `角色卡/技能规范/memo.md` 为工作区可见的修改；内容一致性由独立复核核对，本记录不作验收结论。本条由 ANS 人事按统筹计划 A21 追加，替代未获路径授权的 S15 变更记录。D1–D3 按 P1 原样保留；闸门 2 未逐项单独确认；四份 `references/documentation-*` 指南仍无 Section 1、`docs/fix`/`docs/change` 仍无目录授权、未创建 `references/work-types.md`。不新增角色、边界或权限；未改代码/测试。Doc: [SKILL.md](../../SKILL.md)、[workflow.md](../../references/workflow.md)、[documentation.md](../../references/documentation.md)。
 
 ## 2026-11-05 — 取消闸门 2（角色指派确认）的技能规范批次登记
 
 依据客户直接指令记录 `docs/communication/2026-11-05_communication_cancel-gate-2.md`（客户原话：“这个团队计划现在不用我审批了，直接开干”“我的意思就是ANS-skill 闸2”“现在取消”；该记录自述不是闸门确认）和统筹计划 `docs/scheduling/2026-11-05_cancel-gate-2.md` 第 3.1 节（S1–S15），技能规范本轮批次范围覆盖 15 个文件：`SKILL.md`、`SKILL.zh.md`、`README.md`、`references/workflow.md`（详细规则单一来源）、`references/bootstrap-workflow.md`、`references/documentation.md`、`references/proposal-review.md`、`references/action-policy.md`、`references/meeting.md`、`references/coordination.md`、`references/project-context.md`、`references/role-architecture-viewer.md`、`references/dashboard.md`、`site/index.html`、`site/en/index.html`。目标规则：客户确认点改为闸门 0/1 两道；闸门 1 后统筹完成团队计划并直接派发/启动工作角色，沟通记录并通知客户；修复窄快速通道只跳过闸门 1，不再产生角色指派确认对象。本条由 ANS 人事按统筹计划 A15 追加，替代未获路径授权的新建技能规范变更记录（G5）；只登记批次范围与治理事实，实施由技能规范角色完成、独立验收只读复核，本条不表示实施或验收已完成，也不声称验收通过。不修改历史条目；不新增角色、边界或权限；未改代码/测试；未伪造闸门确认或实施授权。
+
+## 2026-12-31 组员模块与文件写集
+
+[模块清单](member.json)沿用 `技能规范`，按[功能导航](feature-map.md)划分写集。[边界](boundary.md)及 YAML 副本同步登记[职责与交接说明](functional-description.md)。协作规范与组长职责分开维护。组长职责文件 `references/group-leadership.md` 已移交组长。站点发布声明的维护不含部署权限。

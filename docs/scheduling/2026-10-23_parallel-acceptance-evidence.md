@@ -5,10 +5,10 @@
 - 计划日期：2026-10-23
 - 依据：
   - 闸门 0、F1 方向决定与闸门 1 方案确认：[docs/communication/2026-10-23_communication_parallel-acceptance-evidence.md](../communication/2026-10-23_communication_parallel-acceptance-evidence.md)（截至本计划写盘 SHA-256 `4a796a7d34150e8342303efae878ec22baca33c75901e12a1bd85616814ac6d9`；闸门 1 确认对象为 P2.2 及第 49–59 行列出的推荐默认选项）
-  - 客户确认的策划方案 P2.2：[2026-10-23_design_parallel-acceptance-evidence.md](../../角色卡/策划/docs/design/2026-10-23_design_parallel-acceptance-evidence.md)（SHA-256 `9df07dc0e2e024d8e2412d5a5bb354a655ae0d1bad101db12dc37efefaf2e6f6`）
-  - D2 复核记录（首轮、P2、P2.1 再复核）：[2026-10-23_review_parallel-acceptance-evidence.md](../../角色卡/策划/docs/design/2026-10-23_review_parallel-acceptance-evidence.md)（SHA-256 `2567da9d120d787048678ad77c1c624df76a246e54d02ed0d379e1511a557512`）
+  - 客户确认的策划方案 P2.2：[2026-10-23_design_parallel-acceptance-evidence.md](../planning/2026-10-23_design_parallel-acceptance-evidence.md)（SHA-256 `9df07dc0e2e024d8e2412d5a5bb354a655ae0d1bad101db12dc37efefaf2e6f6`）
+  - D2 复核记录（首轮、P2、P2.1 再复核）：[2026-10-23_review_parallel-acceptance-evidence.md](../planning/2026-10-23_review_parallel-acceptance-evidence.md)（SHA-256 `2567da9d120d787048678ad77c1c624df76a246e54d02ed0d379e1511a557512`）
   - 客户约束：保持五个内置管理角色，不新增第六个角色；保留闸门 0 非目标“不改变三道闸门和权力矩阵”；由沟通启动唯一验收主上下文和全部只读取证子上下文；不修改 `references/authority-matrix.md`
-  - 本角色写权：`角色卡/统筹调度/boundary.md` Section 1 的 `docs/scheduling/` 条件目录
+  - 本角色写权：`原统筹调度边界说明` Section 1 的 `docs/scheduling/` 条件目录
 - 性质：团队计划与闸门 2 角色指派建议；不是实施方案，不是实施授权。本计划只写 `docs/scheduling/`，不改角色卡、边界、`references/`、代码或测试。客户通过闸门 2 并给出明确实施指令后，各所有者才按本计划执行。
 - 候选基线：分支 `feat/parallel-acceptance-evidence`，HEAD `06e8a09739db0365871791576b76300599e3e043`；本计划写盘前 `git -c core.quotepath=false status --porcelain -uall | sort` 只有 3 份未跟踪依据文件（闸门记录、P2.2 方案、D2 复核记录），快照 SHA-256 为 `013cf165e5fa45fce1103e06bab438330fc72309d2febf2fe4d487365c1eda1c`。本计划写盘后该快照增加本文件；实施后的候选冻结由统筹在本计划中另行记录，不由本计划代替。
 
@@ -58,7 +58,7 @@
 | B2 | `角色卡/验收/docs/acceptance/2026-10-23_parallel-acceptance-evidence-result.md` | **当前无所有者（新文件）** | 人事补路径后由验收写 | 新建（本轮独立验收结果） | 唯一 B2；记录取证方式、子上下文、分配、主复核、候选前后核对、冲突/回退和限制 |
 | G1 | `docs/communication/2026-10-23_communication_parallel-acceptance-evidence.md` | 沟通默认写权 `docs/communication/` | 沟通 | 追加闸门 2 确认记录、实施授权记录（如客户给出） | 客户确认以该记录为准 |
 | G2 | `docs/communication/2026-10-23_communication_parallel-acceptance-evidence-walkthrough.md` | 沟通默认写权 `docs/communication/` | 沟通 | 新建（C9 走查材料） | 记录启动者、任务书转交、子上下文数量与编号、回报转交、冲突/部分失败演练、限制；明确不是客户确认 |
-| PL1 | `docs/scheduling/2026-10-23_parallel-acceptance-evidence.md` | 统筹（`角色卡/统筹调度/boundary.md` 的 `docs/scheduling/` 条件目录） | 统筹 | 本计划 + 后续候选冻结/放行记录 | 只写 `docs/scheduling/`；不写实施方案或验收报告 |
+| PL1 | `docs/scheduling/2026-10-23_parallel-acceptance-evidence.md` | 统筹（`原统筹调度边界说明` 的 `docs/scheduling/` 条件目录） | 统筹 | 本计划 + 后续候选冻结/放行记录 | 只写 `docs/scheduling/`；不写实施方案或验收报告 |
 
 ### 2.3 覆盖结论与缺口
 
@@ -551,8 +551,8 @@
 ?? docs/communication/2026-10-23_communication_parallel-acceptance-evidence.md
 ?? docs/scheduling/2026-10-23_parallel-acceptance-evidence.md
 ?? references/acceptance-parallel-evidence.md
-?? 角色卡/策划/docs/design/2026-10-23_design_parallel-acceptance-evidence.md
-?? 角色卡/策划/docs/design/2026-10-23_review_parallel-acceptance-evidence.md
+?? docs/planning/2026-10-23_design_parallel-acceptance-evidence.md
+?? docs/planning/2026-10-23_review_parallel-acceptance-evidence.md
 ?? 角色卡/验收/docs/acceptance/2026-10-23_parallel-acceptance-evidence-criteria.md
 ```
 
@@ -562,8 +562,8 @@
 
 | 文件 | SHA-256 | 说明 |
 | --- | --- | --- |
-| `角色卡/策划/docs/design/2026-10-23_design_parallel-acceptance-evidence.md`（P2.2） | `9df07dc0e2e024d8e2412d5a5bb354a655ae0d1bad101db12dc37efefaf2e6f6` | 客户闸门 1 确认版本；未修改 |
-| `角色卡/策划/docs/design/2026-10-23_review_parallel-acceptance-evidence.md`（D2） | `2567da9d120d787048678ad77c1c624df76a246e54d02ed0d379e1511a557512` | 复核记录；未修改 |
+| `docs/planning/2026-10-23_design_parallel-acceptance-evidence.md`（P2.2） | `9df07dc0e2e024d8e2412d5a5bb354a655ae0d1bad101db12dc37efefaf2e6f6` | 客户闸门 1 确认版本；未修改 |
+| `docs/planning/2026-10-23_review_parallel-acceptance-evidence.md`（D2） | `2567da9d120d787048678ad77c1c624df76a246e54d02ed0d379e1511a557512` | 复核记录；未修改 |
 | `references/acceptance-parallel-evidence.md`（A3） | `295d083de0c3a89eb0070542d3626e7b0474b87e5fd185616c9b3a807e03c27a` | 新建，24,937 bytes，9 节 |
 | `角色卡/验收/docs/acceptance/2026-10-23_parallel-acceptance-evidence-criteria.md`（B1） | `c4146041257469448be69a461e34bab562920d3591347f7ecab496e8c4c1ab6c` | 本轮验收标准 |
 | `SKILL.md`（S1） | `cc8f548f18f385b29a5689e29b67edba0accfd494eac4ca51d925471d6b772b8` | — |
@@ -582,7 +582,7 @@
 | `references/built-in-boundary.md`（A12） | `73c14abe630d5f790e78f791ac72486d135ce0c7847a60ed43e5137762c328cb` | — |
 | `references/built-in-boundary.yaml`（A13） | `729ca07ffef71acc8bde8f3395566bb1d45747a698a28aca0d602a397e72de2a` | — |
 | `角色卡/验收/changelog.md`（A7） | `ffba7a1ee3809bf64de6ae09cc5b40a15bda331b2f1a08dceb50a87f8db5f994` | — |
-| `角色卡/策划/changelog.md` | `b7aed6a48c638949201e5800f4ff8778cbb460808ea149bc9c5259b939394800` | 本轮未修改；记录为对照 |
+| `docs/history/planning.md#变更记录` | `b7aed6a48c638949201e5800f4ff8778cbb460808ea149bc9c5259b939394800` | 本轮未修改；记录为对照 |
 | `references/governance-changelog.md`（A5） | `a5b5ea0c222752f934cf0075d7df6b29e278fe46c87a3d26758f05c4b7215d2e` | — |
 | `docs/scheduling/2026-10-23_parallel-acceptance-evidence.md`（PL1） | `cdc6c2cef3590013b3690fb5bfd7b1b35d71cfa6ad2e7bafb886293d00e89dd3` | **N4 追加前**的团队计划哈希；本节追加后该文件哈希会变化，属调度记录，不影响实现文件 |
 | `docs/communication/2026-10-23_communication_parallel-acceptance-evidence.md`（G1） | `2b7948be76a0d5116d2b5ea4e68cbda203cbfb216d476ad6a6162be503855a81` | 含闸门 0/1/2 与实施授权记录 |

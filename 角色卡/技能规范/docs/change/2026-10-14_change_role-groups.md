@@ -38,4 +38,4 @@ events:
 
 项目管理和测试建卡分别在 `project-role.md`、`test-role.md` 有明确落点，初始化中的新项目和既有项目路径也要求字段。本机制只记录协作标签。组别不是工具授权字段；工具仍按具体 `roleId` 和独立边界运行。
 
-本轮文档一致性与现有逐角色范围检查通过；详见[测试报告](../../../测试/docs/change/2026-10-14_change_role-groups-validation.md)。报告记录文档比对、链接与元数据检查，以及现有 `roles_valid` 按具体角色和 Section 1 检查写入范围的结果。官方 `quick_validate.py` 因缺少 PyYAML 未能运行；Ruby YAML 与文档检查通过。报告没有验证组别相关的程序执行行为或真实 AI 权限服从。当前功能说明见[平级角色组别](../feature/role-groups.md)，确认方案见[项目管理方案](../../../项目管理/docs/design/2026-10-14_design_role-groups.md)。
+本轮文档一致性与现有逐角色范围检查通过；详见[测试报告](../../../测试/docs/change/2026-10-14_change_role-groups-validation.md)。报告记录文档比对、链接与元数据检查，以及现有 `roles_valid` 按具体角色和 Section 1 检查写入范围的结果。官方 `quick_validate.py` 因缺少 PyYAML 未能运行；Ruby YAML 与文档检查通过。报告没有验证组别相关的程序执行行为或真实 AI 权限服从。当前功能说明见[平级角色组别](../feature/role-groups.md)，确认方案见[项目管理方案](../../../../docs/design/2026-10-14_design_role-groups.md)。

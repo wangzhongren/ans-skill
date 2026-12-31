@@ -47,7 +47,7 @@ def validate_flow(source, output, node):
       {'nodeId':'mainloop-repair','roleId':'mainloop','title':'暂停恢复计时修复','stage':'implementation','operation':'repair','writeSet':loop_files,'readSet':reads,'checks':['regression'],'dependsOn':[]},
       {'nodeId':'assembly-check','roleId':'test','title':'真实 Engine 生命周期验收','stage':'integration','operation':'repair','writeSet':['tests/integration-notes.md'],'readSet':reads+loop_files,'checks':['regression'],'dependsOn':[]}]}
     def invoke(command, request):
-        proc=subprocess.run([sys.executable,str(repo/'scripts/task_ops.py'),'--root',str(output),'--task',task,command,'--request','-'], input=json.dumps(request), text=True, capture_output=True)
+        proc=subprocess.run([sys.executable,str(repo/'scripts/task_ops.py'),'--root',str(output),'--task',task,command,'--request','-'], input=json.dumps(request), encoding='utf-8', capture_output=True)
         result=json.loads(proc.stdout)
         if proc.returncode not in {0,3,4}: raise Rejected(result.get('message',proc.stderr))
         return result
@@ -62,6 +62,10 @@ def validate_flow(source, output, node):
             request={'stateRevision':snapshot['stateRevision'],'attemptId':state['attemptId'],'candidate':state['currentCandidate'],'criteriaVersion':criteria['version'],'criteriaSha256':criteria['sha256'],'verdict':'pass','summary':'独立验收阶段条件与当前真实检查','criteriaResults':[{'criterionId':'C1','verdict':'pass','evidence':[{'kind':'report','reportId':state.get('latestReport',{}).get('reportId')}]}],**request}
         return invoke(command,request)
     def accept_plan():
+        board=op('whiteboard',dict(schedulerToken=scheduler,problem='Pause loses elapsed time',
+                                   solution='Preserve elapsed time across pause and verify resume'))
+        op('record-briefing',dict(schedulerToken=scheduler,planRevision=board['planRevision'],
+            whiteboardSha256=board['whiteboardSha256'],reference='Isolated regression fixture only'))
         state=op('status')['state']
         return op('accept-plan',{'stateRevision':state['stateRevision'],'planRevision':state['planRevision'],'criteria':{'path':'docs/criteria.md','version':'C1','sha256':file_hash(output,'docs/criteria.md'),'criterionIds':['C1']},'customerApproval':{'source':'explicit isolated regression replay','reference':'fixture, not real project authorization'},'requiredNodes':['mainloop-repair','assembly-check'],'independentTests':[{'nodeId':'assembly-check','covers':['mainloop-repair']}]})
     accept_plan()

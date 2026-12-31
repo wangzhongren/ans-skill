@@ -1,0 +1,87 @@
+{
+  "roleId": "测试",
+  "roleName": "测试角色",
+  "group": "项目协作组",
+  "description": "独立验证任务命令、角色权限和跨组员工作流程，向组长与验收组员提交可复核的测试事实。",
+  "modules": [
+    {
+      "moduleId": "cli",
+      "moduleName": "任务 CLI 集成验证",
+      "flowId": "FLOW-CLI",
+      "description": "用集成场景验证任务命令的授权、执行、返工和复验行为。",
+      "flow": [
+        "准备隔离项目",
+        "执行命令",
+        "核对状态和证据"
+      ],
+      "writeSet": [
+        "scripts/tests/test_role_authority_flow.py"
+      ],
+      "features": [
+        {
+          "featureId": "authorization",
+          "featureName": "验证角色授权与派发",
+          "flowId": "FLOW-CLI-AUTHORIZATION",
+          "description": "覆盖配置、凭证与版本校验，确认越权指派会被拒绝。",
+          "flow": [
+            "准备角色和凭证",
+            "提交指派",
+            "检查放行与拒绝"
+          ]
+        },
+        {
+          "featureId": "lifecycle",
+          "featureName": "验证执行、报告和复验",
+          "flowId": "FLOW-CLI-LIFECYCLE",
+          "description": "核对任务执行、报告、依赖放行和返工时旧证据失效的行为。",
+          "flow": [
+            "执行依赖节点",
+            "提交报告并触发返工",
+            "检查复验状态"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "regression",
+      "moduleName": "回归计划与结果记录",
+      "flowId": "FLOW-REGRESSION",
+      "description": "根据变更风险选择回归场景，记录可复现结果和未覆盖范围。",
+      "flow": [
+        "界定影响范围",
+        "执行回归",
+        "交付验证记录"
+      ],
+      "writeSet": [
+        "角色卡/测试/docs/validation/regression.md",
+        "角色卡/测试/feature-map.md",
+        "角色卡/测试/functional-description.md",
+        "角色卡/测试/memo.md"
+      ],
+      "features": [
+        {
+          "featureId": "coverage",
+          "featureName": "选择回归场景",
+          "flowId": "FLOW-REGRESSION-COVERAGE",
+          "description": "从用户行为、模块交接和风险中选出正常路径与应拒绝的操作。",
+          "flow": [
+            "分析变更",
+            "识别风险",
+            "列出回归场景"
+          ]
+        },
+        {
+          "featureId": "results",
+          "featureName": "记录复现与未测范围",
+          "flowId": "FLOW-REGRESSION-RESULTS",
+          "description": "关联候选版本、命令、实际结果和阻塞原因，供验收组员复核。",
+          "flow": [
+            "绑定候选版本",
+            "记录执行结果",
+            "标明阻塞与未测项"
+          ]
+        }
+      ]
+    }
+  ]
+}

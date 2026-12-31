@@ -5,9 +5,9 @@
 - 日期：2026-10-23
 - 作者：验收角色标准上下文（由沟通启动；按团队计划 N3 只写 B1；不担任 N5 最终判断）
 - 状态：实施前验收标准；B2 结果未写，尚无验收结论。本文件不是客户确认、不是实施授权、不是验收报告，也不是对任何候选的通过结论。
-- 验收基线：客户在闸门 1 确认的策划方案 P2.2：[2026-10-23_design_parallel-acceptance-evidence.md](../../../策划/docs/design/2026-10-23_design_parallel-acceptance-evidence.md)，写本文件时实读 SHA-256 `9df07dc0e2e024d8e2412d5a5bb354a655ae0d1bad101db12dc37efefaf2e6f6`。
+- 验收基线：客户在闸门 1 确认的策划方案 P2.2：[2026-10-23_design_parallel-acceptance-evidence.md](../../../../docs/planning/2026-10-23_design_parallel-acceptance-evidence.md)，写本文件时实读 SHA-256 `9df07dc0e2e024d8e2412d5a5bb354a655ae0d1bad101db12dc37efefaf2e6f6`。
 - 验收对象：实施后的冻结候选（N1b、N2、N3 及后续工作区）；B2 记录候选快照和证据，B1 只写标准，不判断成果。
-- 关联依据：[闸门 0/F1/闸门 1/闸门 2 与实施授权沟通记录](../../../../docs/communication/2026-10-23_communication_parallel-acceptance-evidence.md)（写本文件时 SHA-256 `8644b210a84c1b89c3d4c421d008a3cfa99e61f7bd0f7fc86d9dd44424fc5362`）、[团队计划](../../../../docs/scheduling/2026-10-23_parallel-acceptance-evidence.md)（写本文件时 SHA-256 `28213a1ff52c8bdcd1056adfe78cd07c84541141fd9028a6defc928a2cb3eb17`）、[D2 复核记录](../../../策划/docs/design/2026-10-23_review_parallel-acceptance-evidence.md)（SHA-256 `2567da9d120d787048678ad77c1c624df76a246e54d02ed0d379e1511a557512`，只作背景，不是验收基线）。
+- 关联依据：[闸门 0/F1/闸门 1/闸门 2 与实施授权沟通记录](../../../../docs/communication/2026-10-23_communication_parallel-acceptance-evidence.md)（写本文件时 SHA-256 `8644b210a84c1b89c3d4c421d008a3cfa99e61f7bd0f7fc86d9dd44424fc5362`）、[团队计划](../../../../docs/scheduling/2026-10-23_parallel-acceptance-evidence.md)（写本文件时 SHA-256 `28213a1ff52c8bdcd1056adfe78cd07c84541141fd9028a6defc928a2cb3eb17`）、[D2 复核记录](../../../../docs/planning/2026-10-23_review_parallel-acceptance-evidence.md)（SHA-256 `2567da9d120d787048678ad77c1c624df76a246e54d02ed0d379e1511a557512`，只作背景，不是验收基线）。
 
 这份标准回答一件事：**验收并行取证实施后，怎样算做到。** 它只把客户确认的 P2.2 第 12 节 C1–C13 和团队计划第 11.1 节 B-01–B-09 写成可核对条目；不自造标准，不增加需求。复核记录、子上下文回报、走查材料都不是验收基线；验收只按客户在闸门 1 确认的 P2.2 版本判断。
 
@@ -31,10 +31,10 @@ P2.2 文件 frontmatter 仍为 `status: draft`，正文仍写“尚未经闸门 
 
 | 文件 | SHA-256 | 说明 |
 | --- | --- | --- |
-| `角色卡/策划/docs/design/2026-10-23_design_parallel-acceptance-evidence.md`（P2.2） | `9df07dc0e2e024d8e2412d5a5bb354a655ae0d1bad101db12dc37efefaf2e6f6` | 客户闸门 1 确认的方案版本；验收标准的唯一来源。 |
+| `docs/planning/2026-10-23_design_parallel-acceptance-evidence.md`（P2.2） | `9df07dc0e2e024d8e2412d5a5bb354a655ae0d1bad101db12dc37efefaf2e6f6` | 客户闸门 1 确认的方案版本；验收标准的唯一来源。 |
 | `docs/communication/2026-10-23_communication_parallel-acceptance-evidence.md` | `8644b210a84c1b89c3d4c421d008a3cfa99e61f7bd0f7fc86d9dd44424fc5362` | 闸门 0、F1、闸门 1、闸门 2 与实施授权记录；确认事实以此为准。 |
 | `docs/scheduling/2026-10-23_parallel-acceptance-evidence.md` | `28213a1ff52c8bdcd1056adfe78cd07c84541141fd9028a6defc928a2cb3eb17` | 团队计划；写集、边界变更、C9 安排、T3 风险和检查方法的依据。 |
-| `角色卡/策划/docs/design/2026-10-23_review_parallel-acceptance-evidence.md`（D2） | `2567da9d120d787048678ad77c1c624df76a246e54d02ed0d379e1511a557512` | 策划方案复核记录；只用于追溯复核过什么，**不是客户确认、不是验收基线**。 |
+| `docs/planning/2026-10-23_review_parallel-acceptance-evidence.md`（D2） | `2567da9d120d787048678ad77c1c624df76a246e54d02ed0d379e1511a557512` | 策划方案复核记录；只用于追溯复核过什么，**不是客户确认、不是验收基线**。 |
 | `角色卡/验收/boundary.md` / `boundary.yaml` | `08156994f91620e9eb4dd52fe09705db9821993993a421e9ced32984b786e278` / `119083e59d6becbed4f23aa1d2401292954a4a1990269888c1eae61902a10c9d` | N1a 已加入 B1/B2 精确单文件；B1 写盘时生效版本。 |
 | `角色卡/governance-boundary.md` / `.yaml` | `bb6e2d55fb43ebd36da3a97c88c9d89158110976e52b54415d1bdc1c47f19466` / `270c5bf1b08965b71546625589d236bb648a9f45589fb77e851e9a1166313f1f` | N1a 已加入 A3 精确路径；B2 核对 MD/YAML 一致。 |
 | `references/built-in-boundary.md` / `.yaml` | `73c14abe630d5f790e78f791ac72486d135ce0c7847a60ed43e5137762c328cb` / `729ca07ffef71acc8bde8f3395566bb1d45747a698a28aca0d602a397e72de2a` | N1a 已加入 A3 精确路径；团队计划 9.3 的内置边界决定已落地，B2 核对实际条目。 |
@@ -59,7 +59,7 @@ P2.2 文件 frontmatter 仍为 `status: draft`，正文仍写“尚未经闸门 
 
 | 材料 | 性质 | 限制 |
 | --- | --- | --- |
-| D2 复核记录 `角色卡/策划/docs/design/2026-10-23_review_parallel-acceptance-evidence.md` | 同一策划角色独立只读上下文的复核记录 | **不是客户确认，不是验收基线，不是任务状态，不是实施授权**；只用于追溯复核了什么、结论是什么、作者怎样处置。 |
+| D2 复核记录 `docs/planning/2026-10-23_review_parallel-acceptance-evidence.md` | 同一策划角色独立只读上下文的复核记录 | **不是客户确认，不是验收基线，不是任务状态，不是实施授权**；只用于追溯复核了什么、结论是什么、作者怎样处置。 |
 | 取证子上下文回报（E1–E4） | 同一验收角色的只读取证上下文的原始证据回报 | **不是结论，不是第二验收，不是可复用的“权威”**；只有经验收主上下文按同一候选、环境、命令和原始输出复核后才算证据；子上下文自述不构成证据。 |
 | G2 走查材料 `docs/communication/2026-10-23_communication_parallel-acceptance-evidence-walkthrough.md` | 沟通按团队计划写的 C9 走查材料 | **不是客户确认，不是验收基线，不是第二个结论**；唯一结论只在 B2。 |
 | 团队计划、闸门 2 记录、工具成功、实施者自述 | 计划、授权或过程记录 | 都不是客户确认，也不是验收通过；不能代替原始证据和 B2 判断。 |

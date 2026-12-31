@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local authorization-gated task operations; does not spawn agents or sandbox source writes."""
 import argparse
+from contextlib import nullcontext
 import json
 import os
 import platform
@@ -12,6 +13,9 @@ import subprocess
 import sys
 # A standalone preflight must not create bytecode beside a copied tool module.
 sys.dont_write_bytecode = True
+import team
+import whiteboard
+from team import boundary_paths
 from coordination_store import Store, Rejected, atomic, encoded, external_file_hash, file_hash, now, safe, sha
 
 
@@ -47,24 +51,6 @@ def claim_scope(ownership, path, role_id):
                     or path.endswith('/') and existing.startswith(path))
         require(owner == role_id or not overlaps, 'Duplicate or overlapping file owner: '+path)
     ownership[path] = role_id
-
-
-def boundary_paths(root, path):
-    """Read only the existing Markdown Section 1 table whitelist."""
-    paths = set()
-    active = False
-    for line in safe(root, path).read_text(encoding='utf-8').splitlines():
-        if line.lstrip().startswith('#'):
-            is_section = 'section 1' in line.lower() or '第 1 节' in line or '第1节' in line
-            if active and not is_section:
-                break
-            if is_section:
-                active = True
-        if active and line.lstrip().startswith('|'):
-            columns = line.strip().split('|')
-            if len(columns) >= 4:
-                paths.update(re.findall(r'`([^`]+)`', columns[2]))
-    return paths
 
 
 def canonical_scope(root, path, exact=False):
@@ -111,7 +97,7 @@ def role_document(root, definition, key):
 
 
 ROOT_WORK_FILES = {'feature-map.md', 'memo.md', 'functional-description.md', 'api-spec.md'}
-GOVERNANCE_NAMES = {'role-card.md', 'boundary.md', 'boundary.yaml', 'changelog.md'}
+GOVERNANCE_NAMES = team.GOVERNANCE
 
 
 def work_document(path, definition, directory=False):
@@ -158,7 +144,7 @@ def definitions_for(root, config):
         required = definition.get('requiredWorkDocuments')
         require(isinstance(required, list) and all(isinstance(path, str) for path in required), 'Role '+role_id+' requiredWorkDocuments must be exact files')
         registered[role_id] = {**definition, 'root': parent, 'scopes': boundary_paths(root, definition['boundary'])}
-        protected.update([definition['card'], definition['boundary'], str(Path(definition['boundary']).with_suffix('.yaml')), parent+'/changelog.md'])
+        protected.update([definition['card'], definition['boundary'], Path(definition['boundary']).with_suffix('.yaml').as_posix(), parent+'/member.json', parent+'/changelog.md', parent+'/'+team.ARCHIVE])
     required_ids = set(config.get('roles', {})) | {config.get('schedulerRoleId', 'scheduler')}
     authority = config.get('acceptanceAuthority')
     if isinstance(authority, dict):
@@ -188,6 +174,7 @@ def preflight_role(root, config):
     result = {'status': 'rejected', 'permissionsComplete': False, 'roles': [], 'issues': []}
     try:
         require(config.get('schemaVersion') == 1 and isinstance(config.get('roles'), dict), 'Invalid configuration')
+        team.check_identities(config)
         definitions, protected = definitions_for(root, config)
     except (Rejected, OSError, KeyError, TypeError, ValueError) as exc:
         result['issues'].append({'reason': str(exc)})
@@ -205,6 +192,13 @@ def preflight_role(root, config):
             role_result['permissionsComplete'] = not role_result['issues']
             result['roles'].append(role_result)
             continue
+        try:
+            role = {**definition, **config['roles'].get(role_id, {})}
+            member = team.read_member(root, role_id, role, definition['scopes'])
+            if member:
+                role_result.update(roleName=member['roleName'], modules=member['modules'])
+        except (Rejected, OSError, KeyError, TypeError, ValueError) as exc:
+            role_result['issues'].append({'reason': str(exc)})
         for path in sorted(definition['scopes']):
             try:
                 registered_path_valid(root, path, role_id, definitions, protected)
@@ -242,6 +236,7 @@ def preflight_role(root, config):
 
 def roles_valid(root, config):
     require(config.get('schemaVersion') == 1 and isinstance(config.get('roles'), dict), 'Invalid configuration')
+    team.check_identities(config)
     ownership = {}
     definitions = {}
     protected = set()
@@ -255,6 +250,10 @@ def roles_valid(root, config):
             require(file_hash(root, role[key]), 'Missing role '+key)
         require(isinstance(role.get('writeFiles'), list), 'writeFiles must be exact file paths')
         paths = boundary_paths(root, role['boundary'])
+        member = team.read_member(root, role_id, role, paths)
+        if member:
+            for path in team.module_files(member):
+                claim_scope(ownership, path, role_id)
         directories = [path for path in paths if owned_code_directory(path) or definitions and work_document(path, definitions[role_id], directory=True)]
         for directory in directories:
             resolved = safe(root, directory)
@@ -314,6 +313,8 @@ def normalize_plan(root, raw, config, config_path, approved_hash, task):
         for path in node['readSet']: safe(root,path)
         node['roleHashes'] = {k: file_hash(root,role[k]) for k in ['card','boundary']}
         node['revisions'] = {'requirement':plan['requirement']['version'], 'design':plan['design']['version'], 'boundary':node['roleHashes']['boundary']}
+        member = team.read_member(root, node['roleId'], role, boundary_paths(root, role['boundary']))
+        team.bind_node(root, node, role, member)
         node['documentHashes'] = {n:plan[n]['sha256'] for n in ['requirement','design']}
         require(isinstance(node.get('dependsOn', []),list), 'dependsOn must be a node-ID array')
     nodes = {n['nodeId']:n for n in plan['nodes']}; done = set()
@@ -334,7 +335,10 @@ def node_pair(bundle, node_id):
 def current_inputs(root, bundle, planned, config):
     role = config['roles'][planned['roleId']]
     for key, expected in planned['roleHashes'].items():
-        require(file_hash(root,role[key]) == expected, 'Role definition changed; redispatch needs accepted definitions')
+        path = team.member_path(role) if key == 'member' else role[key]
+        require(file_hash(root, path) == expected, 'Role definition changed; redispatch needs accepted definitions')
+    if 'member' not in planned['roleHashes']:
+        require(not safe(root, team.member_path(role)).exists(), 'Member added after planning; replan task')
     for key, expected in planned['documentHashes'].items():
         require(file_hash(root,bundle['plan'][key]['path']) == expected, key+' content changed; revise/reconcile before execution')
 
@@ -367,6 +371,8 @@ def authority_valid(root, config):
     require(isinstance(authority, dict), 'Approved acceptanceAuthority required')
     require(isinstance(authority.get('roleId'), str) and authority['roleId'], 'Acceptance roleId required')
     require(authority['roleId'] != config.get('schedulerRoleId', 'scheduler') and authority['roleId'] not in config['roles'], 'Acceptance role must be independent of scheduler and executors')
+    if authority.get('kind') != 'built-in':
+        require(not team.archived(root, authority['card']), 'Archived acceptance role')
     for key in ['card', 'boundary']:
         path = role_document(root, authority, key)
         digest = sha(path.read_bytes()) if authority.get('kind') == 'built-in' else file_hash(root, authority[key])
@@ -553,6 +559,11 @@ def status(root, bundle):
         result['legacyReadOnly'] = True
         result['legacyAcceptance'] = 'Original workflow; not independent acceptance'
     else:
+        try:
+            whiteboard.require_briefing(root, bundle, plan_snapshot(bundle))
+            result['whiteboardCurrent'] = True
+        except (ValueError, OSError, KeyError, TypeError):
+            result['whiteboardCurrent'] = False
         valid = []
         try:
             config = config_for(root, bundle)
@@ -563,12 +574,12 @@ def status(root, bundle):
                 try:
                     valid_pass(root, bundle, node['nodeId'], config)
                     node['currentAcceptanceValid'] = True
-                except (Rejected, OSError, KeyError, TypeError) as exc:
+                except (ValueError, OSError, KeyError, TypeError) as exc:
                     node['currentAcceptanceValid'] = False
                     node['currentAcceptanceReason'] = str(exc)
                 valid.append(node['currentAcceptanceValid'])
             result['taskComplete'] = bool(valid) and all(valid)
-        except (Rejected, OSError, KeyError, TypeError) as exc:
+        except (ValueError, OSError, KeyError, TypeError) as exc:
             result['currentValidityReason'] = str(exc)
     return {'status': 'ok', 'state': redact(result)}
 
@@ -658,6 +669,13 @@ def git_operation(root, bundle, config, request, store):
 
 
 def operate(root, task, command, request):
+    if command in whiteboard.COMMANDS and task is None:
+        root = Path(root).resolve()
+        require(root.is_dir() and isinstance(request, dict), 'Project root and JSON object required')
+        return whiteboard.generate(root, command, request)
+    if command in team.COMMANDS:
+        require(task is None, 'Team commands do not take --task')
+        return team.operate_team(root, command, request)
     if command == 'preflight-role':
         root = Path(root).resolve()
         require(root.is_dir(), 'Project root missing')
@@ -665,7 +683,9 @@ def operate(root, task, command, request):
         return preflight_role(root, read(root, request.get('configPath', '.ans/project.json')))
     store = Store(root,task); root=store.root
     store.derive = lambda bundle: status(root, bundle)['state']['taskComplete']
-    with store.locked():
+    # A staffing change must not race a new activation between scan and commit.
+    team_lock = Store(root, '_team').locked() if command in {'init', 'dispatch'} and task != '_team' else nullcontext()
+    with team_lock, store.locked():
         if command == 'init':
             require(not store.document.exists(), 'Task already initialized')
             legacy = safe(root, 'docs/scheduling/'+task)
@@ -673,6 +693,8 @@ def operate(root, task, command, request):
             config_path=request.get('configPath','.ans/project.json');config=read(root,config_path)
             plan=normalize_plan(root,request['plan'],config,config_path,request['approvedConfigSha256'],task)
             states=[{'nodeId':n['nodeId'],'roleId':n['roleId'],'status':'pending','attemptId':None,'active':False,'assignedRevisions':n['revisions'],'acknowledgedRevisions':None,'checkEvidence':{},'attemptNumber':0} for n in plan['nodes']]
+            for state, node in zip(states, plan['nodes']):
+                state.update(team.identity(node))
             require(not any(key in request for key in ['coordinatorToken', 'acceptanceToken', 'acceptanceAuthority', 'credentialHash']), 'Init cannot override or mint acceptance credentials; use schedulerToken')
             authority = authority_valid(root, config)
             scheduler_token = request.get('schedulerToken') or secrets.token_urlsafe(32)
@@ -687,12 +709,23 @@ def operate(root, task, command, request):
         if command == 'status':
             return status(root, bundle)
         require(bundle['state'].get('schemaVersion') == 2, 'Legacy task is read-only; initialize a new reviewed v2 task')
-        if command in {'dispatch','revise','recover'}:
+        if command in {'dispatch','revise','recover','record-briefing', *whiteboard.COMMANDS}:
             credential(bundle['state'].get('schedulerCredentialHash'), request.get('schedulerToken'), 'Scheduler credential required')
             store.producer = {'roleId': 'scheduler', 'kind': 'scheduler'}
         if command == 'recover':
             return status(root, bundle)
         config=config_for(root,bundle); roles_valid(root,config)
+        if command in whiteboard.COMMANDS or command == 'record-briefing':
+            for node in bundle['plan']['nodes']:
+                current_inputs(root, bundle, node, config)
+            digest = plan_snapshot(bundle)
+            if command in whiteboard.COMMANDS:
+                content = {k:v for k,v in request.items() if k != 'schedulerToken'}
+                return whiteboard.generate(root, command, content, bundle['plan'], digest)
+            record = whiteboard.receipt(root, bundle['plan'], digest, request)
+            store.producer = {'roleId': config.get('schedulerRoleId', 'scheduler'), 'kind': 'scheduler'}
+            bundle['state']['whiteboardBriefing'] = record
+            return store.commit(bundle, 'whiteboard-briefed', 'Customer walkthrough recorded: '+record['reference'])
         node_id=request.get('nodeId')
         if command == 'git':
             return git_operation(root, bundle, config, request, store)
@@ -806,6 +839,7 @@ def operate(root, task, command, request):
             # Unaffected nodes acknowledge that the new document was reviewed as non-impacting.
             for n in bundle['plan']['nodes']:
                 if n['nodeId'] not in affected and n['documentHashes'][document]==old_digest:n['documentHashes'][document]=digest
+            bundle['state'].pop('whiteboardBriefing', None)
             bundle['state']['revisionReview'] = {'affected': sorted(affected), 'unaffected': sorted(all_ids-affected), 'unaffectedReason': request.get('unaffectedReason')}
             return store.commit(bundle,'design-revised' if document=='design' else 'requirement-change-accepted',request['reason'],extra={'affected':sorted(affected),'unaffectedReason':request.get('unaffectedReason')})
         planned,state=node_pair(bundle,node_id);role=config['roles'][planned['roleId']]
@@ -813,6 +847,7 @@ def operate(root, task, command, request):
             store.producer = producer(planned, state)
         if command == 'dispatch':
             accepted_plan(root, bundle, config)
+            whiteboard.require_briefing(root, bundle, plan_snapshot(bundle))
             current_inputs(root,bundle,planned,config)
             require(not state['active'] and state['status']!='verified','Stage already active or verified')
             capacity=config.get('maxConcurrentWorkers',4)
@@ -820,6 +855,8 @@ def operate(root, task, command, request):
             require(sum(bool(n.get('active')) for n in bundle['state']['nodes'])<capacity,'Worker capacity exhausted')
             if state['status'] in {'failed','blocked'}:require(request.get('retryReason'),'Retry requires a concrete changed condition')
             require(isinstance(request.get('workerId'),str) and request['workerId'],'workerId required')
+            require(request['workerId'].strip().casefold() not in team.leaders(config),
+                    'Leader cannot be assigned as a worker')
             for other in bundle['state']['nodes']:
                 if other.get('active'):
                     require(other['workerId']!=request['workerId'],'Worker is locked to another active stage')
@@ -849,6 +886,7 @@ def operate(root, task, command, request):
             state['assignedRevisions']=dict(planned['revisions']);state['reason']='Awaiting worker revision acknowledgment'
             result=store.commit(bundle,'assigned','Authorized worker assignment',node_id)
             result['assignment']={'taskId':task,'nodeId':node_id,'roleId':planned['roleId'],'attemptId':state['attemptId'],'workerId':state['workerId'],'token':token,'revisions':state['assignedRevisions'],'writeSet':planned['writeSet'],'card':role['card'],'boundary':role['boundary']}
+            result['assignment'].update(team.identity(planned))
             return result
         if command == 'ack':
             authenticate(state,request,False);current_inputs(root,bundle,planned,config)
@@ -913,7 +951,7 @@ def operate(root, task, command, request):
             kind=request.get('kind');require(state.get('acceptance', {}).get('verdict') != 'needs-work' or kind != 'complete', 'Needs-work requires stop and a new authorized attempt');require(kind in {'progress','issue','complete'},'Unknown report kind')
             require(isinstance(request.get('summary'),str) and request['summary'],'Report summary required')
             state['latestReport']={'reportId':report_id,'summary':request['summary'],'revisions':request['revisions'],'candidate':candidate(root,bundle,planned),'kind':kind,'attemptId':state['attemptId']}
-            if kind=='issue':state.update(status='blocked',reason=request['summary'],nextAction={'summary':request['summary'],'responsibleRole':'project'})
+            if kind=='issue':state.update(status='blocked',reason=request['summary'],nextAction={'summary':request['summary'],'responsibleRole':config.get('schedulerRoleId','scheduler')})
             elif kind=='complete':state.update(status='awaiting-verification',reason='Awaiting current evidence verification')
             receipts[report_id]={'digest':digest,'accepted':True,'nodeId':node_id}
             return store.commit(bundle,{'progress':'progress','issue':'issue-reported','complete':'implementation-reported'}[kind],request['summary'],node_id,{'reportId':report_id})
@@ -949,19 +987,29 @@ def operate(root, task, command, request):
 
 
 def main(argv=None):
+    # Keep JSON on pipes consistent with UTF-8 request files, including on Windows.
+    for stream, encoding in ((sys.stdin, 'utf-8-sig'), (sys.stdout, 'utf-8')):
+        if hasattr(stream, 'reconfigure') and not stream.isatty():
+            stream.reconfigure(encoding=encoding)
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,required=True);parser.add_argument('--task')
-    parser.add_argument('command',choices=['init','status','recover','dispatch','ack','run-check','report','stop','revise','accept-plan','verify','preflight-role','git'])
+    parser.add_argument('command',choices=[*team.COMMANDS,*whiteboard.COMMANDS,'record-briefing','init','status','recover','dispatch','ack','run-check','report','stop','revise','accept-plan','verify','preflight-role','git'])
     parser.add_argument('--request',type=Path,help='Request file, or - to read JSON from standard input; keep worker tokens private')
+    parser.add_argument('--check', action='store_true', help='project-map only: print the complete JSON audit without writing HTML')
     args=parser.parse_args(argv)
     try:
-        request=json.loads(sys.stdin.read() if str(args.request) == '-' else args.request.read_text()) if args.request else {}
+        request=json.loads(sys.stdin.read() if str(args.request) == '-' else args.request.read_text(encoding='utf-8-sig')) if args.request else {}
+        if args.check:
+            require(args.command == 'project-map' and isinstance(request, dict), '--check requires project-map')
+            request['check'] = True
         require(args.root.is_dir(),'Project root missing')
-        require(args.command == 'preflight-role' or args.task is not None, '--task required for task commands')
+        require(args.command in (*team.COMMANDS, *whiteboard.COMMANDS, 'preflight-role') or args.task is not None, '--task required for task commands')
         result=operate(args.root,args.task,args.command,request)
         print(json.dumps(result,ensure_ascii=False,indent=2))
-        if result.get('status') == 'rejected':
+        if result.get('status') in {'rejected', 'open-failed'}:
             return 2
+        if result.get('status') == 'audit-failed':
+            return 1
         if result.get('accepted') is False:
             return 3
         if result.get('status') == 'check-failed':

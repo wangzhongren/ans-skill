@@ -1,0 +1,254 @@
+{
+  "roleId": "task-tools",
+  "roleName": "任务工具角色",
+  "group": "项目协作组",
+  "modules": [
+    {
+      "moduleId": "team",
+      "moduleName": "组员管理",
+      "flowId": "FLOW-TEAM",
+      "description": "核定组员职责和模块归属，维护角色资料与可修改文件范围。",
+      "flow": [
+        "确认分工",
+        "校验边界",
+        "更新组员资料"
+      ],
+      "writeSet": [
+        "scripts/team.py",
+        "scripts/personnel.py",
+        "scripts/tests/test_team.py"
+      ],
+      "features": [
+        {
+          "featureId": "recruit",
+          "featureName": "招募具名组员",
+          "flowId": "FLOW-TEAM-RECRUIT",
+          "description": "为新组员生成角色卡、边界、模块清单和基础目录，保留已有文件。",
+          "flow": [
+            "提交组员定义",
+            "检查重名和归属",
+            "创建角色目录"
+          ]
+        },
+        {
+          "featureId": "roster",
+          "featureName": "查看组员与模块",
+          "flowId": "FLOW-TEAM-ROSTER",
+          "description": "列出在岗组员的模块和功能点，跳过归档卡片。",
+          "flow": [
+            "读取角色登记",
+            "筛选在岗组员",
+            "汇总分工"
+          ]
+        },
+        {
+          "featureId": "scope",
+          "featureName": "核对模块写集",
+          "flowId": "FLOW-TEAM-SCOPE",
+          "description": "检查模块写集是否超出角色边界，核对任务选择的功能点和文件。",
+          "flow": [
+            "读取模块清单",
+            "比对边界与任务",
+            "放行或拒绝"
+          ]
+        },
+        {
+          "featureId": "manage",
+          "featureName": "更新或归档组员",
+          "flowId": "FLOW-TEAM-MANAGE",
+          "description": "修改组员姓名、组别或职责，离岗时保留原始资料和归档记录。",
+          "flow": [
+            "选择组员",
+            "核对在办任务",
+            "更新资料或归档"
+          ]
+        },
+        {
+          "featureId": "modules",
+          "featureName": "维护和移交模块与功能点",
+          "flowId": "FLOW-TEAM-MODULES",
+          "description": "调整模块和功能点，移交模块时同步更新双方的资料与边界。",
+          "flow": [
+            "提交变更",
+            "检查在办任务与冲突",
+            "同步分工"
+          ]
+        },
+        {
+          "featureId": "documents",
+          "featureName": "维护文档与基础配置",
+          "flowId": "FLOW-TEAM-DOCUMENTS",
+          "description": "允许组长维护角色资料、文档和基础配置，拒绝写入源码和独立证据。",
+          "flow": [
+            "提交修改",
+            "核对目标与权限",
+            "保存或拒绝"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "tasks",
+      "moduleName": "任务执行",
+      "flowId": "FLOW-TASKS",
+      "description": "把已批准的任务分配给组员，跟踪执行版本和验收证据。",
+      "flow": [
+        "核对计划",
+        "派发节点",
+        "复核结果"
+      ],
+      "writeSet": [
+        "scripts/task_ops.py",
+        "scripts/coordination_store.py",
+        "scripts/tests/test_task_ops.py",
+        "scripts/validate_task_flow.py",
+        "角色卡/任务工具/feature-map.md",
+        "角色卡/任务工具/functional-description.md",
+        "角色卡/任务工具/memo.md",
+        "角色卡/任务工具/docs/feature/task-authority.md"
+      ],
+      "features": [
+        {
+          "featureId": "dispatch",
+          "featureName": "按模块和功能点派发",
+          "flowId": "FLOW-TASKS-DISPATCH",
+          "description": "派发前核对客户白板讲解、授权、依赖和模块写集，限制本次可修改的文件。",
+          "flow": [
+            "核对讲解与授权",
+            "核对依赖和写集",
+            "签发指派或拒绝"
+          ]
+        },
+        {
+          "featureId": "acceptance",
+          "featureName": "核对版本和验收证据",
+          "flowId": "FLOW-TASKS-ACCEPTANCE",
+          "description": "检查验收身份、候选版本和执行证据是否匹配。",
+          "flow": [
+            "确认验收身份",
+            "比对候选与证据",
+            "记录状态或拒绝"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "map",
+      "moduleName": "项目地图与审计",
+      "flowId": "FLOW-MAP",
+      "description": "从角色清单建立项目地图，查找功能入口、文件归属和分工问题。",
+      "flow": [
+        "读取角色卡",
+        "汇总模块与写集",
+        "生成地图或报告"
+      ],
+      "writeSet": [
+        "scripts/project_map.py",
+        "assets/project-map/index.html",
+        "scripts/tests/test_project_map.py",
+        "角色卡/任务工具/docs/feature/map/open.md",
+        "角色卡/任务工具/docs/feature/map/explore.md",
+        "角色卡/任务工具/docs/feature/map/ownership.md",
+        "角色卡/任务工具/docs/feature/map/audit.md"
+      ],
+      "features": [
+        {
+          "featureId": "open",
+          "featureName": "打开项目地图",
+          "flowId": "FLOW-MAP-OPEN",
+          "description": "组长刷新项目地图并调用默认浏览器，无法启动时返回本地链接。",
+          "flow": [
+            "指定项目目录",
+            "刷新地图",
+            "打开页面或返回链接"
+          ]
+        },
+        {
+          "featureId": "explore",
+          "featureName": "浏览角色与功能地图",
+          "flowId": "FLOW-MAP-EXPLORE",
+          "description": "从组员定位到模块，查看功能说明、流程和可修改文件。",
+          "flow": [
+            "选择组员",
+            "打开模块",
+            "查看功能和写集"
+          ]
+        },
+        {
+          "featureId": "ownership",
+          "featureName": "反查文件归属",
+          "flowId": "FLOW-MAP-OWNERSHIP",
+          "description": "按文件路径找出负责的组员和模块，标出待归属、未创建和重复认领的文件。",
+          "flow": [
+            "输入文件路径",
+            "匹配模块写集",
+            "显示归属或异常"
+          ]
+        },
+        {
+          "featureId": "audit",
+          "featureName": "审计项目分工",
+          "flowId": "FLOW-MAP-AUDIT",
+          "description": "核对在岗角色、流程标识、文件边界和功能入口，支持只读检查。",
+          "flow": [
+            "读取清单",
+            "核对边界与冲突",
+            "输出审计结果"
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "whiteboard",
+      "moduleName": "需求白板",
+      "flowId": "FLOW-BOARD",
+      "description": "组长派人前向客户讲清问题和方案，记录当前版本的讲解依据。",
+      "flow": [
+        "准备白板",
+        "向客户讲解",
+        "登记讲解记录"
+      ],
+      "writeSet": [
+        "scripts/whiteboard.py",
+        "assets/whiteboard/index.html",
+        "scripts/tests/test_whiteboard.py",
+        "references/whiteboard.md"
+      ],
+      "features": [
+        {
+          "featureId": "prepare",
+          "featureName": "准备需求白板",
+          "description": "整理客户遇到的问题、改动或设计方案、操作步骤和验收条件。",
+          "flowId": "FLOW-BOARD-PREPARE",
+          "flow": [
+            "说明问题",
+            "写明方案",
+            "生成白板"
+          ]
+        },
+        {
+          "featureId": "present",
+          "featureName": "向客户讲解方案",
+          "description": "在白板上分步展示方案和异常情况，圈画重点并记录讨论意见。",
+          "flowId": "FLOW-BOARD-PRESENT",
+          "flow": [
+            "展示问题",
+            "演示方案",
+            "记录反馈"
+          ]
+        },
+        {
+          "featureId": "record",
+          "featureName": "核对派发前的讲解记录",
+          "description": "绑定沟通出处、任务版本与白板摘要，阻止缺失或过期的讲解记录用于派发。",
+          "flowId": "FLOW-BOARD-RECORD",
+          "flow": [
+            "登记讲解出处",
+            "对照计划和白板",
+            "放行或拒绝派发"
+          ]
+        }
+      ]
+    }
+  ]
+}
