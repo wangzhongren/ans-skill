@@ -2,9 +2,11 @@
 import json
 import os
 from pathlib import Path, PureWindowsPath
+import posixpath
 import re
 import secrets
 import tempfile
+from urllib.parse import quote
 
 from coordination_store import Rejected, Store, atomic, file_hash, safe, sha
 
@@ -16,6 +18,8 @@ ROLE_DIRS = ('角色卡', 'role-cards')
 DOCS = ('feature-map.md', 'memo.md', 'functional-description.md')
 IDENTITY = ('roleName', 'moduleId', 'moduleName', 'featureId', 'featureName')
 FLOW_FIELDS = {'description', 'flowId', 'flow'}
+CORE_TYPES = {'entry': '入口', 'implementation': '实现', 'validation': '校验', 'test': '测试',
+              'doc': '文档', 'config': '配置', 'dependency': '只读依赖'}
 ARCHIVE = 'archived.json'
 GOVERNANCE = {'role-card.md', 'boundary.md', 'boundary.yaml', 'member.json', 'changelog.md', ARCHIVE}
 
@@ -117,6 +121,50 @@ def exact_file(root, path):
         require(lower[-1] not in GOVERNANCE, 'Protected file: '+path)
 
 
+class CoreFileError(Rejected):
+    """Stable per-row audit code, shared by staffing and the read-only project map."""
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+def validate_core_file(root, module, item, seen):
+    """A dependency is a reference only. It never contributes a file to the write set."""
+    try:
+        require(isinstance(item, dict) and {'path', 'purpose', 'type'} <= set(item)
+                and set(item) <= {'path', 'purpose', 'type', 'symbol'}, 'Invalid coreFiles row')
+        require(label(item['type'], 'core file type') in CORE_TYPES, 'Unknown core file type')
+        label(item['purpose'], 'core file purpose')
+        if 'symbol' in item:
+            label(item['symbol'], 'core file symbol')
+    except Rejected as exc:
+        raise CoreFileError('invalid-core-file', str(exc)) from exc
+    path = item['path']
+    try:
+        exact_file(root, path)
+        parts = path.split('/')
+        public = parts[2:] if parts[:2] == ['.github', 'workflows'] else parts
+        require(public and not any(part.startswith('.') for part in public), 'Private path')
+    except (OSError, ValueError) as exc:
+        raise CoreFileError('unsafe-core-file', 'Expected a safe project-relative core file') from exc
+    if item['type'] != 'dependency' and path not in module['writeSet']:
+        raise CoreFileError('outside-core-write-set', 'Core file outside module writeSet: '+path)
+    key = (file_key(path), item.get('symbol'))
+    if key in seen:
+        raise CoreFileError('duplicate-core-file', 'Duplicate core file and symbol: '+path)
+    seen.add(key)
+
+
+def validate_core_files(root, module, feature):
+    if 'coreFiles' not in feature:
+        return  # Legacy manifests can be completed one feature at a time.
+    rows = feature['coreFiles']
+    require(isinstance(rows, list) and rows, 'Expected nonempty coreFiles: '+feature['featureId'])
+    seen = set()
+    for item in rows:
+        validate_core_file(root, module, item, seen)
+
+
 def validate_flow(item):
     """Old cards can omit flow metadata. Descriptions always carry a flow ID."""
     if not FLOW_FIELDS.intersection(item):
@@ -159,7 +207,7 @@ def flow_note(item):
 
 def validate_member(root, member):
     validate_member_structure(member)
-    validate_module_writes(root, member['modules'])
+    validate_module_files(root, member['modules'])
 
 
 def validate_member_structure(member):
@@ -186,7 +234,7 @@ def validate_member_structure(member):
         require(isinstance(features, list) and features, 'Module needs features: '+mid)
         feature_ids = set()
         for feature in features:
-            require(isinstance(feature, dict) and set(feature) <= FLOW_FIELDS | {'featureId', 'featureName'},
+            require(isinstance(feature, dict) and set(feature) <= FLOW_FIELDS | {'featureId', 'featureName', 'coreFiles'},
                     'Invalid feature fields')
             validate_flow(feature)
             fid = identifier(feature.get('featureId'), 'featureId').casefold()
@@ -207,6 +255,13 @@ def validate_module_writes(root, modules):
             files.add(key)
 
 
+def validate_module_files(root, modules):
+    validate_module_writes(root, modules)
+    for module in modules:
+        for feature in module['features']:
+            validate_core_files(root, module, feature)
+
+
 def module_files(member):
     return [path for module in member['modules'] for path in module['writeSet']]
 
@@ -216,7 +271,7 @@ def member_path(role):
 
 
 def load_manifest_structure(root, role):
-    """Validate identities and features only. Write sets still need validation."""
+    """Validate structure only. The map checks write sets and core tables separately."""
     path = member_path(role)
     require('member' not in role or role['member'] == path, 'member must be beside the role card')
     source = safe(root, path)
@@ -232,7 +287,7 @@ def load_manifest_structure(root, role):
 def load_manifest(root, role):
     member = load_manifest_structure(root, role)
     if member is not None:
-        validate_module_writes(root, member['modules'])
+        validate_module_files(root, member['modules'])
     return member
 
 
@@ -344,6 +399,47 @@ def roster(root):
                'boundary': role['boundary'], 'legacy': member is None}, scopes
 
 
+def core_table(module, prefix):
+    """Render navigation from the manifest. Keep ownership in the separate module write set."""
+    def plain(value):
+        return re.sub(r'([\\\[\]*_])', r'\\\1', value)
+
+    rows = []
+    for feature in module['features']:
+        for item in feature.get('coreFiles', []):
+            path = item['path']
+            href = quote(posixpath.relpath(path, prefix))
+            symbol = '`'+item['symbol']+'`' if 'symbol' in item else '—'
+            rows.append(f"| {plain(feature['featureName'])} | [`{path}`]({href}) | {symbol} | "
+                        f"{plain(item['purpose'])} | {CORE_TYPES[item['type']]} |")
+    if not rows:
+        return ''
+    return '\n'.join(['<!-- ANS-CORE-FILES -->', '**功能点核心文件表**', '',
+                      '| 功能点 | 核心文件 | 函数或章节 | 职责 | 类型 |',
+                      '| --- | --- | --- | --- | --- |', *rows, '<!-- ANS-CORE-FILES-END -->', '', ''])
+
+
+def sync_core_tables(text, member, prefix):
+    """Replace only marked blocks in either generated or migrated navigation."""
+    tables = {m['moduleId']: core_table(m, prefix) for m in member['modules']}
+    text = re.sub(r'(?ms)^<!-- ANS-CORE-FILES -->\n.*?^<!-- ANS-CORE-FILES-END -->\n?\n?', '', text)
+    sections = re.split(r'(?m)(^<a id="[\w-]+"></a>$)', text)
+    for i in range(1, len(sections), 2):
+        mid = sections[i].split('"')[1]
+        marker = re.search(r'(?m)^\*\*模块文件写集\*\*$', sections[i+1])
+        if marker and mid in tables:
+            at = marker.start()
+            sections[i+1] = sections[i+1][:at]+tables.pop(mid)+sections[i+1][at:]
+    # Older hand-written navigation may have no anchors. Append the missing tables
+    # with their module IDs rather than replacing the author's links and notes.
+    text = ''.join(sections)
+    for mid, table in tables.items():
+        if table:
+            text = text.rstrip('\n')+'\n\n'+table.replace('**功能点核心文件表**',
+                                                        f'**功能点核心文件表** `{mid}`', 1)
+    return text
+
+
 def documents(member, prefix):
     name = member['roleName']
     description = member.get('description', name)
@@ -394,7 +490,7 @@ def documents(member, prefix):
         nav.extend(['', '**模块文件写集**', ''])
         nav.extend(f'- `{path}`' for path in module['writeSet'])
     result['role-card.md'] = card+'\n<!-- ANS-CARD-END -->\n'
-    result['feature-map.md'] = '\n'.join(nav)+'\n\n<!-- ANS-NAV-END -->\n'
+    result['feature-map.md'] = sync_core_tables('\n'.join(nav)+'\n\n<!-- ANS-NAV-END -->\n', member, prefix)
     return result, required
 
 

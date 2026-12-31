@@ -4,7 +4,7 @@
 
 [coordination_store.py](../../scripts/coordination_store.py) 对任务记录加锁并写入事件与状态。更新模块清单后应重新核对版本，不能沿用已失效的证据。
 
-[项目地图](../../scripts/project_map.py)从角色登记、边界和功能导航构建快照。组长可通过 [`open-project-map`](docs/feature/map/open.md) 刷新并打开地图。`project-map --check` 返回相同数据供自动核对，发现问题交组长判断。
+[项目地图](../../scripts/project_map.py)按模块写集确认归属，按功能点核心文件表建立反向索引。组长可通过 [`open-project-map`](docs/feature/map/open.md) 刷新并打开地图，从文件找到关联功能和只读依赖。`project-map --check` 返回同一份数据，逐功能检查缺表、重复、越界和路径问题。
 
 [需求白板](../../references/whiteboard.md)供组长准备、展示并登记客户讲解。派发前任务工具校验当前版本的记录和白板摘要，拒绝缺失、被替换或过期的记录。
 

@@ -14,11 +14,22 @@ python scripts/task_ops.py --root . project-map --check
 
 `open-project-map` 复用 `project-map` 的生成逻辑，随后将目标项目的 `docs/project-map.html` 交给系统默认浏览器。返回的 `url` 是本地文件链接，`opened` 表示浏览器是否接受打开请求。命令只接受可选的 `sourceRoots` 参数，不能指定网址、浏览器命令或其他文件。若浏览器不可用，地图仍可通过返回的链接打开。
 
-点击模块行查看功能入口和该模块的文件清单。「模块写集」可按组员筛选，用名称、编号或路径搜索模块。「文件归属」反查负责人，「审计结果」列出待处理问题。页面可离线打开并导出 JSON。内容未变时保留原文件，同名手写文件不会被覆盖。
+点击模块行，按功能查看流程、[核心文件表](#功能点核心文件表)和所属模块的写集。在「文件归属」按路径反查负责组员、所属模块与所有关联功能。可从同一文件的不同入口回到对应流程。「模块写集」可按组员筛选，「审计结果」列出待处理问题。页面可离线打开并导出 JSON。内容未变时保留原文件，同名手写文件不会被覆盖。
 
 只读结果的 `members[].modules[].writeSet` 逐模块列出文件。写集缺失、为空或包含无效路径时，审计报告 `invalid-write-set` 并标明组员和模块编号。该模块的写集在报告中显示为空，其他有效模块仍可核对。多个模块认领同一路径时，`duplicate-owner` 列出各自的组员和模块编号。存在上述问题的清单不能用于执行。
 
-`project-map --check` 只在标准输出返回结构化数据，包含 `leader`、`members[].modules[].features`、`writeSet`、反向索引 `files`、`issues` 与统计 `summary`。三种模式均无需凭证，不创建任务、不修改角色卡或源码。报告含名称、相对路径与分工信息，对外分享前请核对内容。
+`project-map --check` 只在标准输出返回结构化数据。三种模式均无需凭证，不创建任务、不修改角色卡或源码。报告含名称、相对路径与分工信息，对外分享前请核对内容。
+
+| 结果字段 | 含义 |
+| --- | --- |
+| `members[].modules[].features[].coreFiles` | 每个功能点通过校验的关键位置。含错误行时保留合法行，标记 `coreFilesInvalid` |
+| `files[].owners` | 从模块写集取得的文件归属 |
+| `files[].features` | 反向列出关联的组员、模块、功能、流程标识及各条职责。同一功能可有多个入口 |
+| `summary.coveredFeatures` / `summary.features` | 核心文件表完整且格式有效的功能数 / 全部功能数，文件存在性另查 `files[].exists` |
+| `summary.coreFiles` / `summary.coreRefs` | 去重后的核心文件路径数 / 有效关联行数。`summary.files` 仍按模块写集统计 |
+| `issues` | 缺表的旧功能得到 `missing-core-files` 提醒。空表或格式错误报 `invalid-core-files`，无效行、危险路径、越界和重复分别报 `invalid-core-file`、`unsafe-core-file`、`outside-core-write-set`、`duplicate-core-file`。`coreRow` 从 1 开始 |
+
+审计按登记表核对路径、存在性和归属。缺失文件和无归属的只读依赖会产生提醒。地图不会解析源代码推断调用关系或判断函数是否存在，改动前仍需核对实际入口。
 
 - 在岗组员来自 `角色卡/`、`role-cards/` 和 `.ans/project.json` 中登记的本地卡片。内置组长单列，归档卡不参与分工。旧卡缺少模块时展示原有边界。单张卡损坏时保留其他可读数据。
 - 以 `member.json` 为模块和功能点来源，使用 `boundary.md` 第 1 节检查写集。功能入口取自 `feature-map.md`，未找到链接时尝试该组员的 `docs/feature/<moduleId>/<featureId>.md`。入口链接不代表功能点独占该文件。
@@ -63,12 +74,19 @@ python scripts/task_ops.py --root <项目目录> create-member --request -
           {
             "featureId": "save", "featureName": "保存草稿",
             "description": "保存当前输入，供下次打开时继续编辑。",
-            "flowId": "FLOW-DRAFT-SAVE", "flow": ["读取输入", "写入草稿", "提示结果"]
+            "flowId": "FLOW-DRAFT-SAVE", "flow": ["读取输入", "写入草稿", "提示结果"],
+            "coreFiles": [
+              {"path":"src/save.py","type":"entry","symbol":"save_draft","purpose":"接收当前工单内容并保存草稿"},
+              {"path":"src/save.py","type":"validation","symbol":"validate_draft","purpose":"校验草稿内容和工单编号"}
+            ]
           },
           {
             "featureId": "load", "featureName": "打开草稿",
             "description": "把已保存的草稿恢复到编辑页。",
-            "flowId": "FLOW-DRAFT-LOAD", "flow": ["选择草稿", "读取内容", "恢复编辑"]
+            "flowId": "FLOW-DRAFT-LOAD", "flow": ["选择草稿", "读取内容", "恢复编辑"],
+            "coreFiles": [
+              {"path":"src/load.py","type":"implementation","symbol":"load_draft","purpose":"按工单编号读取草稿"}
+            ]
           }
         ]
       },
@@ -82,7 +100,11 @@ python scripts/task_ops.py --root <项目目录> create-member --request -
         "features": [{
           "featureId": "post", "featureName": "提交工单",
           "description": "校验必填信息，提交后显示工单编号或失败原因。",
-          "flowId": "FLOW-PUBLISH-POST", "flow": ["校验输入", "发送请求", "显示结果"]
+          "flowId": "FLOW-PUBLISH-POST", "flow": ["校验输入", "发送请求", "显示结果"],
+          "coreFiles": [
+            {"path":"src/post.py","type":"entry","symbol":"post_ticket","purpose":"提交工单并返回编号"},
+            {"path":"src/load.py","type":"dependency","symbol":"load_draft","purpose":"读取草稿模块保存的内容"}
+          ]
         }]
       }
     ]
@@ -97,6 +119,35 @@ python scripts/task_ops.py --root <项目目录> create-member --request -
 - 组长核对现有项目的自定义角色目录和配置。工具读取 `.ans/project.json` 的已登记路径，并扫描 `角色卡/`、`role-cards/` 中的卡片和第 1 节，拒绝重复编号、已有目标目录和文件归属冲突。
 - 工具默认创建 `角色卡/tickets/`，只有英文角色目录时使用 `role-cards/tickets/`。生成卡片、清单、边界及 YAML、功能导航、功能说明、职责说明和备忘录。功能说明初始标为“计划中”。不创建业务源码，不改已有角色和执行配置，不启动代理。
 
+## 功能点核心文件表
+
+组长在 `member.json` 的每个功能点下维护 `coreFiles`。旧清单可缺省，工具仍可读写，地图会提醒补录。创建或变更功能时应给出非空数组。每一行记录一个对理解、修改或验证该功能有用的位置。
+
+| 字段 | 如何填写 |
+| --- | --- |
+| `path` | 项目内的精确相对路径，使用 `/`。不能填写目录、通配符、符号链接、私有路径或治理状态文件。允许登记计划中新建的文件 |
+| `type` | `entry` 入口、`implementation` 实现、`validation` 校验、`test` 测试、`doc` 文档、`config` 配置或 `dependency` 只读依赖 |
+| `purpose` | 这个文件或函数在本功能内负责的具体工作 |
+| `symbol` | 可选。填实际函数、类方法、页面元素或文档章节。整个文件都相关时可省略 |
+
+同一功能可以引用一个文件中的不同函数，不能重复登记相同的路径和入口。文件路径比较时忽略大小写。多个功能共用一个文件时各自填写职责。除 `dependency` 外，路径必须精确出现在当前模块的 `writeSet` 中。`dependency` 只用于定位，不会增加写权限、改变归属或自动成为任务读集。
+
+例如改动 `load_draft` 前，先从 `src/load.py` 反查“打开草稿”和“提交工单”。前者由草稿模块维护，后者只读依赖这个文件。要给“打开草稿”补表，可用 `update-feature --request -` 传入以下对象。
+
+```json
+{
+  "leaderToken": "<组长凭证>",
+  "roleId": "tickets", "moduleId": "draft", "featureId": "load",
+  "coreFiles": [
+    {"path":"src/load.py","type":"implementation","symbol":"load_draft","purpose":"读取指定工单的最新草稿"}
+  ]
+}
+```
+
+传入 `coreFiles` 会替换该功能的整张表，省略则保留。工具从清单生成 `feature-map.md` 中的核心文件表，手写说明请放在表格标记区域之外。新增实现文件时先核定模块写集，再登记到功能。移除写集文件前先修改相应功能引用。操作后重新执行 `project-map --check` 核对，再运行 `project-map` 刷新页面。
+
+旧功能未填写 `coreFiles` 时，可以直接补表。如果已保存的表为空数组、含非法行或出现越界，严格校验会阻止人事变更。先用只读审计定位原始清单和行号，由组长按已核准的边界修复清单或恢复有效版本，再重新核对并同步导航。
+
 ## 人员与模块变更
 
 使用 `python scripts/task_ops.py --root <项目目录> <命令> --request -`。下表列出业务字段。所有写命令都要在同一个 JSON 对象中带上 `leaderToken`。`list-members` 和 `check-conflicts` 只读，无需凭证。`init-team` 是一次性初始化入口。
@@ -109,18 +160,18 @@ python scripts/task_ops.py --root <项目目录> create-member --request -
 | `update-module` | `roleId`、`moduleId` 及要更新的 `moduleName`、`description`、`flowId`、`flow` 或完整 `writeSet` | 修改模块资料，只有传入写集时才替换文件列表 |
 | `transfer-module` | `roleId`、`moduleId`、`toRoleId` | 同时更新双方清单、边界与导航，保留原文档 |
 | `remove-module` | `roleId`、`moduleId` | 释放原写集，保留历史功能说明 |
-| `add-feature` | `roleId`、`moduleId`、`feature` | 增加功能点，提供编号、名称、描述、流程标识和步骤 |
-| `update-feature` | `roleId`、`moduleId`、`featureId` 及要更新的 `featureName`、`description`、`flowId`、`flow` | 保留未修改的字段，同步更新功能导航 |
+| `add-feature` | `roleId`、`moduleId`、`feature` | 增加功能点，提供编号、名称、描述、流程标识、步骤和核心文件表 |
+| `update-feature` | `roleId`、`moduleId`、`featureId` 及要更新的 `featureName`、`description`、`flowId`、`flow`、`coreFiles` | 保留未修改的字段，同步更新功能导航 |
 | `remove-feature` | `roleId`、`moduleId`、`featureId` | 移出导航，保留原说明 |
 | `check-conflicts` | 空对象，或完整候选 `member` | 比较现有边界、文件归属和在办写集，返回 `conflicts` |
 | `write-leader-file` | `path`、`content` | 写入项目文档、组员工作说明或根目录基础文件 |
 | `update-config` | `settings` | 合并允许的基础配置，保留其他设置 |
 
-示例中每行分别交给对应命令，依次为增加功能点、调整写集、移交模块、更新并发上限和记录方案。移交前须已有接收组员 `orders`。
+示例中每行分别交给对应命令，依次为调整写集、增加功能点、移交模块、更新并发上限和记录方案。移交前须已有接收组员 `orders`。
 
 ```jsonl
-{"leaderToken":"<组长凭证>","roleId":"tickets","moduleId":"draft","feature":{"featureId":"discard","featureName":"丢弃草稿","description":"确认后删除选中的草稿。","flowId":"FLOW-DRAFT-DISCARD","flow":["选择草稿","确认丢弃","删除草稿"]}}
 {"leaderToken":"<组长凭证>","roleId":"tickets","moduleId":"draft","writeSet":["src/save.py","src/load.py","src/discard.py"]}
+{"leaderToken":"<组长凭证>","roleId":"tickets","moduleId":"draft","feature":{"featureId":"discard","featureName":"丢弃草稿","description":"确认后删除选中的草稿。","flowId":"FLOW-DRAFT-DISCARD","flow":["选择草稿","确认丢弃","删除草稿"],"coreFiles":[{"path":"src/discard.py","type":"entry","symbol":"discard_draft","purpose":"删除用户确认丢弃的草稿"}]}}
 {"leaderToken":"<组长凭证>","roleId":"tickets","moduleId":"draft","toRoleId":"orders"}
 {"leaderToken":"<组长凭证>","settings":{"maxConcurrentWorkers":3,"sourceRoots":["backend","frontend"]}}
 {"leaderToken":"<组长凭证>","path":"docs/planning/draft.md","content":"# 草稿方案\n\n保存后可继续编辑。\n"}

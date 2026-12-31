@@ -27,6 +27,26 @@
             "准备角色和凭证",
             "提交指派",
             "检查放行与拒绝"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/tests/test_role_authority_flow.py",
+              "type": "test",
+              "symbol": "test_init_does_not_mint_acceptance_and_rejects_override_or_equal_secret",
+              "purpose": "验证组长与验收凭证分离"
+            },
+            {
+              "path": "scripts/tests/test_role_authority_flow.py",
+              "type": "test",
+              "symbol": "test_credentials_are_not_role_names_scopes_or_project_keys",
+              "purpose": "验证角色名、写集和项目密钥不能代替任务凭证"
+            },
+            {
+              "path": "scripts/task_ops.py",
+              "type": "dependency",
+              "symbol": "authenticate",
+              "purpose": "定位被测的组员身份校验"
+            }
           ]
         },
         {
@@ -38,6 +58,32 @@
             "执行依赖节点",
             "提交报告并触发返工",
             "检查复验状态"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/tests/test_role_authority_flow.py",
+              "type": "test",
+              "symbol": "test_real_developer_builder_test_flow_and_event_producers",
+              "purpose": "验证开发、装配、测试和报告的执行者"
+            },
+            {
+              "path": "scripts/tests/test_role_authority_flow.py",
+              "type": "test",
+              "symbol": "test_needs_work_cannot_be_bypassed_without_stop_and_retry",
+              "purpose": "核对返工后的停止和重试要求"
+            },
+            {
+              "path": "scripts/tests/test_role_authority_flow.py",
+              "type": "test",
+              "symbol": "test_revision_invalidates_preflight_and_cannot_delete_dependencies_to_bypass",
+              "purpose": "核对版本修订后的依赖和重新预检"
+            },
+            {
+              "path": "scripts/task_ops.py",
+              "type": "dependency",
+              "symbol": "operate",
+              "purpose": "定位受测命令和任务状态转换"
+            }
           ]
         }
       ]
@@ -68,6 +114,20 @@
             "分析变更",
             "识别风险",
             "列出回归场景"
+          ],
+          "coreFiles": [
+            {
+              "path": "角色卡/测试/docs/validation/regression.md",
+              "type": "entry",
+              "symbol": "检查范围",
+              "purpose": "列出迁移、跨模块写入、身份和证据失效场景"
+            },
+            {
+              "path": "references/testing.md",
+              "type": "dependency",
+              "symbol": "Risk-Based Verification and Change Packages",
+              "purpose": "按风险确定额外测试范围"
+            }
           ]
         },
         {
@@ -79,6 +139,26 @@
             "绑定候选版本",
             "记录执行结果",
             "标明阻塞与未测项"
+          ],
+          "coreFiles": [
+            {
+              "path": "角色卡/测试/docs/validation/regression.md",
+              "type": "entry",
+              "symbol": "记录要求",
+              "purpose": "列明候选版本、运行环境、输出和阻塞原因"
+            },
+            {
+              "path": "角色卡/测试/functional-description.md",
+              "type": "doc",
+              "symbol": "测试职责与交接",
+              "purpose": "明确原始输出、未测范围和复测记录交给谁"
+            },
+            {
+              "path": "references/evidence.md",
+              "type": "dependency",
+              "symbol": "What counts as evidence",
+              "purpose": "对照原始证据的记录要求"
+            }
           ]
         }
       ]

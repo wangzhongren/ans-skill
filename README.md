@@ -14,7 +14,11 @@
 python scripts/task_ops.py --root . open-project-map
 ```
 
-用浏览器打开目标项目的 `docs/project-map.html`。每行对应一个模块，末两列是功能点数和写集文件数。点击模块行查看模块与各功能点的描述、流程标识和步骤。按 `/` 搜索名称、说明、流程编号或路径，例如 `FLOW-MAP-OWNERSHIP`。「模块写集」支持按组员筛选，「文件归属」可反查负责人，「审计结果」列出冲突、越界和待归属文件。
+打开目标项目的 `docs/project-map.html` 后，可以从功能找实现，也可以从文件查影响。以本仓库的[组员管理](角色卡/任务工具/feature-map.md#team)为例。
+
+1. 按 `/` 搜索 `FLOW-TEAM-RECRUIT`，选择“招募具名组员”。在流程下方查看核心文件表，找到招募入口 `recruit`、校验函数 `validate_member` 和配套测试。
+2. 点选 `scripts/team.py`，检查哪些功能使用这个文件、各自负责什么。按功能返回对应的流程和组员。
+3. 在「模块写集」核对可分配范围，在「审计结果」检查缺表、越界、重复关联或待归属文件。跨模块的只读依赖不会扩大任何人的写集。
 
 只生成页面用 `project-map`。只读检查用 `project-map --check`，输出完整 JSON。地图命令不需要组长凭证或初始化团队。详见[扫描范围与退出码](references/team-formation.md#项目地图与审计)。
 
@@ -73,7 +77,7 @@ python scripts/task_ops.py --root <项目目录> create-member --request -
 | 文件 | 用途 |
 | --- | --- |
 | `role-card.md` | 名称、职责与协作规则 |
-| `member.json` | 组员 → 模块 → 功能点，模块持有精确文件 `writeSet` |
+| `member.json` | 按组员、模块、功能点登记分工。模块用 `writeSet` 声明文件范围，功能点用 [`coreFiles`](references/team-formation.md#功能点核心文件表) 标明关键文件、入口和职责 |
 | `boundary.md`、`boundary.yaml` | 角色授权上限与结构化副本 |
 | `feature-map.md`、`docs/feature/<moduleId>/<featureId>.md` | 功能导航和每个功能点的说明 |
 | `functional-description.md`、`memo.md` | 职责交接与工作线索 |

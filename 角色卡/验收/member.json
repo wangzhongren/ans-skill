@@ -28,6 +28,20 @@
             "读取确认记录",
             "比对版本",
             "确定验收范围"
+          ],
+          "coreFiles": [
+            {
+              "path": "角色卡/验收/docs/acceptance/criteria.md",
+              "type": "entry",
+              "symbol": "实施前",
+              "purpose": "记录确认过的需求、版本、范围与非目标"
+            },
+            {
+              "path": "角色卡/验收/functional-description.md",
+              "type": "doc",
+              "symbol": "验收职责与交接",
+              "purpose": "确认独立验收的输入和责任边界"
+            }
           ]
         },
         {
@@ -39,6 +53,20 @@
             "拆分验收项",
             "描述预期与反例",
             "指定验证依据"
+          ],
+          "coreFiles": [
+            {
+              "path": "角色卡/验收/docs/acceptance/criteria.md",
+              "type": "entry",
+              "symbol": "逐条标准",
+              "purpose": "逐项说明触发条件、预期与应拒绝的行为"
+            },
+            {
+              "path": "references/evidence.md",
+              "type": "dependency",
+              "symbol": "Acceptance gates",
+              "purpose": "对照各阶段验收条件"
+            }
           ]
         }
       ]
@@ -68,6 +96,26 @@
             "比对版本",
             "核查原始输出",
             "标记证据缺口"
+          ],
+          "coreFiles": [
+            {
+              "path": "角色卡/验收/docs/acceptance/results.md",
+              "type": "entry",
+              "symbol": "交付时",
+              "purpose": "关联标准、候选、实际结果和原始输出"
+            },
+            {
+              "path": "references/task-operations.md",
+              "type": "dependency",
+              "symbol": "环境证据v2：核对执行者的实际环境",
+              "purpose": "复核运行环境和证据是否仍匹配"
+            },
+            {
+              "path": "scripts/task_ops.py",
+              "type": "dependency",
+              "symbol": "evidence_valid",
+              "purpose": "对照任务工具核验报告和检查日志的条件"
+            }
           ]
         },
         {
@@ -79,6 +127,26 @@
             "汇总逐项判断",
             "给出结论",
             "列明复验范围"
+          ],
+          "coreFiles": [
+            {
+              "path": "角色卡/验收/docs/acceptance/results.md",
+              "type": "entry",
+              "symbol": "适用条件",
+              "purpose": "根据证据和反例判断结果，明确复验范围"
+            },
+            {
+              "path": "角色卡/验收/docs/acceptance/criteria.md",
+              "type": "dependency",
+              "symbol": "实施前",
+              "purpose": "对照事先确定的标准和覆盖要求"
+            },
+            {
+              "path": "references/evidence.md",
+              "type": "dependency",
+              "symbol": "Independent acceptance",
+              "purpose": "核对独立判断和验收身份要求"
+            }
           ]
         }
       ]

@@ -197,6 +197,185 @@ class TeamTests(unittest.TestCase):
         with self.assertRaisesRegex(Rejected, 'outside member modules'):
             operate(self.root, 'case', 'init', self.init_request())
 
+    def test_core_dependencies_never_grant_writes_or_replace_module_scope(self):
+        self.project()
+        role = self.config['roles']['tickets']
+        member = example()
+        member['modules'][0]['features'][0]['coreFiles'] = [
+            dict(path='src/save.py', type='entry', symbol='save()', purpose='保存草稿'),
+            dict(path='src/post.py', type='dependency', purpose='调用发布状态查询'),
+            dict(path='services/shared.py', type='dependency', symbol='can_edit', purpose='只读查询')]
+        self.put(role['member'], json.dumps(member))
+        self.assertEqual(self.cli('list-members', {})['members'][0]['modules'], member['modules'])
+        self.assertNotIn('services/shared.py', boundary_paths(self.root, role['boundary']))
+        self.assertEqual(self.cli('check-conflicts', {'member': member})['conflicts'], [])
+        self.node['writeSet'] = ['src/post.py']
+        with self.assertRaisesRegex(Rejected, 'exceeds module writeSet'):
+            operate(self.root, 'case', 'init', self.init_request())
+        self.node['writeSet'] = ['src/load.py']
+        self.assertIn('schedulerToken', operate(self.root, 'case', 'init', self.init_request()))
+
+    def test_core_file_validation_rejects_malformed_and_unsafe_references(self):
+        row = dict(path='src/save.py', type='entry', purpose='保存草稿')
+        self.put('src/save.py', 'pass')
+        invalid = [None, {}, [], '', [None], [dict(row, extra=True)], [dict(row, symbol='')],
+                   [dict(row, type='read')], [dict(row, type=[])], [dict(row, purpose=' ')],
+                   [dict(row, purpose='new\nline')], [dict(row, symbol='code|row')],
+                   [dict(row, path=[])], [dict(row, path='src/post.py')],
+                   [row, dict(row, type='test')], [dict(row, symbol='save'), dict(row, symbol='save')]]
+        for path in ['../x', './a', 'src', 'src/', 'src/a*', 'src//save.py', 'src\\save.py', 'C:/a',
+                     '.git/config', 'a/.ans/settings', '.env', 'private/.ssh/id', 'docs/scheduling/x.md',
+                     '角色卡/tickets/boundary.md']:
+            invalid.append([dict(row, type='dependency', path=path)])
+        for rows in invalid:
+            member = example()
+            member['modules'][0]['features'][0]['coreFiles'] = rows
+            with self.subTest(rows=rows), self.assertRaises(Rejected):
+                self.create(member)
+        self.assertFalse((self.root/'角色卡/tickets').exists())
+
+    def test_core_tables_stay_in_sync_across_feature_changes(self):
+        member = example()
+        rows = [dict(path='src/save.py', type='entry', symbol='save()', purpose='保存输入'),
+                dict(path='src/save.py', type='validation', symbol='validate()', purpose='核验字段'),
+                dict(path='.github/workflows/smoke.yml', type='dependency', purpose='核对持续集成')]
+        member['modules'][0]['features'][0]['coreFiles'] = rows
+        created = self.cli('create-member', {'leaderToken': self.token, 'member': member})
+        self.assertEqual(created['role']['writeFiles'], ['src/save.py', 'src/load.py', 'src/post.py'])
+        folder = self.root/'角色卡/tickets'
+        nav = folder/'feature-map.md'
+        text = nav.read_text(encoding='utf8')
+        self.assertEqual(text.count('[`src/save.py`](../../src/save.py)'), 2)
+        self.assertIn('`validate()`', text)
+        self.assertIn('只读依赖', text)
+        params = dict(roleId='tickets', moduleId='draft')
+        self.manage('add-feature', **params, feature=dict(featureId='retry', featureName='重试', coreFiles=rows[:1]))
+        self.manage('update-feature', **params, featureId='retry', featureName='重试保存')
+        self.assertIn('| 重试保存 | [`src/save.py`]', nav.read_text(encoding='utf8'))
+        self.manage('remove-feature', **params, featureId='retry')
+        self.assertNotIn('重试保存', nav.read_text(encoding='utf8'))
+        self.assertEqual(self.cli('list-members', {})['members'][0]['modules'], member['modules'])
+        snapshot = {p: p.read_bytes() for p in folder.rglob('*') if p.is_file()}
+        with self.assertRaisesRegex(Rejected, 'outside module writeSet'):
+            self.manage('update-module', **params, writeSet=['src/load.py'])
+        with self.assertRaises(Rejected):
+            self.manage('update-feature', **params, featureId='save', coreFiles=[])
+        self.assertEqual(snapshot, {p: p.read_bytes() for p in folder.rglob('*') if p.is_file()})
+
+    def test_core_table_edits_preserve_handwritten_navigation_and_boundary(self):
+        self.create()
+        folder = self.root/'角色卡/tickets'
+        nav = folder/'feature-map.md'
+        old = nav.read_text(encoding='utf8').replace('- [保存草稿](docs/feature/draft/save.md) (`save`)',
+                '| [保存草稿](../../README.md) `save` | 手写说明。 |')
+        nav.write_text(old, encoding='utf8')
+        self.put('角色卡/tickets/docs/feature/draft/save.md', '客户说明。')
+        row = dict(path='src/save.py', type='implementation', symbol='save()', purpose='第一次保存')
+        for purpose in ('第一次保存', '修改后的说明', '修改后的说明'):
+            result = self.manage('update-feature', roleId='tickets', moduleId='draft', featureId='save',
+                                 coreFiles=[dict(row, purpose=purpose)])
+            self.assertLessEqual({Path(p).name for p in result['changedFiles']},
+                                 {'member.json', 'feature-map.md', 'changelog.md'})
+        text = nav.read_text(encoding='utf8')
+        self.assertIn('| [保存草稿](../../README.md) `save` | 手写说明。 |', text)
+        self.assertEqual(text.count('修改后的说明'), 1)
+        self.assertNotIn('第一次保存', text)
+        self.assertEqual((folder/'docs/feature/draft/save.md').read_text(encoding='utf8'), '客户说明。')
+        custom = '# 手写导航\n\n## 历史参考\n\n[客户补充的操作步骤](operations.md)\n'
+        nav.write_text(custom, encoding='utf8')
+        for purpose in ('第一次保存', '修改后的说明'):
+            self.manage('update-feature', roleId='tickets', moduleId='draft', featureId='save',
+                        coreFiles=[dict(row, purpose=purpose)])
+        text = nav.read_text(encoding='utf8')
+        self.assertTrue(text.startswith(custom))
+        self.assertIn('**功能点核心文件表** `draft`', text)
+        self.assertEqual(text.count('修改后的说明'), 1)
+        self.assertNotIn('第一次保存', text)
+        self.manage('update-feature', roleId='tickets', moduleId='draft', featureId='save',
+                    featureName='保存输入', coreFiles=[dict(row, purpose='最新说明')])
+        text = nav.read_text(encoding='utf8')
+        self.assertIn('[客户补充的操作步骤](operations.md)', text)
+        self.assertNotIn('修改后的说明', text)
+        self.assertEqual(text.count('最新说明'), 1)
+
+    def test_generated_navigation_preserves_notes_through_combined_feature_edits(self):
+        member = example()
+        row = dict(path='src/save.py', type='entry', symbol='save()', purpose='旧版保存')
+        member['modules'][0]['features'][0].update(coreFiles=[row], description='记录旧数据。',
+                                                 flowId='FLOW-SAVE', flow=['输入', '保存'])
+        self.create(member)
+        folder = self.root/'角色卡/tickets'
+        nav = folder/'feature-map.md'
+        original = nav.read_text(encoding='utf8')
+        old = original.replace('<!-- ANS-CORE-FILES -->', '留存手写备注\n\n<!-- ANS-CORE-FILES -->', 1)
+        old = old.replace('- [打开草稿]', '\n两项功能共用草稿。\n\n- [打开草稿]')
+        old = old.replace('- `src/load.py`', '- `src/load.py`\n\n写集备注也须保留。')
+        nav.write_text(old, encoding='utf8')
+        params = dict(roleId='tickets', moduleId='draft')
+        self.manage('update-feature', **params, featureId='save', featureName='保存输入',
+                    description='记录新数据。', coreFiles=[dict(row, purpose='新版保存')])
+        updated = nav.read_text(encoding='utf8')
+        self.assertIn('- [保存输入](docs/feature/draft/save.md) (`save`) · `FLOW-SAVE` 记录新数据。', updated)
+        self.assertIn('| 保存输入 | [`src/save.py`]', updated)
+        self.assertNotIn('旧版保存', updated)
+        self.assertNotIn('记录旧数据。', updated)
+        self.assertEqual(updated.count('留存手写备注'), 1)
+        self.manage('update-module', **params, writeSet=['src/save.py', 'src/load.py', 'src/undo.py'])
+        self.manage('add-feature', **params, feature=dict(featureId='undo', featureName='撤销',
+                    coreFiles=[dict(row, path='src/undo.py', purpose='撤销输入')]))
+        updated = nav.read_text(encoding='utf8')
+        self.assertIn('- [撤销](docs/feature/draft/undo.md) (`undo`)', updated)
+        self.assertEqual(updated.count('撤销输入'), 1)
+        self.assertEqual(updated.count('<!-- ANS-CORE-FILES -->'), 1)
+        self.assertIn('留存手写备注', updated)
+        self.manage('remove-feature', **params, featureId='undo')
+        updated = nav.read_text(encoding='utf8')
+        self.assertNotIn('撤销', updated)
+        self.assertIn('新版保存', updated)
+        self.manage('remove-feature', **params, featureId='save')
+        updated = nav.read_text(encoding='utf8')
+        for phrase in ['新版保存', 'ANS-CORE-FILES', 'FLOW-SAVE', '保存输入']:
+            self.assertNotIn(phrase, updated)
+        for phrase in ['留存手写备注', '两项功能共用草稿。', '写集备注也须保留。', '- `src/undo.py`']:
+            self.assertEqual(updated.count(phrase), 1)
+        self.assertFalse(list(folder.glob('*-feature-map.md')))
+
+    def test_unrecognized_feature_list_keeps_a_full_navigation_snapshot(self):
+        self.create()
+        folder = self.root/'角色卡/tickets'
+        nav = folder/'feature-map.md'
+        handwritten = nav.read_text(encoding='utf8').replace('- [保存草稿](docs/feature/draft/save.md) (`save`)',
+                                                              '保存步骤改在离线手册中说明。')
+        nav.write_text(handwritten, encoding='utf8')
+        self.manage('update-feature', roleId='tickets', moduleId='draft', featureId='save',
+                    featureName='保存输入', coreFiles=[dict(path='src/save.py', type='entry', purpose='保存')])
+        backup, = folder.glob('*-feature-map.md')
+        self.assertEqual(backup.read_text(encoding='utf8'), handwritten)
+        current = nav.read_text(encoding='utf8')
+        self.assertIn(backup.name, current)
+        self.assertIn('| 保存输入 | [`src/save.py`]', current)
+
+    def test_transferred_core_tables_relocate_module_documents(self):
+        member = example()
+        draft = member['modules'][0]
+        path = '角色卡/tickets/docs/feature/draft/save.md'
+        draft['writeSet'].append(path)
+        rows = [dict(path=path, type='doc', symbol='# 保存草稿', purpose='核对保存条件'),
+                dict(path='src/save.py', type='implementation', purpose='保存输入'),
+                dict(path='src/post.py', type='dependency', purpose='查询状态')]
+        draft['features'][0]['coreFiles'] = rows
+        self.create(member)
+        self.create(dict(roleId='qa', roleName='测试', modules=[dict(moduleId='qa', moduleName='回归',
+                    writeSet=['tests/test.py'], features=[dict(featureId='run', featureName='执行')])]))
+        self.manage('transfer-module', roleId='tickets', moduleId='draft', toRoleId='qa')
+        folder = self.root/'角色卡/qa'
+        moved = json.loads((folder/'member.json').read_bytes())['modules'][-1]
+        dest = path.replace('/tickets/', '/qa/')
+        self.assertEqual(moved['features'][0]['coreFiles'], [dict(rows[0], path=dest), *rows[1:]])
+        self.assertIn(dest, moved['writeSet'])
+        self.assertIn('(docs/feature/draft/save.md)', (folder/'feature-map.md').read_text(encoding='utf8'))
+        self.assertNotIn('核对保存条件', (self.root/'角色卡/tickets/feature-map.md').read_text(encoding='utf8'))
+
     def test_missing_manifest_does_not_fall_back(self):
         self.project()
         role = self.config['roles']['tickets']

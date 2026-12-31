@@ -4,7 +4,7 @@
 
 这里按测试场景组织功能点。被测行为由[任务工具](../任务工具/feature-map.md)等实现组员维护，通用规则见[项目法案](../../references/project-rules.md)和[工作备忘录](../../references/role-memo.md)。
 
-按 `roleId / moduleId / featureId` 定位工作。表中链接指向主要工作文件。每个模块下列出的文件是该模块写集的上限，实际修改还须符合项目配置与当次指派。
+按 `roleId / moduleId / featureId` 定位功能。核心文件表列出关键入口和职责，依赖仅供查阅。修改范围以模块文件写集、角色边界、项目授权和本次指派的交集为准。
 
 <a id="cli"></a>
 
@@ -16,6 +16,20 @@
 | --- | --- |
 | [验证角色授权与派发](../../scripts/tests/test_role_authority_flow.py) `authorization` | `FLOW-CLI-AUTHORIZATION` 覆盖配置、凭证与版本校验，确认越权指派会被拒绝。 · 准备角色和凭证 → 提交指派 → 检查放行与拒绝 |
 | [验证执行、报告和复验](../../scripts/tests/test_role_authority_flow.py) `lifecycle` | `FLOW-CLI-LIFECYCLE` 核对任务执行、报告、依赖放行和返工时旧证据失效的行为。 · 执行依赖节点 → 提交报告并触发返工 → 检查复验状态 |
+
+<!-- ANS-CORE-FILES -->
+**功能点核心文件表**
+
+| 功能点 | 核心文件 | 函数或章节 | 职责 | 类型 |
+| --- | --- | --- | --- | --- |
+| 验证角色授权与派发 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_init_does_not_mint_acceptance_and_rejects_override_or_equal_secret` | 验证组长与验收凭证分离 | 测试 |
+| 验证角色授权与派发 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_credentials_are_not_role_names_scopes_or_project_keys` | 验证角色名、写集和项目密钥不能代替任务凭证 | 测试 |
+| 验证角色授权与派发 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `authenticate` | 定位被测的组员身份校验 | 只读依赖 |
+| 验证执行、报告和复验 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_real_developer_builder_test_flow_and_event_producers` | 验证开发、装配、测试和报告的执行者 | 测试 |
+| 验证执行、报告和复验 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_needs_work_cannot_be_bypassed_without_stop_and_retry` | 核对返工后的停止和重试要求 | 测试 |
+| 验证执行、报告和复验 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_revision_invalidates_preflight_and_cannot_delete_dependencies_to_bypass` | 核对版本修订后的依赖和重新预检 | 测试 |
+| 验证执行、报告和复验 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `operate` | 定位受测命令和任务状态转换 | 只读依赖 |
+<!-- ANS-CORE-FILES-END -->
 
 **模块文件写集**
 
@@ -31,6 +45,18 @@
 | --- | --- |
 | [选择回归场景](docs/validation/regression.md) `coverage` | `FLOW-REGRESSION-COVERAGE` 从用户行为、模块交接和风险中选出正常路径与应拒绝的操作。 · 分析变更 → 识别风险 → 列出回归场景 |
 | [记录复现与未测范围](docs/validation/regression.md) `results` | `FLOW-REGRESSION-RESULTS` 关联候选版本、命令、实际结果和阻塞原因，供验收组员复核。 · 绑定候选版本 → 记录执行结果 → 标明阻塞与未测项 |
+
+<!-- ANS-CORE-FILES -->
+**功能点核心文件表**
+
+| 功能点 | 核心文件 | 函数或章节 | 职责 | 类型 |
+| --- | --- | --- | --- | --- |
+| 选择回归场景 | [`角色卡/测试/docs/validation/regression.md`](docs/validation/regression.md) | `检查范围` | 列出迁移、跨模块写入、身份和证据失效场景 | 入口 |
+| 选择回归场景 | [`references/testing.md`](../../references/testing.md) | `Risk-Based Verification and Change Packages` | 按风险确定额外测试范围 | 只读依赖 |
+| 记录复现与未测范围 | [`角色卡/测试/docs/validation/regression.md`](docs/validation/regression.md) | `记录要求` | 列明候选版本、运行环境、输出和阻塞原因 | 入口 |
+| 记录复现与未测范围 | [`角色卡/测试/functional-description.md`](functional-description.md) | `测试职责与交接` | 明确原始输出、未测范围和复测记录交给谁 | 文档 |
+| 记录复现与未测范围 | [`references/evidence.md`](../../references/evidence.md) | `What counts as evidence` | 对照原始证据的记录要求 | 只读依赖 |
+<!-- ANS-CORE-FILES-END -->
 
 **模块文件写集**
 

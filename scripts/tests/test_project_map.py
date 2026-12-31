@@ -1,4 +1,5 @@
-"""Exercise the public project-map CLI against temporary, isolated teams."""
+"""Exercise the public project-map CLI and the checked-in feature tables."""
+import ast
 import json
 from pathlib import Path
 import re
@@ -13,6 +14,65 @@ CLI = Path(__file__).resolve().parents[1]/'task_ops.py'
 sys.path.insert(0, str(CLI.parent))
 from coordination_store import Rejected
 from task_ops import operate
+import team
+
+
+class RepositoryCoreFilesTests(unittest.TestCase):
+    def test_repository_feature_tables_and_reverse_index_match_the_files(self):
+        root = CLI.parents[1]
+        report = operate(root, None, 'project-map', {'check':True})
+        self.assertEqual(report['status'], 'ok', [i for i in report['issues'] if i['severity'] == 'error'])
+        manifests = {p.relative_to(root).as_posix() for p in (root/'角色卡').glob('*/member.json')
+                     if not p.with_name('archived.json').exists()}
+        self.assertTrue(manifests)
+        self.assertEqual({row.get('manifest') for row in report['members']}, manifests)
+        self.assertEqual(report['summary']['coveredFeatures'], report['summary']['features'])
+        expected = []
+        symbols = {}
+        for row in report['members']:
+            manifest = root/row['manifest']
+            source = json.loads(manifest.read_bytes())
+            nav = (root/row['navigation']).read_text(encoding='utf-8')
+            self.assertEqual(nav.count('<!-- ANS-CORE-FILES -->'), len(source['modules']))
+            prefix = manifest.parent.relative_to(root).as_posix()
+            modules = {m['moduleId']:m for m in row['modules']}
+            for module in source['modules']:
+                mid = module['moduleId']
+                self.assertIn(team.core_table(module, prefix), nav, f'Outdated navigation: {prefix}/{mid}')
+                features = {f['featureId']:f for f in modules[mid]['features']}
+                for feature in module['features']:
+                    fid = feature['featureId']
+                    with self.subTest(role=row['roleId'], module=mid, feature=fid):
+                        self.assertTrue(feature.get('coreFiles'))
+                        self.assertEqual(features[fid]['coreFiles'], feature['coreFiles'])
+                        location = dict(roleId=row['roleId'], moduleId=mid, featureId=fid)
+                        if 'flowId' in feature:
+                            location['flowId'] = feature['flowId']
+                        for item in feature['coreFiles']:
+                            path = item['path']
+                            self.assertTrue((root/path).is_file(), path)
+                            expected.append(location | item)
+                            if 'symbol' in item:
+                                if path not in symbols:
+                                    symbols[path] = self.locations(root/path)
+                                self.assertIn(item['symbol'], symbols[path], f"{path} lacks {item['symbol']}")
+        actual = [dict(ref, path=f['path']) for f in report['files'] for ref in f['features']]
+        self.assertCountEqual(actual, expected)
+        self.assertEqual(report['summary']['coreRefs'], len(expected))
+        self.assertEqual(report['summary']['coreFiles'], len({entry['path'] for entry in expected}))
+
+    @staticmethod
+    def locations(path):
+        # Only this repository test reads source. The public CLI never reads arbitrary project code.
+        text = path.read_text(encoding='utf-8-sig')
+        if path.suffix != '.py':
+            return text
+        tree = ast.parse(text, filename=str(path))
+        definitions = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+        names = {node.name for node in ast.walk(tree) if isinstance(node, definitions)}
+        for cls in (node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)):
+            names.update(f'{cls.name}.{node.name}' for node in cls.body if isinstance(node, definitions))
+        return names
 
 
 class ProjectMapTests(unittest.TestCase):
@@ -42,7 +102,8 @@ class ProjectMapTests(unittest.TestCase):
         self.put(prefix+'/member.json', json.dumps({
             'roleId':rid, 'roleName':'订单开发', 'group':'项目组',
             'modules':[dict(moduleId='draft', moduleName='草稿', writeSet=[path],
-                            features=[dict(featureId='save', featureName='保存订单')])]}))
+                            features=[dict(featureId='save', featureName='保存订单', coreFiles=[
+                                dict(path=path, type='entry', purpose='保存订单草稿', symbol='save')])])]}))
         return prefix
 
     def test_read_only_json_and_idempotent_self_contained_page(self):
@@ -67,6 +128,138 @@ class ProjectMapTests(unittest.TestCase):
         self.run_cli()
         self.assertEqual(previous, self.page.stat().st_mtime_ns)
         self.assertFalse((self.root/'.ans').exists())
+
+    def test_reverse_index_tracks_symbols_and_features_without_changing_owners(self):
+        manifest = self.root/self.member()/'member.json'
+        member = json.loads(manifest.read_bytes())
+        draft = member['modules'][0]
+        save = draft['features'][0]
+        save.update(description='暂存订单', flowId='FLOW-SAVE')
+        save['coreFiles'].append(dict(path='src/save.py', type='validation', symbol='check', purpose='检查数量'))
+        draft['features'].append(dict(featureId='review', featureName='复核订单', coreFiles=[
+            dict(path='src/save.py', type='implementation', symbol='check', purpose='复用数量校验')]))
+        manifest.write_text(json.dumps(member), encoding='utf-8')
+        self.member('角色卡/reader', 'reader', 'src/read.py')
+        reader = self.root/'角色卡/reader/member.json'
+        other = json.loads(reader.read_bytes())
+        other['modules'][0]['features'][0]['coreFiles'].append(
+            dict(path='src/save.py', type='dependency', symbol='save', purpose='读取已保存的草稿'))
+        reader.write_text(json.dumps(other), encoding='utf-8')
+        self.put('src/save.py', 'do-not-parse-source')
+        self.put('src/read.py', 'abc')
+        data = self.run_cli('--check')
+        self.assertNotIn('do-not-parse-source', json.dumps(data))
+        self.assertFalse(self.page.exists())
+        self.assertEqual(data['summary']['errors'], 0)
+        self.assertEqual(data['summary']['files'], 2)
+        self.assertEqual(data['summary']['coreFiles'], 2)
+        self.assertEqual(data['summary']['coreRefs'], 5)
+        self.assertEqual(data['summary']['coveredFeatures'], 3)
+        file = next(f for f in data['files'] if f['path'] == 'src/save.py')
+        self.assertEqual(file['owners'], [dict(roleId='api', moduleId='draft')])
+        self.assertCountEqual([(r['roleId'],r['featureId'],r['symbol'],r['type']) for r in file['features']], [
+            ('api','save','save','entry'), ('api','save','check','validation'),
+            ('api','review','check','implementation'), ('reader','save','save','dependency')])
+        entry, = [r for r in file['features'] if r['type'] == 'entry']
+        self.assertEqual(entry, dict(roleId='api', moduleId='draft', featureId='save', flowId='FLOW-SAVE',
+                                     type='entry', symbol='save', purpose='保存订单草稿'))
+        owner = next(m for m in data['members'] if m['roleId'] == 'reader')
+        self.assertEqual(owner['modules'][0]['writeSet'], ['src/read.py'])
+
+    def test_unowned_dependency_outside_scan_roots_and_missing_files_trace_back_to_features(self):
+        manifest = self.root/self.member()/'member.json'
+        data = json.loads(manifest.read_bytes())
+        feature = data['modules'][0]['features'][0]
+        feature['coreFiles'].extend([
+            dict(path='src/save.py', type='validation', symbol='check', purpose='检查数量'),
+            dict(path='shared/tax.md', type='dependency', purpose='税率说明')])
+        manifest.write_text(json.dumps(data), encoding='utf-8')
+        self.put('shared/tax.md', 'never-read-document-body')
+        result = self.run_cli('--check')
+        self.assertEqual(result['summary']['files'], 1)
+        self.assertEqual(result['summary']['coreFiles'], 2)
+        self.assertEqual(result['summary']['missing'], 1)
+        self.assertEqual(result['summary']['unowned'], 1)
+        locations = [dict(roleId='api', moduleId='draft', featureId='save')]
+        missing, = [i for i in result['issues'] if i['code'] == 'missing-file']
+        self.assertEqual(missing['features'], locations)  # one feature, two symbols
+        warning, = [i for i in result['issues'] if i['code'] == 'unowned-file']
+        self.assertEqual(warning['features'], locations)
+        self.assertEqual(warning['path'], 'shared/tax.md')
+        file = next(f for f in result['files'] if f['path'] == 'shared/tax.md')
+        self.assertTrue(file['exists'])
+        self.assertEqual(file['owners'], [])
+        self.assertNotIn('never-read-document-body', json.dumps(result))
+
+    def test_errors_are_local_to_the_row_and_untrusted_metadata_is_not_published(self):
+        manifest = self.root/self.member()/'member.json'
+        data = json.loads(manifest.read_bytes())
+        features = data['modules'][0]['features']
+        save = features[0]
+        save.update(description='暂存订单', flowId='FLOW-SAVE')
+        item, = save['coreFiles']
+        save['coreFiles'].extend([
+            dict(item), dict(item, path='other/file.py'), dict(item, symbol=''),
+            dict(item, path='../hidden.py', type='dependency'),
+            dict(item, path='.ans/private.json', type='dependency'),
+            dict(item, token='never-include-secret'), None,
+            dict(item, path='src/.env', type='dependency'),
+            dict(item, symbol='check', type='validation')])
+        features.append(dict(featureId='history', featureName='订单历史', coreFiles=[
+            dict(path='src/save.py', type='implementation', purpose='读取历史')]))
+        self.put('src/save.py', 'abc')
+        manifest.write_text(json.dumps(data), encoding='utf-8')
+        before = manifest.read_bytes()
+        result = self.run_cli('--check', code=1)
+        self.assertEqual(before, manifest.read_bytes())
+        self.assertFalse(self.page.exists())
+        self.assertEqual(result['summary']['coveredFeatures'], 1)
+        self.assertEqual(result['summary']['coreRefs'], 3)
+        self.assertEqual(result['summary']['features'], 2)
+        errors = [i for i in result['issues'] if i['severity'] == 'error']
+        self.assertEqual({i['coreRow']: i['code'] for i in errors}, {
+            2:'duplicate-core-file', 3:'outside-core-write-set', 4:'invalid-core-file',
+            5:'unsafe-core-file', 6:'unsafe-core-file', 7:'invalid-core-file', 8:'invalid-core-file',
+            9:'unsafe-core-file'})
+        for issue in errors:
+            self.assertEqual((issue['roleId'],issue['moduleId'],issue['featureId'],issue['flowId']),
+                             ('api','draft','save','FLOW-SAVE'))
+        good = result['members'][0]['modules'][0]['features'][0]
+        self.assertTrue(good['coreFilesInvalid'])
+        self.assertEqual([r['symbol'] for r in good['coreFiles']], ['save','check'])
+        self.assertEqual(len(result['files']), 1)
+        self.assertEqual(len(result['files'][0]['features']), 3)
+        self.run_cli(code=1)
+        for unpublished in ['../hidden.py', '.ans/private.json', 'never-include-secret', 'src/.env']:
+            self.assertNotIn(unpublished, json.dumps(result))
+            self.assertNotIn(unpublished, self.page.read_text(encoding='utf-8'))
+        self.run_cli(command='list-members', code=2)
+
+    def test_absent_table_is_legacy_but_empty_or_malformed_table_fails_audit(self):
+        manifest = self.root/self.member()/'member.json'
+        member = json.loads(manifest.read_bytes())
+        feature = member['modules'][0]['features'][0]
+        feature.pop('coreFiles')
+        self.put('src/save.py', 'abc')
+        manifest.write_text(json.dumps(member), encoding='utf-8')
+        result = self.run_cli('--check')
+        warning, = result['issues']
+        self.assertEqual((warning['severity'],warning['code'],warning['featureId']),
+                         ('warning','missing-core-files','save'))
+        self.assertEqual(result['files'][0]['features'], [])
+        self.assertEqual(result['summary']['coveredFeatures'], 0)
+        self.run_cli(command='list-members')
+        for value in (None, [], {'path':'src/save.py'}, 'src/save.py'):
+            with self.subTest(value=value):
+                feature['coreFiles'] = value
+                manifest.write_text(json.dumps(member), encoding='utf-8')
+                result = self.run_cli('--check', code=1)
+                issue, = result['issues']
+                self.assertEqual(issue['code'], 'invalid-core-files')
+                self.assertEqual(issue['featureId'], 'save')
+                self.assertEqual(result['summary']['coreFiles'], 0)
+                self.assertEqual(result['members'][0]['modules'][0]['features'][0]['coreFiles'], [])
+                self.assertEqual(result['files'][0]['owners'], [dict(roleId='api', moduleId='draft')])
 
     def test_foreign_file_and_output_parameters_never_overwritten(self):
         self.put('docs/project-map.html','handwritten')

@@ -17,6 +17,12 @@ TEMPLATE = Path(__file__).resolve().parents[1]/'assets/project-map/index.html'
 DEFAULT_ROOTS = ('src', 'scripts', 'tests')
 SKIP = {'node_modules', '__pycache__', 'vendor', 'dist', 'build', 'target', 'venv'}
 LOCATION_ERRORS = (ValueError, OSError, TypeError, KeyError)
+CORE_ERRORS = {
+    'invalid-core-file': '需要填写文件路径、类型和职责，函数或章节可选。',
+    'unsafe-core-file': '路径须为项目内可公开的精确文件，不能使用链接或私有路径。',
+    'outside-core-write-set': '文件不在本模块写集内。引用其他模块的文件时请标为只读依赖。',
+    'duplicate-core-file': '同一功能已登记该文件的同一函数或章节。',
+}
 
 
 def local_path(root, path):
@@ -70,6 +76,42 @@ def navigation(root, path):
             path_to_file = posixpath.normpath(posixpath.join(posixpath.dirname(path), target))
             links[module, item[3]] = (item[1], path_to_file)
     return links
+
+
+def feature_location(row, module, feature):
+    location = dict(roleId=row['roleId'], moduleId=module['moduleId'], featureId=feature['featureId'])
+    if 'flowId' in feature:
+        location['flowId'] = feature['flowId']
+    return location
+
+
+def audit_core_files(root, row, module, feature, report):
+    """Keep usable rows without publishing rejected paths or arbitrary metadata."""
+    location = feature_location(row, module, feature)
+    if 'coreFiles' not in feature:
+        report('warning', 'missing-core-files', '该功能尚未登记核心文件表。', path=row['manifest'], **location)
+        return
+    items = feature['coreFiles']
+    valid = feature['coreFiles'] = []
+    if not isinstance(items, list) or not items:
+        report('error', 'invalid-core-files', '核心文件表必须是非空数组。', path=row['manifest'], **location)
+    else:
+        seen = set()
+        for index, item in enumerate(items, 1):
+            try:
+                team.validate_core_file(root, module, item, seen)
+            except LOCATION_ERRORS as exc:
+                code = exc.code if isinstance(exc, team.CoreFileError) else 'unsafe-core-file'
+                # Only these errors occur after the path passed safety checks.
+                path = item['path'] if code in ('outside-core-write-set', 'duplicate-core-file') else row['manifest']
+                report('error', code, f'核心文件表第 {index} 行，'+CORE_ERRORS[code],
+                       path=path, coreRow=index, **location)
+            else:
+                valid.append(item)
+        if len(valid) == len(items):
+            return
+    feature['coreFilesInvalid'] = True
+    row['invalid'] = True
 
 
 def member_row(root, role, config, report):
@@ -143,6 +185,7 @@ def member_row(root, role, config, report):
             if not any(path == s or s.endswith('/') and path.startswith(s) for s in scopes):
                 report('error', 'outside-boundary', '模块写集超出角色边界第 1 节。', path=path, **owner)
         for feature in module['features']:
+            audit_core_files(root, row, module, feature, report)
             fid = feature['featureId']
             item = links.get((mid, fid))
             default = posixpath.join(folder, 'docs/feature', mid, fid+'.md')
@@ -198,7 +241,7 @@ def build_map(root, extra):
     def record(path):
         key = team.file_key(path)
         if key not in files:
-            files[key] = dict(path=path, exists=safe(root, path).is_file(), owners=[])
+            files[key] = dict(path=path, exists=safe(root, path).is_file(), owners=[], features=[])
         return files[key]
 
     for row in members:
@@ -207,6 +250,18 @@ def build_map(root, extra):
                 record(path)['owners'].append(dict(roleId=row['roleId'], moduleId=module['moduleId']))
     modules = [m for row in members for m in row['modules']]
     declared = len(files)
+    # Index references separately, after ownership. A dependency may be outside
+    # the scanned roots and must never add a module owner or expand a write set.
+    covered = 0
+    for row in members:
+        for module in row['modules']:
+            for feature in module['features']:
+                if feature.get('coreFiles') and not feature.get('coreFilesInvalid'):
+                    covered += 1
+                location = feature_location(row, module, feature)
+                for item in feature.get('coreFiles', []):
+                    metadata = {k: v for k, v in item.items() if k != 'path'}
+                    record(item['path'])['features'].append(location | metadata)
     for conflict in conflicts(entries):
         if 'flowId' in conflict:
             report('error', 'duplicate-flow', '流程标识重复。', flowId=conflict['flowId'], owners=conflict['owners'])
@@ -243,20 +298,29 @@ def build_map(root, extra):
     for file in indexed:
         path = file['path']
         owners = file['owners']
+        related = {}
+        for ref in file['features']:
+            key = (ref['roleId'], ref['moduleId'], ref['featureId'])
+            related[key] = {k: ref[k] for k in ('roleId', 'moduleId', 'featureId', 'flowId') if k in ref}
+        links = dict(features=list(related.values())) if related else {}
         if not owners:
             unowned += 1
-            report('warning', 'unowned-file', '扫描范围内的文件尚未登记到模块。', path=path)
+            message = '只读依赖尚未登记到任何模块写集。' if related else '扫描范围内的文件尚未登记到模块。'
+            report('warning', 'unowned-file', message, path=path, **links)
         elif len(owners) > 1:
-            report('error', 'duplicate-owner', '同一文件由多个模块认领。', path=path, owners=owners)
+            report('error', 'duplicate-owner', '同一文件由多个模块认领。', path=path, owners=owners, **links)
         if not file['exists']:
             missing += 1
-            report('warning', 'missing-file', '写集文件尚未创建或路径已失效。', path=path, owners=owners)
+            message = '写集文件尚未创建或路径已失效。' if owners else '只读依赖文件尚未创建或路径已失效。'
+            report('warning', 'missing-file', message, path=path, owners=owners, **links)
     errors = sum(i['severity'] == 'error' for i in issues)
     issues.sort(key=lambda i: (i['severity'], i['code'], i.get('path', '')))
     return dict(schemaVersion=1, status='audit-failed' if errors else 'ok', project=root.name,
                 leader=dict(roleId=config.get('schedulerRoleId', 'leader'), roleName='组长'),
                 summary=dict(members=len(members), modules=len(modules),
                              features=sum(len(m['features']) for m in modules), files=declared,
+                             coreFiles=sum(bool(f['features']) for f in indexed),
+                             coreRefs=sum(len(f['features']) for f in indexed), coveredFeatures=covered,
                              unowned=unowned, missing=missing, errors=errors, warnings=len(issues)-errors),
                 sourceRoots=sources, members=members, files=indexed, issues=issues)
 

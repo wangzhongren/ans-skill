@@ -5,9 +5,9 @@ from pathlib import Path
 import re
 
 from coordination_store import MARKER, Rejected, Store, atomic, file_hash, now, read_task_page, safe
-from team import (ARCHIVE, DOCS, FLOW_FIELDS, GOVERNANCE, ROLE_DIRS, archived, card_identity, documents,
+from team import (ARCHIVE, DOCS, FLOW_FIELDS, GOVERNANCE, ROLE_DIRS, archived, boundary_paths, card_identity, documents,
                   file_key, flow_conflicts, flow_note, identifier, leaders, module_files, project_config, recruit,
-                  require, reserved, roster, validate_member)
+                  require, reserved, roster, sync_core_tables, validate_member)
 
 CONFIG = '.ans/project.json'
 FIXED_ROOTS = {'src', 'scripts', 'test', 'tests', 'common', 'source', 'node_modules'}
@@ -275,7 +275,7 @@ def change_member(command, data, member, recipient):
         module['features'].append(data['feature'])
     elif command == 'update-feature':
         patch = {k: v for k, v in data.items() if k not in {'roleId', 'moduleId', 'featureId'}}
-        require(patch and set(patch) <= FLOW_FIELDS | {'featureName'}, 'Expected feature metadata')
+        require(patch and set(patch) <= FLOW_FIELDS | {'featureName', 'coreFiles'}, 'Expected feature metadata')
         pick(module['features'], 'featureId', data.get('featureId')).update(patch)
     elif command == 'remove-feature':
         fields('moduleId', 'featureId')
@@ -328,34 +328,52 @@ def merge_boundary(root, row, new, generated):
     return set(grants)
 
 
-def feature_table(intro, mid, features, previous):
-    """Match a migrated card's feature table by stable ID, retaining author notes."""
-    lines = intro.splitlines()
+def edit_rows(text, pattern, previous, current, render):
+    """Patch identified rows in place, leaving free-form paragraphs between them intact."""
+    lines = text.splitlines()
     rows = {}
     for i, line in enumerate(lines):
-        match = re.match(r'^\| \[.*?\]\(.*?\) `([\w-]+)` \|', line)
-        if match:
-            rows[match[1]] = (i, line)
-    if not rows:
-        return None
-    updated = []
+        match = re.match(pattern, line)
+        if match and match[1] in previous:
+            if match[1] in rows:
+                return None
+            rows[match[1]] = i
+    if not rows or set(rows) != set(previous):
+        return None  # Unknown layouts require the full migration snapshot.
+    last = max(rows.values())
+    table = lines[last].startswith('|')
+    for key, i in rows.items():
+        lines[i] = render(key, lines[i], table) if key in current else None
+    lines[last+1:last+1] = [render(key, None, table) for key in current if key not in rows]
+    return '\n'.join(line for line in lines if line is not None).rstrip('\n')+'\n\n'
+
+
+def feature_table(intro, mid, features, previous):
+    """Match both generated lists and migrated tables by stable feature ID."""
     old_notes = {f['featureId']: flow_note(f) for f in previous}
-    for feature in features:
-        fid, name = feature['featureId'], feature['featureName']
+    current = {f['featureId']: f for f in features}
+
+    def render(fid, line, table):
+        feature = current[fid]
+        name = feature['featureName']
         note = flow_note(feature)
-        if fid in rows:
-            line = rows[fid][1].replace(rows[fid][1].split('](', 1)[0], '| ['+name, 1)
-            old_note = old_notes.get(fid)
-            if note and note != old_note:
-                if old_note and old_note in line:
-                    line = line.replace(old_note, note, 1)
-                else:
-                    line = line.rstrip(' |')+' · '+note+' |'
-            updated.append(line)
-        else:
-            updated.append(f'| [{name}](docs/feature/{mid}/{fid}.md) `{fid}` | {note or "见功能说明。"} |')
-    first, last = min(i for i, _ in rows.values()), max(i for i, _ in rows.values())
-    return '\n'.join(lines[:first]+updated+lines[last+1:]).rstrip()+'\n\n'
+        if line is None:
+            link = f'[{name}](docs/feature/{mid}/{fid}.md)'
+            if table:
+                return f'| {link} `{fid}` | {note or "见功能说明。"} |'
+            return f'- {link} (`{fid}`)'+(' · '+note if note else '')
+        line = line[0]+' ['+name+line[line.index(']('):]
+        old_note = old_notes[fid]
+        if note and note != old_note:
+            if old_note and old_note in line:
+                line = line.replace(old_note, note, 1)
+            elif line.startswith('|'):
+                line = line.rstrip(' |')+' · '+note+' |'
+            else:
+                line += ' · '+note
+        return line
+
+    return edit_rows(intro, r'^(?:\||-) \[.*?\]\(.*?\) \(?`([\w-]+)`(?:\)| \|)', old_notes, current, render)
 
 
 def navigation(existing, generated, old, new):
@@ -384,13 +402,16 @@ def navigation(existing, generated, old, new):
             if before['features'] == module['features'] and before['writeSet'] == module['writeSet']:
                 text = original[mid].replace('## '+before['moduleName'], '## '+module['moduleName'], 1)
             else:
-                intro, marker, _ = original[mid].partition('**模块文件写集**')
+                intro, marker, writes = original[mid].partition('**模块文件写集**')
                 if before['features'] != module['features']:
                     intro = feature_table(intro, mid, module['features'], before['features'])
-                if marker and intro:
-                    text = intro.replace('## '+before['moduleName'], '## '+module['moduleName'], 1)
-                    writes = original[mid] if before['writeSet'] == module['writeSet'] else generated_section
-                    text += marker+writes.partition(marker)[2]
+                if before['writeSet'] != module['writeSet']:
+                    writes = edit_rows(writes, r'^- \[?`([^`]+)`', before['writeSet'], module['writeSet'],
+                                       lambda path, line, table: line or f'- `{path}`')
+                if not marker or not intro or not writes:
+                    return None
+                text = intro.replace('## '+before['moduleName'], '## '+module['moduleName'], 1)
+                text += marker+writes
             old_note, note = flow_note(before), flow_note(module)
             if note and old_note != note and note not in text:
                 if old_note and old_note in text:
@@ -408,17 +429,21 @@ def render_change(root, row, new, command, data):
         if name.split('/')[0].casefold() in ROLE_DIRS:
             require(name in required or name.startswith(folder+'/docs/') and name.endswith('.md'),
                     'Invalid member work document: '+name)
-    scopes = merge_boundary(root, row, new, generated)
     updates = {}
     old = member_data(row)
     old_docs, _ = documents(old, folder)
     nav_path = safe(root, folder+'/feature-map.md')
+    table_only = command == 'update-feature' and set(data) == {'roleId', 'moduleId', 'featureId', 'coreFiles'}
     merged = None
     if nav_path.is_file():
-        merged = navigation(nav_path.read_text(encoding='utf-8-sig'), generated['feature-map.md'], old, new)
+        existing = nav_path.read_text(encoding='utf-8-sig')
+        merged = existing if table_only else navigation(existing, generated['feature-map.md'], old, new)
         if merged:
-            generated['feature-map.md'] = merged
+            generated['feature-map.md'] = sync_core_tables(merged, new, folder)
+    scopes = boundary_paths(root, row['boundary']) if table_only else merge_boundary(root, row, new, generated)
     for filename, text in generated.items():
+        if table_only and filename not in {'member.json', 'feature-map.md', 'changelog.md'}:
+            continue
         path = folder+'/'+filename
         dest = safe(root, path)
         if filename.startswith('docs/feature/') and filename in old_docs and not dest.exists():
@@ -446,6 +471,8 @@ def render_change(root, row, new, command, data):
                             text += '\n## 工作立场'+existing.partition('## 工作立场')[2]
                         if filename == 'feature-map.md' and '## 历史参考' in existing:
                             text += '\n## 历史参考'+existing.partition('## 历史参考')[2]
+                            # An unanchored legacy index may have appended tables after its history.
+                            text = sync_core_tables(text, new, folder)
                         snapshot = file_hash(root, path)[:16]+'-'+filename
                         updates[folder+'/'+snapshot] = existing
                         text += '\n[迁移前的完整说明]('+snapshot+')\n'
@@ -510,6 +537,7 @@ def staff(root, config, command, data):
         source = Path(selected[rid]['card']).parent
         destination = Path(selected[target]['card']).parent
         module = changed[target]['modules'][-1]
+        relocated = {}
         for i, name in enumerate(module['writeSet']):
             if name.startswith(source.as_posix()+'/'):
                 relative = Path(name).relative_to(source)
@@ -518,8 +546,13 @@ def staff(root, config, command, data):
                 dest = (destination/relative).as_posix()
                 require(not safe(root, dest).exists(), 'Destination work document already exists')
                 module['writeSet'][i] = dest
+                relocated[name] = dest
                 if safe(root, name).is_file():
                     pending[dest] = safe(root, name).read_text(encoding='utf-8-sig')
+        for feature in module['features']:
+            for item in feature.get('coreFiles', []):
+                if item['path'] in relocated:
+                    item['path'] = relocated[item['path']]
     claims = [(r, s) for r, s in entries if r['roleId'] not in selected]
     registry = deepcopy(config)
     involved = set()

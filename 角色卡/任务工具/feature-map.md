@@ -4,6 +4,8 @@
 
 人事命令见[组员管理](../../references/team-formation.md)。[模块写集](../../references/module-boundary.md)在任务预检和初始化时核对。派发与独立验收分别见[任务操作](../../references/task-operations.md)和[任务工具权限与证据](docs/feature/task-authority.md)。
 
+按 `roleId / moduleId / featureId` 定位功能。核心文件表列出关键入口和职责，依赖仅供查阅。修改范围以模块文件写集、角色边界、项目授权和本次指派的交集为准。
+
 <a id="team"></a>
 
 ## 组员管理 `team`
@@ -16,8 +18,42 @@
 | [查看组员与模块](../../scripts/team.py) `roster` | `FLOW-TEAM-ROSTER` 列出在岗组员的模块和功能点，跳过归档卡片。 · 读取角色登记 → 筛选在岗组员 → 汇总分工 |
 | [核对模块写集](../../scripts/team.py) `scope` | `FLOW-TEAM-SCOPE` 检查模块写集是否超出角色边界，核对任务选择的功能点和文件。 · 读取模块清单 → 比对边界与任务 → 放行或拒绝 |
 | [更新或归档组员](../../scripts/personnel.py) `manage` | `FLOW-TEAM-MANAGE` 修改组员姓名、组别或职责，离岗时保留原始资料和归档记录。 · 选择组员 → 核对在办任务 → 更新资料或归档 |
-| [维护和移交模块与功能点](../../scripts/personnel.py) `modules` | `FLOW-TEAM-MODULES` 调整模块和功能点，移交模块时同步更新双方的资料与边界。 · 提交变更 → 检查在办任务与冲突 → 同步分工 |
+| [维护和移交模块与功能点](../../scripts/personnel.py) `modules` | `FLOW-TEAM-MODULES` 调整模块和功能点，维护核心文件表，移交时同步双方资料与边界。 · 选择模块或功能 → 核对写集和核心文件 → 同步分工与导航 |
 | [维护文档与基础配置](../../scripts/personnel.py) `documents` | `FLOW-TEAM-DOCUMENTS` 允许组长维护角色资料、文档和基础配置，拒绝写入源码和独立证据。 · 提交修改 → 核对目标与权限 → 保存或拒绝 |
+
+<!-- ANS-CORE-FILES -->
+**功能点核心文件表**
+
+| 功能点 | 核心文件 | 函数或章节 | 职责 | 类型 |
+| --- | --- | --- | --- | --- |
+| 招募具名组员 | [`scripts/team.py`](../../scripts/team.py) | `recruit` | 检查组员身份和文件归属，创建角色目录 | 入口 |
+| 招募具名组员 | [`scripts/team.py`](../../scripts/team.py) | `validate_member` | 校验模块、功能点和文件范围 | 校验 |
+| 招募具名组员 | [`scripts/team.py`](../../scripts/team.py) | `documents` | 生成角色卡、边界、功能导航和说明 | 实现 |
+| 招募具名组员 | [`scripts/tests/test_team.py`](../../scripts/tests/test_team.py) | `test_cli_leader_only_and_nonoverwrite` | 验证招募凭证和已有角色保护 | 测试 |
+| 查看组员与模块 | [`scripts/team.py`](../../scripts/team.py) | `roster` | 汇总在岗组员的模块、功能与边界 | 入口 |
+| 查看组员与模块 | [`scripts/team.py`](../../scripts/team.py) | `discover_cards` | 合并项目登记与标准角色目录 | 实现 |
+| 查看组员与模块 | [`scripts/team.py`](../../scripts/team.py) | `archived` | 识别已归档的角色 | 校验 |
+| 查看组员与模块 | [`scripts/tests/test_team.py`](../../scripts/tests/test_team.py) | `test_legacy_discovery_and_ownership` | 覆盖旧卡发现和已有文件归属 | 测试 |
+| 核对模块写集 | [`scripts/team.py`](../../scripts/team.py) | `bind_node` | 将任务绑定到组员、模块和功能点，限制本次写集 | 入口 |
+| 核对模块写集 | [`scripts/team.py`](../../scripts/team.py) | `validate_module_writes` | 校验精确文件路径与重复归属 | 校验 |
+| 核对模块写集 | [`scripts/team.py`](../../scripts/team.py) | `validate_core_file` | 核对核心文件的类型、路径、所属模块与重复行 | 校验 |
+| 核对模块写集 | [`scripts/team.py`](../../scripts/team.py) | `read_member` | 将模块写集与角色边界比对 | 校验 |
+| 核对模块写集 | [`scripts/tests/test_team.py`](../../scripts/tests/test_team.py) | `test_cross_module_and_invalid_selection` | 验证跨模块写入和错误选择会被拒绝 | 测试 |
+| 核对模块写集 | [`scripts/tests/test_team.py`](../../scripts/tests/test_team.py) | `test_core_dependencies_never_grant_writes_or_replace_module_scope` | 核对功能关联不会扩大写权限或取代模块范围 | 测试 |
+| 更新或归档组员 | [`scripts/personnel.py`](../../scripts/personnel.py) | `staff` | 处理组员资料变更和离岗归档 | 入口 |
+| 更新或归档组员 | [`scripts/personnel.py`](../../scripts/personnel.py) | `ensure_idle` | 阻止变更影响在办任务 | 校验 |
+| 更新或归档组员 | [`scripts/personnel.py`](../../scripts/personnel.py) | `sync_registry` | 同步角色登记并保留已批准的授权范围 | 实现 |
+| 更新或归档组员 | [`scripts/tests/test_team.py`](../../scripts/tests/test_team.py) | `test_transfer_ownership_archive_and_conflict` | 验证移交、归档和归属冲突 | 测试 |
+| 维护和移交模块与功能点 | [`scripts/personnel.py`](../../scripts/personnel.py) | `change_member` | 调整模块、功能点及核心文件表，处理模块移交 | 入口 |
+| 维护和移交模块与功能点 | [`scripts/personnel.py`](../../scripts/personnel.py) | `render_change` | 同步清单、边界和功能导航，保留手写说明 | 实现 |
+| 维护和移交模块与功能点 | [`scripts/team.py`](../../scripts/team.py) | `sync_core_tables` | 按模块在导航中生成和更新核心文件表 | 实现 |
+| 维护和移交模块与功能点 | [`scripts/tests/test_team.py`](../../scripts/tests/test_team.py) | `test_flow_metadata_survives_edits_and_transfer` | 核对编辑和移交后的流程元数据 | 测试 |
+| 维护和移交模块与功能点 | [`scripts/tests/test_team.py`](../../scripts/tests/test_team.py) | `test_core_tables_stay_in_sync_across_feature_changes` | 验证新增、编辑和移除功能时表格与清单一致 | 测试 |
+| 维护文档与基础配置 | [`scripts/personnel.py`](../../scripts/personnel.py) | `write_document` | 按组长权限保存项目文档和角色资料 | 入口 |
+| 维护文档与基础配置 | [`scripts/personnel.py`](../../scripts/personnel.py) | `managed_path` | 检查写入目标，阻止修改源码和受保护文件 | 校验 |
+| 维护文档与基础配置 | [`scripts/personnel.py`](../../scripts/personnel.py) | `update_settings` | 仅合并允许调整的基础配置 | 实现 |
+| 维护文档与基础配置 | [`scripts/tests/test_team.py`](../../scripts/tests/test_team.py) | `test_leader_files_and_source_denial` | 验证文档可写、源码拒写 | 测试 |
+<!-- ANS-CORE-FILES-END -->
 
 **模块文件写集**
 
@@ -36,6 +72,24 @@
 | [按模块和功能点派发](../../scripts/task_ops.py) `dispatch` | `FLOW-TASKS-DISPATCH` 派发前核对客户白板讲解、授权、依赖和模块写集，限制本次可修改的文件。 · 核对讲解与授权 → 核对依赖和写集 → 签发指派或拒绝 |
 | [核对版本和验收证据](../../scripts/task_ops.py) `acceptance` | `FLOW-TASKS-ACCEPTANCE` 检查验收身份、候选版本和执行证据是否匹配。 · 确认验收身份 → 比对候选与证据 → 记录状态或拒绝 |
 
+<!-- ANS-CORE-FILES -->
+**功能点核心文件表**
+
+| 功能点 | 核心文件 | 函数或章节 | 职责 | 类型 |
+| --- | --- | --- | --- | --- |
+| 按模块和功能点派发 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `operate` | 处理派发，核对版本、依赖与授权并签发指派 | 入口 |
+| 按模块和功能点派发 | [`scripts/team.py`](../../scripts/team.py) | `bind_node` | 读取选中模块的写集并限制任务文件 | 只读依赖 |
+| 按模块和功能点派发 | [`scripts/whiteboard.py`](../../scripts/whiteboard.py) | `require_briefing` | 确认客户已听取当前版本的方案讲解 | 只读依赖 |
+| 按模块和功能点派发 | [`scripts/coordination_store.py`](../../scripts/coordination_store.py) | `Store.commit` | 保存指派事件和更新后的任务状态 | 实现 |
+| 按模块和功能点派发 | [`scripts/tests/test_task_ops.py`](../../scripts/tests/test_task_ops.py) | `test_dispatch_requires_explicit_consent_without_auto` | 验证未开启自动派发时必须提供明确授权 | 测试 |
+| 核对版本和验收证据 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `authority_valid` | 核验独立验收角色及其资料 | 校验 |
+| 核对版本和验收证据 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `evidence_valid` | 比对当前候选、报告、运行环境和检查日志 | 校验 |
+| 核对版本和验收证据 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `acceptance_results` | 逐项核对验收结果和证据引用 | 实现 |
+| 核对版本和验收证据 | [`scripts/coordination_store.py`](../../scripts/coordination_store.py) | `read_task_page` | 核对任务原文和事件链，拒绝手改记录 | 实现 |
+| 核对版本和验收证据 | [`scripts/tests/test_task_ops.py`](../../scripts/tests/test_task_ops.py) | `test_failed_or_stale_evidence_never_verifies` | 验证过期证据无法通过验收 | 测试 |
+| 核对版本和验收证据 | [`scripts/validate_task_flow.py`](../../scripts/validate_task_flow.py) | `validate_flow` | 在隔离项目回放完整任务流程 | 测试 |
+<!-- ANS-CORE-FILES-END -->
+
 **模块文件写集**
 
 - [`scripts/task_ops.py`](../../scripts/task_ops.py)
@@ -51,14 +105,44 @@
 
 ## 项目地图与审计 `map`
 
-`FLOW-MAP` 从角色清单建立项目地图，查找功能入口、文件归属和分工问题。 · 读取角色卡 → 汇总模块与写集 → 生成地图或报告
+`FLOW-MAP` 从组员、模块和功能定位实现文件，反查受影响的功能并审计文件归属。 · 读取角色卡 → 汇总模块与写集 → 生成地图或报告
 
 | 功能点 | 流程标识、说明与主要步骤 |
 | --- | --- |
 | [打开项目地图](docs/feature/map/open.md) `open` | `FLOW-MAP-OPEN` 组长刷新项目地图并调用默认浏览器，无法启动时返回本地链接。 · 指定项目目录 → 刷新地图 → 打开页面或返回链接 |
-| [浏览角色与功能地图](docs/feature/map/explore.md) `explore` | `FLOW-MAP-EXPLORE` 从组员定位到模块，查看功能说明、流程和可修改文件。 · 选择组员 → 打开模块 → 查看功能和写集 |
-| [反查文件归属](docs/feature/map/ownership.md) `ownership` | `FLOW-MAP-OWNERSHIP` 按文件路径找出负责的组员和模块，标出待归属、未创建和重复认领的文件。 · 输入文件路径 → 匹配模块写集 → 显示归属或异常 |
-| [审计项目分工](docs/feature/map/audit.md) `audit` | `FLOW-MAP-AUDIT` 核对在岗角色、流程标识、文件边界和功能入口，支持只读检查。 · 读取清单 → 核对边界与冲突 → 输出审计结果 |
+| [浏览角色与功能地图](docs/feature/map/explore.md) `explore` | `FLOW-MAP-EXPLORE` 按组员和模块定位功能，查看流程、核心文件表和模块写集。 · 选择组员和模块 → 查看功能流程 → 定位核心文件与入口 |
+| [反查文件归属](docs/feature/map/ownership.md) `ownership` | `FLOW-MAP-OWNERSHIP` 从文件查找所属模块与组员，列出引用该文件的功能和只读依赖。 · 输入文件路径 → 核对模块归属 → 查看关联功能和流程 |
+| [审计项目分工](docs/feature/map/audit.md) `audit` | `FLOW-MAP-AUDIT` 核对模块归属、流程标识和核心文件表，指出缺失、重复及越界的引用。 · 读取清单 → 核对写集与功能引用 → 输出问题和覆盖情况 |
+
+<!-- ANS-CORE-FILES -->
+**功能点核心文件表**
+
+| 功能点 | 核心文件 | 函数或章节 | 职责 | 类型 |
+| --- | --- | --- | --- | --- |
+| 打开项目地图 | [`scripts/project_map.py`](../../scripts/project_map.py) | `open_project_map` | 刷新地图后请求浏览器打开本地页面 | 入口 |
+| 打开项目地图 | [`scripts/project_map.py`](../../scripts/project_map.py) | `launch_page` | 构造本地地址并在打开失败时返回链接 | 实现 |
+| 打开项目地图 | [`scripts/tests/test_project_map.py`](../../scripts/tests/test_project_map.py) | `test_open_refreshes_before_launch_and_encodes_only_the_local_map` | 核对生成与打开顺序和目标地址 | 测试 |
+| 打开项目地图 | [`角色卡/任务工具/docs/feature/map/open.md`](docs/feature/map/open.md) | `打开项目地图` | 说明组长命令和失败处理 | 文档 |
+| 浏览角色与功能地图 | [`assets/project-map/index.html`](../../assets/project-map/index.html) | `graph` | 展示从组长、组员到模块的分工关系 | 入口 |
+| 浏览角色与功能地图 | [`assets/project-map/index.html`](../../assets/project-map/index.html) | `featurePanel` | 展示选中功能的说明与流程 | 实现 |
+| 浏览角色与功能地图 | [`assets/project-map/index.html`](../../assets/project-map/index.html) | `coreTable` | 列出关键文件、函数或章节、职责和类型 | 实现 |
+| 浏览角色与功能地图 | [`scripts/project_map.py`](../../scripts/project_map.py) | `member_row` | 读取成员清单并匹配功能说明入口 | 实现 |
+| 浏览角色与功能地图 | [`角色卡/任务工具/docs/feature/map/explore.md`](docs/feature/map/explore.md) | `浏览角色与功能地图` | 说明如何定位功能、查看流程和关键文件 | 文档 |
+| 反查文件归属 | [`scripts/project_map.py`](../../scripts/project_map.py) | `build_map` | 合并文件归属和功能引用，单独保留只读依赖 | 实现 |
+| 反查文件归属 | [`assets/project-map/index.html`](../../assets/project-map/index.html) | `fileRows` | 列出文件和所属模块 | 入口 |
+| 反查文件归属 | [`assets/project-map/index.html`](../../assets/project-map/index.html) | `fileDetails` | 按功能汇总引用同一文件的入口、职责与只读依赖 | 实现 |
+| 反查文件归属 | [`scripts/tests/test_project_map.py`](../../scripts/tests/test_project_map.py) | `test_boundary_and_duplicate_claims_report_both_owners` | 检查重复认领时保留全部归属信息 | 测试 |
+| 反查文件归属 | [`scripts/tests/test_project_map.py`](../../scripts/tests/test_project_map.py) | `test_reverse_index_tracks_symbols_and_features_without_changing_owners` | 验证同文件多入口和跨模块反查，确认归属不变 | 测试 |
+| 反查文件归属 | [`角色卡/任务工具/docs/feature/map/ownership.md`](docs/feature/map/ownership.md) | `反查文件归属` | 说明如何复核归属和改动影响 | 文档 |
+| 审计项目分工 | [`scripts/project_map.py`](../../scripts/project_map.py) | `project_map` | 执行只读检查或生成离线报告 | 入口 |
+| 审计项目分工 | [`scripts/project_map.py`](../../scripts/project_map.py) | `audit_core_files` | 按功能定位缺表、无效路径和重复行，保留可用记录 | 校验 |
+| 审计项目分工 | [`scripts/project_map.py`](../../scripts/project_map.py) | `build_map` | 汇总角色、写集、功能关联及问题统计 | 实现 |
+| 审计项目分工 | [`scripts/team.py`](../../scripts/team.py) | `validate_core_file` | 复用组员清单的逐行校验规则 | 只读依赖 |
+| 审计项目分工 | [`assets/project-map/index.html`](../../assets/project-map/index.html) | `audit` | 按问题类型展示审计结果和定位入口 | 实现 |
+| 审计项目分工 | [`scripts/tests/test_project_map.py`](../../scripts/tests/test_project_map.py) | `test_errors_and_untrusted_strings_never_escape_page` | 验证问题报告与页面内容安全 | 测试 |
+| 审计项目分工 | [`scripts/tests/test_project_map.py`](../../scripts/tests/test_project_map.py) | `test_errors_are_local_to_the_row_and_untrusted_metadata_is_not_published` | 验证局部错误不会隐藏其他有效功能或公开危险路径 | 测试 |
+| 审计项目分工 | [`角色卡/任务工具/docs/feature/map/audit.md`](docs/feature/map/audit.md) | `审计项目分工` | 说明审计范围、提示和退出码 | 文档 |
+<!-- ANS-CORE-FILES-END -->
 
 **模块文件写集**
 
@@ -81,6 +165,26 @@
 | [准备需求白板](../../references/whiteboard.md#准备内容) `prepare` | `FLOW-BOARD-PREPARE` 整理客户遇到的问题、改动或设计方案、操作步骤和验收条件。 · 说明问题 → 写明方案 → 生成白板 |
 | [向客户讲解方案](../../references/whiteboard.md#讲解当前版本) `present` | `FLOW-BOARD-PRESENT` 在白板上分步展示方案和异常情况，圈画重点并记录讨论意见。 · 展示问题 → 演示方案 → 记录反馈 |
 | [核对派发前的讲解记录](../../references/whiteboard.md#登记与派发) `record` | `FLOW-BOARD-RECORD` 绑定沟通出处、任务版本与白板摘要，阻止缺失或过期的讲解记录用于派发。 · 登记讲解出处 → 对照计划和白板 → 放行或拒绝派发 |
+
+<!-- ANS-CORE-FILES -->
+**功能点核心文件表**
+
+| 功能点 | 核心文件 | 函数或章节 | 职责 | 类型 |
+| --- | --- | --- | --- | --- |
+| 准备需求白板 | [`scripts/whiteboard.py`](../../scripts/whiteboard.py) | `generate` | 生成或重新打开讲解白板，保护手写文件 | 入口 |
+| 准备需求白板 | [`scripts/whiteboard.py`](../../scripts/whiteboard.py) | `normalize` | 校验问题、方案和步骤，按流程标识补充内容 | 校验 |
+| 准备需求白板 | [`scripts/tests/test_whiteboard.py`](../../scripts/tests/test_whiteboard.py) | `test_import_flow_from_a_member` | 验证从组员清单导入指定流程 | 测试 |
+| 准备需求白板 | [`references/whiteboard.md`](../../references/whiteboard.md) | `准备内容` | 说明组长如何准备客户可读的方案 | 文档 |
+| 向客户讲解方案 | [`assets/whiteboard/index.html`](../../assets/whiteboard/index.html) | `guide` | 逐步讲解问题、方案、步骤与验收条件 | 入口 |
+| 向客户讲解方案 | [`assets/whiteboard/index.html`](../../assets/whiteboard/index.html) | `marks` | 绘制现场批注和标记 | 实现 |
+| 向客户讲解方案 | [`assets/whiteboard/index.html`](../../assets/whiteboard/index.html) | `download` | 导出讲解材料供客户留存 | 实现 |
+| 向客户讲解方案 | [`references/whiteboard.md`](../../references/whiteboard.md) | `讲解当前版本` | 说明白板展示、讲解与反馈方式 | 文档 |
+| 核对派发前的讲解记录 | [`scripts/whiteboard.py`](../../scripts/whiteboard.py) | `receipt` | 核对讲解出处、计划版本和白板摘要 | 入口 |
+| 核对派发前的讲解记录 | [`scripts/whiteboard.py`](../../scripts/whiteboard.py) | `require_briefing` | 派发前拒绝缺失或失效的讲解记录 | 校验 |
+| 核对派发前的讲解记录 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `operate` | 把讲解记录写入任务，在派发时调用讲解校验 | 只读依赖 |
+| 核对派发前的讲解记录 | [`scripts/tests/test_task_ops.py`](../../scripts/tests/test_task_ops.py) | `test_whiteboard_required_for_each_plan_and_pinned_to_presented_content` | 复核白板变更或修订后须重新讲解 | 只读依赖 |
+| 核对派发前的讲解记录 | [`references/whiteboard.md`](../../references/whiteboard.md) | `登记与派发` | 说明记录讲解出处和重新讲解的时机 | 文档 |
+<!-- ANS-CORE-FILES-END -->
 
 **模块文件写集**
 

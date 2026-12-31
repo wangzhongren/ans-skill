@@ -28,6 +28,32 @@
             "提交组员定义",
             "检查重名和归属",
             "创建角色目录"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/team.py",
+              "type": "entry",
+              "symbol": "recruit",
+              "purpose": "检查组员身份和文件归属，创建角色目录"
+            },
+            {
+              "path": "scripts/team.py",
+              "type": "validation",
+              "symbol": "validate_member",
+              "purpose": "校验模块、功能点和文件范围"
+            },
+            {
+              "path": "scripts/team.py",
+              "type": "implementation",
+              "symbol": "documents",
+              "purpose": "生成角色卡、边界、功能导航和说明"
+            },
+            {
+              "path": "scripts/tests/test_team.py",
+              "type": "test",
+              "symbol": "test_cli_leader_only_and_nonoverwrite",
+              "purpose": "验证招募凭证和已有角色保护"
+            }
           ]
         },
         {
@@ -39,6 +65,32 @@
             "读取角色登记",
             "筛选在岗组员",
             "汇总分工"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/team.py",
+              "type": "entry",
+              "symbol": "roster",
+              "purpose": "汇总在岗组员的模块、功能与边界"
+            },
+            {
+              "path": "scripts/team.py",
+              "type": "implementation",
+              "symbol": "discover_cards",
+              "purpose": "合并项目登记与标准角色目录"
+            },
+            {
+              "path": "scripts/team.py",
+              "type": "validation",
+              "symbol": "archived",
+              "purpose": "识别已归档的角色"
+            },
+            {
+              "path": "scripts/tests/test_team.py",
+              "type": "test",
+              "symbol": "test_legacy_discovery_and_ownership",
+              "purpose": "覆盖旧卡发现和已有文件归属"
+            }
           ]
         },
         {
@@ -50,6 +102,44 @@
             "读取模块清单",
             "比对边界与任务",
             "放行或拒绝"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/team.py",
+              "type": "entry",
+              "symbol": "bind_node",
+              "purpose": "将任务绑定到组员、模块和功能点，限制本次写集"
+            },
+            {
+              "path": "scripts/team.py",
+              "type": "validation",
+              "symbol": "validate_module_writes",
+              "purpose": "校验精确文件路径与重复归属"
+            },
+            {
+              "path": "scripts/team.py",
+              "type": "validation",
+              "symbol": "validate_core_file",
+              "purpose": "核对核心文件的类型、路径、所属模块与重复行"
+            },
+            {
+              "path": "scripts/team.py",
+              "type": "validation",
+              "symbol": "read_member",
+              "purpose": "将模块写集与角色边界比对"
+            },
+            {
+              "path": "scripts/tests/test_team.py",
+              "type": "test",
+              "symbol": "test_cross_module_and_invalid_selection",
+              "purpose": "验证跨模块写入和错误选择会被拒绝"
+            },
+            {
+              "path": "scripts/tests/test_team.py",
+              "type": "test",
+              "symbol": "test_core_dependencies_never_grant_writes_or_replace_module_scope",
+              "purpose": "核对功能关联不会扩大写权限或取代模块范围"
+            }
           ]
         },
         {
@@ -61,17 +151,75 @@
             "选择组员",
             "核对在办任务",
             "更新资料或归档"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/personnel.py",
+              "type": "entry",
+              "symbol": "staff",
+              "purpose": "处理组员资料变更和离岗归档"
+            },
+            {
+              "path": "scripts/personnel.py",
+              "type": "validation",
+              "symbol": "ensure_idle",
+              "purpose": "阻止变更影响在办任务"
+            },
+            {
+              "path": "scripts/personnel.py",
+              "type": "implementation",
+              "symbol": "sync_registry",
+              "purpose": "同步角色登记并保留已批准的授权范围"
+            },
+            {
+              "path": "scripts/tests/test_team.py",
+              "type": "test",
+              "symbol": "test_transfer_ownership_archive_and_conflict",
+              "purpose": "验证移交、归档和归属冲突"
+            }
           ]
         },
         {
           "featureId": "modules",
           "featureName": "维护和移交模块与功能点",
           "flowId": "FLOW-TEAM-MODULES",
-          "description": "调整模块和功能点，移交模块时同步更新双方的资料与边界。",
+          "description": "调整模块和功能点，维护核心文件表，移交时同步双方资料与边界。",
           "flow": [
-            "提交变更",
-            "检查在办任务与冲突",
-            "同步分工"
+            "选择模块或功能",
+            "核对写集和核心文件",
+            "同步分工与导航"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/personnel.py",
+              "type": "entry",
+              "symbol": "change_member",
+              "purpose": "调整模块、功能点及核心文件表，处理模块移交"
+            },
+            {
+              "path": "scripts/personnel.py",
+              "type": "implementation",
+              "symbol": "render_change",
+              "purpose": "同步清单、边界和功能导航，保留手写说明"
+            },
+            {
+              "path": "scripts/team.py",
+              "type": "implementation",
+              "symbol": "sync_core_tables",
+              "purpose": "按模块在导航中生成和更新核心文件表"
+            },
+            {
+              "path": "scripts/tests/test_team.py",
+              "type": "test",
+              "symbol": "test_flow_metadata_survives_edits_and_transfer",
+              "purpose": "核对编辑和移交后的流程元数据"
+            },
+            {
+              "path": "scripts/tests/test_team.py",
+              "type": "test",
+              "symbol": "test_core_tables_stay_in_sync_across_feature_changes",
+              "purpose": "验证新增、编辑和移除功能时表格与清单一致"
+            }
           ]
         },
         {
@@ -83,6 +231,32 @@
             "提交修改",
             "核对目标与权限",
             "保存或拒绝"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/personnel.py",
+              "type": "entry",
+              "symbol": "write_document",
+              "purpose": "按组长权限保存项目文档和角色资料"
+            },
+            {
+              "path": "scripts/personnel.py",
+              "type": "validation",
+              "symbol": "managed_path",
+              "purpose": "检查写入目标，阻止修改源码和受保护文件"
+            },
+            {
+              "path": "scripts/personnel.py",
+              "type": "implementation",
+              "symbol": "update_settings",
+              "purpose": "仅合并允许调整的基础配置"
+            },
+            {
+              "path": "scripts/tests/test_team.py",
+              "type": "test",
+              "symbol": "test_leader_files_and_source_denial",
+              "purpose": "验证文档可写、源码拒写"
+            }
           ]
         }
       ]
@@ -117,6 +291,38 @@
             "核对讲解与授权",
             "核对依赖和写集",
             "签发指派或拒绝"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/task_ops.py",
+              "type": "entry",
+              "symbol": "operate",
+              "purpose": "处理派发，核对版本、依赖与授权并签发指派"
+            },
+            {
+              "path": "scripts/team.py",
+              "type": "dependency",
+              "symbol": "bind_node",
+              "purpose": "读取选中模块的写集并限制任务文件"
+            },
+            {
+              "path": "scripts/whiteboard.py",
+              "type": "dependency",
+              "symbol": "require_briefing",
+              "purpose": "确认客户已听取当前版本的方案讲解"
+            },
+            {
+              "path": "scripts/coordination_store.py",
+              "type": "implementation",
+              "symbol": "Store.commit",
+              "purpose": "保存指派事件和更新后的任务状态"
+            },
+            {
+              "path": "scripts/tests/test_task_ops.py",
+              "type": "test",
+              "symbol": "test_dispatch_requires_explicit_consent_without_auto",
+              "purpose": "验证未开启自动派发时必须提供明确授权"
+            }
           ]
         },
         {
@@ -128,6 +334,44 @@
             "确认验收身份",
             "比对候选与证据",
             "记录状态或拒绝"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/task_ops.py",
+              "type": "validation",
+              "symbol": "authority_valid",
+              "purpose": "核验独立验收角色及其资料"
+            },
+            {
+              "path": "scripts/task_ops.py",
+              "type": "validation",
+              "symbol": "evidence_valid",
+              "purpose": "比对当前候选、报告、运行环境和检查日志"
+            },
+            {
+              "path": "scripts/task_ops.py",
+              "type": "implementation",
+              "symbol": "acceptance_results",
+              "purpose": "逐项核对验收结果和证据引用"
+            },
+            {
+              "path": "scripts/coordination_store.py",
+              "type": "implementation",
+              "symbol": "read_task_page",
+              "purpose": "核对任务原文和事件链，拒绝手改记录"
+            },
+            {
+              "path": "scripts/tests/test_task_ops.py",
+              "type": "test",
+              "symbol": "test_failed_or_stale_evidence_never_verifies",
+              "purpose": "验证过期证据无法通过验收"
+            },
+            {
+              "path": "scripts/validate_task_flow.py",
+              "type": "test",
+              "symbol": "validate_flow",
+              "purpose": "在隔离项目回放完整任务流程"
+            }
           ]
         }
       ]
@@ -136,7 +380,7 @@
       "moduleId": "map",
       "moduleName": "项目地图与审计",
       "flowId": "FLOW-MAP",
-      "description": "从角色清单建立项目地图，查找功能入口、文件归属和分工问题。",
+      "description": "从组员、模块和功能定位实现文件，反查受影响的功能并审计文件归属。",
       "flow": [
         "读取角色卡",
         "汇总模块与写集",
@@ -161,39 +405,185 @@
             "指定项目目录",
             "刷新地图",
             "打开页面或返回链接"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/project_map.py",
+              "type": "entry",
+              "symbol": "open_project_map",
+              "purpose": "刷新地图后请求浏览器打开本地页面"
+            },
+            {
+              "path": "scripts/project_map.py",
+              "type": "implementation",
+              "symbol": "launch_page",
+              "purpose": "构造本地地址并在打开失败时返回链接"
+            },
+            {
+              "path": "scripts/tests/test_project_map.py",
+              "type": "test",
+              "symbol": "test_open_refreshes_before_launch_and_encodes_only_the_local_map",
+              "purpose": "核对生成与打开顺序和目标地址"
+            },
+            {
+              "path": "角色卡/任务工具/docs/feature/map/open.md",
+              "type": "doc",
+              "symbol": "打开项目地图",
+              "purpose": "说明组长命令和失败处理"
+            }
           ]
         },
         {
           "featureId": "explore",
           "featureName": "浏览角色与功能地图",
           "flowId": "FLOW-MAP-EXPLORE",
-          "description": "从组员定位到模块，查看功能说明、流程和可修改文件。",
+          "description": "按组员和模块定位功能，查看流程、核心文件表和模块写集。",
           "flow": [
-            "选择组员",
-            "打开模块",
-            "查看功能和写集"
+            "选择组员和模块",
+            "查看功能流程",
+            "定位核心文件与入口"
+          ],
+          "coreFiles": [
+            {
+              "path": "assets/project-map/index.html",
+              "type": "entry",
+              "symbol": "graph",
+              "purpose": "展示从组长、组员到模块的分工关系"
+            },
+            {
+              "path": "assets/project-map/index.html",
+              "type": "implementation",
+              "symbol": "featurePanel",
+              "purpose": "展示选中功能的说明与流程"
+            },
+            {
+              "path": "assets/project-map/index.html",
+              "type": "implementation",
+              "symbol": "coreTable",
+              "purpose": "列出关键文件、函数或章节、职责和类型"
+            },
+            {
+              "path": "scripts/project_map.py",
+              "type": "implementation",
+              "symbol": "member_row",
+              "purpose": "读取成员清单并匹配功能说明入口"
+            },
+            {
+              "path": "角色卡/任务工具/docs/feature/map/explore.md",
+              "type": "doc",
+              "symbol": "浏览角色与功能地图",
+              "purpose": "说明如何定位功能、查看流程和关键文件"
+            }
           ]
         },
         {
           "featureId": "ownership",
           "featureName": "反查文件归属",
           "flowId": "FLOW-MAP-OWNERSHIP",
-          "description": "按文件路径找出负责的组员和模块，标出待归属、未创建和重复认领的文件。",
+          "description": "从文件查找所属模块与组员，列出引用该文件的功能和只读依赖。",
           "flow": [
             "输入文件路径",
-            "匹配模块写集",
-            "显示归属或异常"
+            "核对模块归属",
+            "查看关联功能和流程"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/project_map.py",
+              "type": "implementation",
+              "symbol": "build_map",
+              "purpose": "合并文件归属和功能引用，单独保留只读依赖"
+            },
+            {
+              "path": "assets/project-map/index.html",
+              "type": "entry",
+              "symbol": "fileRows",
+              "purpose": "列出文件和所属模块"
+            },
+            {
+              "path": "assets/project-map/index.html",
+              "type": "implementation",
+              "symbol": "fileDetails",
+              "purpose": "按功能汇总引用同一文件的入口、职责与只读依赖"
+            },
+            {
+              "path": "scripts/tests/test_project_map.py",
+              "type": "test",
+              "symbol": "test_boundary_and_duplicate_claims_report_both_owners",
+              "purpose": "检查重复认领时保留全部归属信息"
+            },
+            {
+              "path": "scripts/tests/test_project_map.py",
+              "type": "test",
+              "symbol": "test_reverse_index_tracks_symbols_and_features_without_changing_owners",
+              "purpose": "验证同文件多入口和跨模块反查，确认归属不变"
+            },
+            {
+              "path": "角色卡/任务工具/docs/feature/map/ownership.md",
+              "type": "doc",
+              "symbol": "反查文件归属",
+              "purpose": "说明如何复核归属和改动影响"
+            }
           ]
         },
         {
           "featureId": "audit",
           "featureName": "审计项目分工",
           "flowId": "FLOW-MAP-AUDIT",
-          "description": "核对在岗角色、流程标识、文件边界和功能入口，支持只读检查。",
+          "description": "核对模块归属、流程标识和核心文件表，指出缺失、重复及越界的引用。",
           "flow": [
             "读取清单",
-            "核对边界与冲突",
-            "输出审计结果"
+            "核对写集与功能引用",
+            "输出问题和覆盖情况"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/project_map.py",
+              "type": "entry",
+              "symbol": "project_map",
+              "purpose": "执行只读检查或生成离线报告"
+            },
+            {
+              "path": "scripts/project_map.py",
+              "type": "validation",
+              "symbol": "audit_core_files",
+              "purpose": "按功能定位缺表、无效路径和重复行，保留可用记录"
+            },
+            {
+              "path": "scripts/project_map.py",
+              "type": "implementation",
+              "symbol": "build_map",
+              "purpose": "汇总角色、写集、功能关联及问题统计"
+            },
+            {
+              "path": "scripts/team.py",
+              "type": "dependency",
+              "symbol": "validate_core_file",
+              "purpose": "复用组员清单的逐行校验规则"
+            },
+            {
+              "path": "assets/project-map/index.html",
+              "type": "implementation",
+              "symbol": "audit",
+              "purpose": "按问题类型展示审计结果和定位入口"
+            },
+            {
+              "path": "scripts/tests/test_project_map.py",
+              "type": "test",
+              "symbol": "test_errors_and_untrusted_strings_never_escape_page",
+              "purpose": "验证问题报告与页面内容安全"
+            },
+            {
+              "path": "scripts/tests/test_project_map.py",
+              "type": "test",
+              "symbol": "test_errors_are_local_to_the_row_and_untrusted_metadata_is_not_published",
+              "purpose": "验证局部错误不会隐藏其他有效功能或公开危险路径"
+            },
+            {
+              "path": "角色卡/任务工具/docs/feature/map/audit.md",
+              "type": "doc",
+              "symbol": "审计项目分工",
+              "purpose": "说明审计范围、提示和退出码"
+            }
           ]
         }
       ]
@@ -224,6 +614,32 @@
             "说明问题",
             "写明方案",
             "生成白板"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/whiteboard.py",
+              "type": "entry",
+              "symbol": "generate",
+              "purpose": "生成或重新打开讲解白板，保护手写文件"
+            },
+            {
+              "path": "scripts/whiteboard.py",
+              "type": "validation",
+              "symbol": "normalize",
+              "purpose": "校验问题、方案和步骤，按流程标识补充内容"
+            },
+            {
+              "path": "scripts/tests/test_whiteboard.py",
+              "type": "test",
+              "symbol": "test_import_flow_from_a_member",
+              "purpose": "验证从组员清单导入指定流程"
+            },
+            {
+              "path": "references/whiteboard.md",
+              "type": "doc",
+              "symbol": "准备内容",
+              "purpose": "说明组长如何准备客户可读的方案"
+            }
           ]
         },
         {
@@ -235,6 +651,32 @@
             "展示问题",
             "演示方案",
             "记录反馈"
+          ],
+          "coreFiles": [
+            {
+              "path": "assets/whiteboard/index.html",
+              "type": "entry",
+              "symbol": "guide",
+              "purpose": "逐步讲解问题、方案、步骤与验收条件"
+            },
+            {
+              "path": "assets/whiteboard/index.html",
+              "type": "implementation",
+              "symbol": "marks",
+              "purpose": "绘制现场批注和标记"
+            },
+            {
+              "path": "assets/whiteboard/index.html",
+              "type": "implementation",
+              "symbol": "download",
+              "purpose": "导出讲解材料供客户留存"
+            },
+            {
+              "path": "references/whiteboard.md",
+              "type": "doc",
+              "symbol": "讲解当前版本",
+              "purpose": "说明白板展示、讲解与反馈方式"
+            }
           ]
         },
         {
@@ -246,6 +688,38 @@
             "登记讲解出处",
             "对照计划和白板",
             "放行或拒绝派发"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/whiteboard.py",
+              "type": "entry",
+              "symbol": "receipt",
+              "purpose": "核对讲解出处、计划版本和白板摘要"
+            },
+            {
+              "path": "scripts/whiteboard.py",
+              "type": "validation",
+              "symbol": "require_briefing",
+              "purpose": "派发前拒绝缺失或失效的讲解记录"
+            },
+            {
+              "path": "scripts/task_ops.py",
+              "type": "dependency",
+              "symbol": "operate",
+              "purpose": "把讲解记录写入任务，在派发时调用讲解校验"
+            },
+            {
+              "path": "scripts/tests/test_task_ops.py",
+              "type": "dependency",
+              "symbol": "test_whiteboard_required_for_each_plan_and_pinned_to_presented_content",
+              "purpose": "复核白板变更或修订后须重新讲解"
+            },
+            {
+              "path": "references/whiteboard.md",
+              "type": "doc",
+              "symbol": "登记与派发",
+              "purpose": "说明记录讲解出处和重新讲解的时机"
+            }
           ]
         }
       ]

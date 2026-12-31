@@ -25,6 +25,8 @@ When the user asks to open the project map, the team leader runs `python scripts
 
 For each module and feature in `member.json`, record its purpose and outcome in `description`, a project-wide unique `flowId`, and ordered steps in `flow`. Keep the flow ID when renaming or transferring work. See the [member example](references/team-formation.md#创建组员).
 
+Give each feature a [`coreFiles` table](references/team-formation.md#功能点核心文件表). Record each key project-relative file's `path`, `type`, `purpose` and, when useful, the actual function or section in `symbol`. Use `dependency` for a read-only reference to another module. Before dispatch, look up the affected files in the project map to identify related features. References never grant write access. Maintain the table via `update-feature` and refresh the map after changes.
+
 ## Member
 
 - Read [the member contract](references/role-card.md), the assigned card, `boundary.md` Section 1, `member.json` when present, and the selected feature and applicable project rules. Keep your assigned role across context continuation. Request changes through the leader.

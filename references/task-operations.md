@@ -4,6 +4,8 @@
 
 组长先用[招募工具](team-formation.md)登记组员。所有人事命令都不需要任务 ID。`check-conflicts` 可检查登记与在办任务，`transfer-module` 负责移交归属。新组员 `member.json` 位于角色卡同目录。`preflight-role` 检查其模块文件与边界，`init` 还要求每个模块化节点指定 `moduleId`、`featureId`，精确写集必须属于所选模块。`dispatch` 和 `status` 返回对应名称和编号。清单内容被固定到节点版本，改变后需重新规划。没有清单的原有组员继续按原接口运行。
 
+计划阶段可从[核心文件表](team-formation.md#功能点核心文件表)查找入口、测试和下游影响。`coreFiles` 只记录关联。节点的 `readSet` 与 `writeSet` 仍需明确列出，不能直接把表内所有路径当作授权。涉及其他模块的修改要拆分节点。
+
 ## 谁持有什么权限
 
 | 持有者 | 允许做什么 | 不得到什么 |

@@ -29,6 +29,32 @@
             "识别用户请求",
             "确定当前职责",
             "选择必读资料"
+          ],
+          "coreFiles": [
+            {
+              "path": "SKILL.md",
+              "type": "entry",
+              "symbol": "ANS Governed Construction",
+              "purpose": "声明技能适用范围和两层团队职责"
+            },
+            {
+              "path": "SKILL.zh.md",
+              "type": "doc",
+              "symbol": "组长怎样开始",
+              "purpose": "引导组长核对分工、讲解方案和安排执行"
+            },
+            {
+              "path": "SKILL.zh.md",
+              "type": "doc",
+              "symbol": "组员怎样接手",
+              "purpose": "说明组员接单要核对的资料和权限"
+            },
+            {
+              "path": "README.md",
+              "type": "doc",
+              "symbol": "两层团队",
+              "purpose": "从用户视角解释组长、组员、模块和功能点"
+            }
           ]
         },
         {
@@ -40,6 +66,26 @@
             "选择使用环境",
             "确认项目路径",
             "运行示例命令"
+          ],
+          "coreFiles": [
+            {
+              "path": "README.md",
+              "type": "entry",
+              "symbol": "安装与更新",
+              "purpose": "提供个人安装、项目子模块与更新命令"
+            },
+            {
+              "path": "README.md",
+              "type": "doc",
+              "symbol": "先试用",
+              "purpose": "给出首次使用和查看项目的入口"
+            },
+            {
+              "path": "SKILL.zh.md",
+              "type": "doc",
+              "symbol": "项目审计",
+              "purpose": "说明如何打开当前项目的地图并检查分工"
+            }
           ]
         }
       ]
@@ -74,6 +120,26 @@
             "识别责任组员",
             "确认模块",
             "列出功能和写集"
+          ],
+          "coreFiles": [
+            {
+              "path": "references/role-card.md",
+              "type": "entry",
+              "symbol": "从角色找到功能",
+              "purpose": "说明从卡片、清单和导航定位功能职责"
+            },
+            {
+              "path": "references/bootstrap-workflow.md",
+              "type": "doc",
+              "symbol": "已有项目",
+              "purpose": "说明已有分工如何接入新的团队工具"
+            },
+            {
+              "path": "角色卡/技能规范/docs/feature/role-groups.md",
+              "type": "doc",
+              "symbol": "当前过程",
+              "purpose": "解释组别标签和两层协作方式"
+            }
           ]
         },
         {
@@ -85,6 +151,26 @@
             "核对角色边界",
             "比对模块与配置",
             "确定任务范围"
+          ],
+          "coreFiles": [
+            {
+              "path": "references/module-boundary.md",
+              "type": "entry",
+              "symbol": "角色边界与模块写集",
+              "purpose": "说明边界、模块、项目授权与任务写集如何取交集"
+            },
+            {
+              "path": "角色卡/技能规范/docs/feature/boundary-yaml.md",
+              "type": "doc",
+              "symbol": "实际流程",
+              "purpose": "说明修改边界时如何同步 YAML 副本"
+            },
+            {
+              "path": "scripts/team.py",
+              "type": "dependency",
+              "symbol": "bind_node",
+              "purpose": "对照任务工具的模块范围检查"
+            }
           ]
         },
         {
@@ -96,6 +182,32 @@
             "判断工作类型",
             "核对接单条件",
             "评审或返工"
+          ],
+          "coreFiles": [
+            {
+              "path": "references/workflow.md",
+              "type": "entry",
+              "symbol": "接单与确认",
+              "purpose": "区分工作类型与所需确认"
+            },
+            {
+              "path": "references/workflow.md",
+              "type": "doc",
+              "symbol": "修复快速通道",
+              "purpose": "界定小范围修复的接单和回退条件"
+            },
+            {
+              "path": "references/meeting.md",
+              "type": "doc",
+              "symbol": "跨组员讨论",
+              "purpose": "说明跨角色评审、争议和交接方式"
+            },
+            {
+              "path": "references/action-policy.md",
+              "type": "doc",
+              "symbol": "Four Decisions, in Order",
+              "purpose": "核对行动范围和执行授权"
+            }
           ]
         }
       ]
@@ -126,6 +238,26 @@
             "识别业务入口",
             "追踪逐层调用",
             "核对共享模型"
+          ],
+          "coreFiles": [
+            {
+              "path": "references/architecture.md",
+              "type": "entry",
+              "symbol": "Five-Layer Source Tree",
+              "purpose": "解释五层目录、共享模型和调用关系"
+            },
+            {
+              "path": "references/architecture.md",
+              "type": "doc",
+              "symbol": "Layer Internal Structure",
+              "purpose": "定义各层内部的组织方式"
+            },
+            {
+              "path": "references/entrypoint.md",
+              "type": "doc",
+              "symbol": "Root Application Entry File",
+              "purpose": "限定根入口的装配和启动职责"
+            }
           ]
         },
         {
@@ -137,6 +269,32 @@
             "识别共享能力",
             "核对接口约定",
             "确认维护人"
+          ],
+          "coreFiles": [
+            {
+              "path": "references/api-spec.md",
+              "type": "entry",
+              "symbol": "Exports",
+              "purpose": "记录对外接口、参数和调用约定"
+            },
+            {
+              "path": "references/api-spec.md",
+              "type": "doc",
+              "symbol": "Dependencies",
+              "purpose": "登记调用方依赖和约束"
+            },
+            {
+              "path": "references/shared-directories.md",
+              "type": "doc",
+              "symbol": "Shared-Component Document",
+              "purpose": "规定共享组件说明和维护责任"
+            },
+            {
+              "path": "references/architecture.md",
+              "type": "doc",
+              "symbol": "Shared Contract and Public-Export Rules",
+              "purpose": "核对跨模块调用与公开导出规则"
+            }
           ]
         }
       ]
@@ -169,6 +327,32 @@
             "选择命令",
             "核对请求与依赖",
             "解读执行结果"
+          ],
+          "coreFiles": [
+            {
+              "path": "references/task-operations.md",
+              "type": "entry",
+              "symbol": "配置与实际命令",
+              "purpose": "说明 CLI 请求、凭证和命令行为"
+            },
+            {
+              "path": "references/task-operations.md",
+              "type": "doc",
+              "symbol": "计划与依赖",
+              "purpose": "说明可派发的节点与依赖要求"
+            },
+            {
+              "path": "references/coordination.md",
+              "type": "doc",
+              "symbol": "Separate States from Events",
+              "purpose": "区分任务状态和事件历史"
+            },
+            {
+              "path": "scripts/task_ops.py",
+              "type": "dependency",
+              "symbol": "main",
+              "purpose": "对照命令入口、参数和实际退出码"
+            }
           ]
         },
         {
@@ -180,6 +364,32 @@
             "确认验证环节",
             "比对证据要求",
             "标明缺口"
+          ],
+          "coreFiles": [
+            {
+              "path": "references/evidence.md",
+              "type": "entry",
+              "symbol": "What counts as evidence",
+              "purpose": "定义可复核的证据内容"
+            },
+            {
+              "path": "references/proposal-review.md",
+              "type": "doc",
+              "symbol": "评审与处置",
+              "purpose": "说明提案评审结论及处理方式"
+            },
+            {
+              "path": "references/testing.md",
+              "type": "doc",
+              "symbol": "Who Owns Tests",
+              "purpose": "划分开发自测与独立测试职责"
+            },
+            {
+              "path": "references/task-operations.md",
+              "type": "doc",
+              "symbol": "实际检查与三种验收结论",
+              "purpose": "区分通过、返工与证据不足"
+            }
           ]
         }
       ]
@@ -209,11 +419,31 @@
           "featureId": "features",
           "featureName": "组织功能说明与变更历史",
           "flowId": "FLOW-DOCUMENTATION-FEATURES",
-          "description": "按模块定位功能说明，用流程标识和文档链接追踪行为及变更历史。",
+          "description": "按模块定位功能说明，通过流程标识、核心文件表和文档链接追踪实现及变更。",
           "flow": [
             "选择模块",
-            "查找功能流程",
+            "查找流程和核心文件",
             "追溯历史记录"
+          ],
+          "coreFiles": [
+            {
+              "path": "references/feature-point.md",
+              "type": "entry",
+              "symbol": "每份功能文档的顺序",
+              "purpose": "定义用途、流程、实现定位和演变历史的顺序"
+            },
+            {
+              "path": "references/feature-point.md",
+              "type": "doc",
+              "symbol": "核心文件表",
+              "purpose": "说明如何登记关键文件、入口和跨模块依赖"
+            },
+            {
+              "path": "references/documentation.md",
+              "type": "doc",
+              "symbol": "把当前功能与历史连起来",
+              "purpose": "规定功能索引与变更文档的相互链接"
+            }
           ]
         },
         {
@@ -225,6 +455,26 @@
             "判断适用范围",
             "确认维护人",
             "选择记录位置"
+          ],
+          "coreFiles": [
+            {
+              "path": "references/project-rules.md",
+              "type": "entry",
+              "symbol": "写清每条规则",
+              "purpose": "定义项目约束的适用范围和核对方式"
+            },
+            {
+              "path": "references/role-memo.md",
+              "type": "doc",
+              "symbol": "记录什么",
+              "purpose": "界定组员备忘录的内容与维护时机"
+            },
+            {
+              "path": "角色卡/技能规范/docs/feature/project-rules-memo.md",
+              "type": "doc",
+              "symbol": "项目法案与角色备忘录支持",
+              "purpose": "说明两类记录的分工和演变"
+            }
           ]
         }
       ]
@@ -254,6 +504,26 @@
             "识别资料来源",
             "选择查询入口",
             "查看项目资料"
+          ],
+          "coreFiles": [
+            {
+              "path": "references/project-context.md",
+              "type": "entry",
+              "symbol": "AI 查询和修改用同一个工具",
+              "purpose": "提供本地索引与功能流程的查询方法"
+            },
+            {
+              "path": "references/role-architecture-viewer.md",
+              "type": "doc",
+              "symbol": "生成和打开",
+              "purpose": "说明如何按需生成和打开旧架构查看器"
+            },
+            {
+              "path": "references/role-card.md",
+              "type": "dependency",
+              "symbol": "从角色找到功能",
+              "purpose": "对照当前角色卡导航和清单"
+            }
           ]
         },
         {
@@ -265,6 +535,26 @@
             "核对同步条件",
             "查看展示数据",
             "确认使用限制"
+          ],
+          "coreFiles": [
+            {
+              "path": "references/dashboard.md",
+              "type": "entry",
+              "symbol": "Optional Per-Project Workflow",
+              "purpose": "说明选择仪表盘同步前需核对的条件"
+            },
+            {
+              "path": "references/dashboard.md",
+              "type": "doc",
+              "symbol": "Display Behavior",
+              "purpose": "解释仪表盘展示的角色和任务信息"
+            },
+            {
+              "path": "references/dashboard.md",
+              "type": "doc",
+              "symbol": "Local Read-Only Boundary",
+              "purpose": "界定本地仪表盘的读取范围"
+            }
           ]
         }
       ]
@@ -298,6 +588,31 @@
             "修改双语页面",
             "同步站点地图",
             "核对入口和链接"
+          ],
+          "coreFiles": [
+            {
+              "path": "site/index.html",
+              "type": "entry",
+              "symbol": "install",
+              "purpose": "展示中文安装命令和更新入口"
+            },
+            {
+              "path": "site/en/index.html",
+              "type": "entry",
+              "symbol": "install",
+              "purpose": "同步英文安装说明与命令"
+            },
+            {
+              "path": "site/style.css",
+              "type": "implementation",
+              "symbol": ".install-grid",
+              "purpose": "控制安装区在不同宽度的布局"
+            },
+            {
+              "path": "site/sitemap.xml",
+              "type": "config",
+              "purpose": "声明站点公开页面地址"
+            }
           ]
         },
         {
@@ -309,6 +624,32 @@
             "查看安装命令",
             "尝试复制",
             "反馈结果或手动复制"
+          ],
+          "coreFiles": [
+            {
+              "path": "site/main.js",
+              "type": "implementation",
+              "symbol": "[data-copy]",
+              "purpose": "绑定复制操作，按成功或失败反馈结果"
+            },
+            {
+              "path": "site/index.html",
+              "type": "entry",
+              "symbol": "command-agents",
+              "purpose": "提供中文页可手动选取的原始命令"
+            },
+            {
+              "path": "site/en/index.html",
+              "type": "entry",
+              "symbol": "command-agents",
+              "purpose": "提供英文页可手动选取的原始命令"
+            },
+            {
+              "path": "site/style.css",
+              "type": "implementation",
+              "symbol": ".copy",
+              "purpose": "定义复制按钮样式"
+            }
           ]
         },
         {
@@ -320,6 +661,20 @@
             "检查工作流",
             "核对发布目录",
             "确认发布范围"
+          ],
+          "coreFiles": [
+            {
+              "path": ".github/workflows/pages.yml",
+              "type": "config",
+              "symbol": "deploy",
+              "purpose": "限制发布分支，指定站点目录和部署步骤"
+            },
+            {
+              "path": "角色卡/技能规范/docs/feature/public-landing-page.md",
+              "type": "doc",
+              "symbol": "代码位置与发布流程",
+              "purpose": "记录静态资源范围与发布流程"
+            }
           ]
         }
       ]
