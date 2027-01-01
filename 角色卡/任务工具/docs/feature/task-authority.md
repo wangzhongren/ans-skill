@@ -3,7 +3,7 @@ id: task-authority
 type: feature
 title: 用独立凭证派发和验收任务
 created: "2026-10-19"
-updated: "2026-10-24"
+updated: "2027-01-01"
 timezone: Asia/Shanghai
 status: implemented-unverified
 related: [task-authority-change, role-authority-split-design, task-tools-workflow-gaps-fix]
@@ -20,6 +20,9 @@ events:
   - date: "2026-10-24"
     kind: implemented
     summary: 支持内置角色技能参考登记（kind=built-in）和受限 git status/commit/push 入口；新增单测通过，待独立测试及验收
+  - date: "2027-01-01"
+    kind: implemented
+    summary: 按组员长期复用宿主智能体，增加项目内等待队列、失效撤销与上下文恢复
 ---
 
 # 用独立凭证派发和验收任务
@@ -37,8 +40,13 @@ flowchart TD
   init --> board[组长用白板向客户讲清问题和方案]
   board --> record[record-briefing登记当前版本的讲解出处]
   record --> plan[独立验收accept-plan固定标准和全计划]
-  plan --> dispatch[组长核对讲解记录、授权、预约与全部祖先证据后派发]
-  dispatch --> ack[对应角色ack确认版本]
+  plan --> dispatch[组长核对讲解、授权、预约与全部祖先证据]
+  dispatch --> agent{组员智能体}
+  agent -->|忙或队首另有其人| wait[排队 等待释放]
+  wait -->|队首重新申请| dispatch
+  agent -->|首次或确认失效已撤销| prepare[宿主准备唯一待命实例并交接]
+  prepare -->|带新实例编号| dispatch
+  agent -->|可复用或已准备| ack[签发新批次 对应组员ack确认版本]
   ack --> check[run-check实际执行配置argv]
   check --> report[角色提交complete报告和当前候选]
   report --> verify[独立验收逐项标准给结论]
@@ -54,6 +62,20 @@ flowchart TD
   changed[需求设计修订] --> replan[保留活动写预约并暂停 旧预检失效]
   replan --> plan
 ```
+
+## 长期智能体
+
+`FLOW-TASKS-BINDING` 由 `agent-status` 查询节点的 `roleId`，从同项目已校验的任务记录定位原宿主实例。`dispatch` 优先复用它。首次派发时组长先核对宿主是否有可续接的实例，取得真实 `workerId` 再绑定。签发只允许本次任务、节点、批次和文件范围。
+
+## 组员队列
+
+`FLOW-TASKS-QUEUE` 按组员串行处理申请。项目锁保护查找、入队和签发，节点上的排队记录随任务一次写入。同节点重复请求不改变顺序。原指派停止或验收通过后，组长按 `nextQueued` 重新校验队首。`cancel-queue` 只取消等待，`revise` 使旧计划的等待失效。
+
+## 失效恢复
+
+`FLOW-TASKS-RESTORE` 先由宿主确认原实例已停止，组长用 `expire-agent` 撤销旧绑定。中断的活动节点优先恢复。新实例按交接资料复核当前文件和未完成事项，取得新指派后重新确认。交接不包含旧执行凭证。完整接口与返工约束见[长期智能体与队列](../../../../references/task-operations.md#长期智能体与队列)。
+
+## 授权与证据
 
 可信端在调度之外提供验收秘密，已审核配置只存 SHA-256 摘要及验收角色卡、边界的实际摘要。初始化只返回调度秘密；不能生成、覆盖或重置验收秘密。角色名、批准引用和摘要本身不能认证客户身份；同 OS 操作者仍处于信任边界内。
 

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 
-from coordination_store import MARKER, Rejected, Store, atomic, file_hash, now, read_task_page, safe
+from coordination_store import MARKER, Rejected, Store, atomic, file_hash, looks_like_task_page, now, read_task_page, safe
 from team import (ARCHIVE, DOCS, FLOW_FIELDS, GOVERNANCE, ROLE_DIRS, archived, boundary_paths, card_identity, documents,
                   file_key, flow_conflicts, flow_note, identifier, leaders, module_files, project_config, recruit,
                   require, reserved, roster, sync_core_tables, validate_member)
@@ -83,15 +83,15 @@ def write_batch(root, changes, config):
     return written
 
 
-def task_records(root):
+def task_records(root, *, verified_only=False):
     folder = safe(root, 'docs/scheduling')
     if not folder.is_dir():
         return
     for p in folder.iterdir():
         path = safe(root, p.relative_to(root).as_posix())
-        if path.is_file() and p.suffix == '.md' and MARKER.strip() in path.read_bytes():
+        if path.is_file() and p.suffix == '.md' and looks_like_task_page(path):
             yield read_task_page(path, p.stem)[0]
-        elif path.is_dir() and (path/'state.json').is_file():
+        elif not verified_only and path.is_dir() and (path/'state.json').is_file():
             yield Store(root, p.name).load()
 
 

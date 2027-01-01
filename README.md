@@ -82,7 +82,20 @@ python scripts/task_ops.py --root <项目目录> create-member --request -
 | `feature-map.md`、`docs/feature/<moduleId>/<featureId>.md` | 功能导航和每个功能点的说明 |
 | `functional-description.md`、`memo.md` | 职责交接与工作线索 |
 
-`create-member` 返回配置候选片段，保留原项目的授权审核。角色登记不会修改业务源码或直接启动代理。组长通过宿主提供的代理能力派发给独立上下文。
+`create-member` 返回配置候选片段，保留原项目的授权审核。角色登记不会修改业务源码或直接启动代理。
+
+## 一名组员，一个长期智能体
+
+例如工单开发正在修复草稿保存，发布功能也需要他时，组长把发布任务放入同一队列。草稿验收通过后，组长取出队首，重新核对授权，唤醒原来的开发智能体。不同组员仍可并行工作。
+
+| 场景 | 组长操作 |
+| --- | --- |
+| 首次派发 | 查 `agent-status` 和宿主实例，用真实 `workerId` 绑定组员 |
+| 新任务或返工 | `dispatch` 复用原智能体，每个批次签发新凭证 |
+| 组员忙碌 | 按先后顺序等待。释放后根据 `nextQueued` 重派队首，可用 `cancel-queue` 撤销等待 |
+| 智能体失效 | 确认停止后 `expire-agent` 撤销旧指派，按交接资料恢复上下文并绑定新实例 |
+
+任务工具维护[绑定与队列](references/task-operations.md#长期智能体与队列)，组长通过[宿主工具](references/group-leadership.md#复用组员智能体)实际续接或创建智能体。
 
 ## 人事与文件权限
 

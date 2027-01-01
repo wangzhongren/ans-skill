@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import stat
 import tempfile
+import time
 from urllib.parse import quote
 
 
@@ -128,11 +129,21 @@ MARKER = b'\n<!-- ANS-TASK-EVENTS-V1\n'
 END_MARKER = b'\nANS-TASK-EVENTS-END -->\n'
 
 
+def task_heading(task):
+    return '# 任务：'+display(task)+'\n\n任务记录由 `task_ops` 生成。修改需求、设计或权限后，使用对应命令更新；不要手工改状态。'
+
+
+def looks_like_task_page(path):
+    """Leave prose alone, but still validate a damaged or truncated generated page."""
+    raw = path.read_bytes().replace(b'\r\n', b'\n')
+    return (raw.startswith(task_heading(path.stem).encode()) or raw.startswith(MARKER.strip())
+            or MARKER.rstrip() in raw or raw.endswith(END_MARKER))
+
+
 def task_page(bundle, events):
     plan = bundle['plan']; state = bundle['state']; task = plan['taskId']
     rows = [
-        '# 任务：'+display(task), '',
-        '任务记录由 `task_ops` 生成。修改需求、设计或权限后，使用对应命令更新；不要手工改状态。', '',
+        task_heading(task), '',
         '需求：`'+display(plan['requirement']['path'])+'`（'+display(plan['requirement']['version'])+'）',
         '设计：`'+display(plan['design']['path'])+'`（'+display(plan['design']['version'])+'）',
         '状态版本：'+str(state['stateRevision'])+' · 最新事件：'+str(state['lastEventSeq']), '',
@@ -217,24 +228,31 @@ class Store:
         self.document = safe(self.root, 'docs/scheduling/'+task+'.md')
 
     @contextmanager
-    def locked(self):
+    def locked(self, timeout=0):
+        """Wait only for lock acquisition. Never replay a command or a failed commit."""
         self.folder.mkdir(parents=True, exist_ok=True)
         ignore_path = safe(self.root, '.ans/runtime/.gitignore')
         if not ignore_path.exists():
             atomic(ignore_path, b'*\n')
         lock_path = safe(self.root, (self.folder/'.lock').relative_to(self.root).as_posix())
-        with lock_path.open('a+b') as handle:
-            try:
-                if os.name == 'nt':
-                    import msvcrt
-                    if handle.tell() == 0:
-                        handle.write(b'0'); handle.flush()
-                    handle.seek(0); msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-                else:
-                    import fcntl
-                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except OSError as exc:
-                raise Rejected('Another coordinator operation is active') from exc
+        deadline = time.monotonic() + timeout
+        with lock_path.open('a+b', buffering=0) as handle:
+            while True:
+                try:
+                    if os.name == 'nt':
+                        import msvcrt
+                        if handle.seek(0, os.SEEK_END) == 0:
+                            handle.write(b'0')
+                        handle.seek(0); msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                    else:
+                        import fcntl
+                        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except OSError as exc:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise Rejected('Another coordinator operation is active') from exc
+                    time.sleep(min(0.025, remaining))
             try:
                 yield self
             finally:

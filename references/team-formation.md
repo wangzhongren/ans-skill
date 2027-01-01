@@ -209,4 +209,4 @@ python scripts/task_ops.py --root <项目目录> create-member --request -
 }
 ```
 
-派发结果携带角色、模块、功能点的名称和编号以及本次文件写集。按节点交给独立组员上下文。旧卡接入与清单修订见[兼容说明](role-card.md#已有角色)。
+成功的指派携带角色、模块、功能点的名称和编号以及本次文件写集。按 `roleId` [复用组员智能体](group-leadership.md#复用组员智能体)，同一组员的不同模块共用一条队列。旧卡接入与清单修订见[兼容说明](role-card.md#已有角色)。

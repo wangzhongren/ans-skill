@@ -19,6 +19,7 @@
 | 单文件 | `scripts/tests/test_whiteboard.py` | 白板生成与内容校验测试 |
 | 单文件 | `references/whiteboard.md` | 客户白板讲解与派发操作说明 |
 | 单文件 | `scripts/task_ops.py` | 任务操作 CLI、认证和状态门禁 |
+| 单文件 | `scripts/agent_dispatch.py` | 组员智能体绑定、跨任务排队和失效交接 |
 | 单文件 | `scripts/coordination_store.py` | 任务记录原子读写、渲染与事件校验 |
 | 单文件 | `scripts/tests/test_task_ops.py` | 任务操作 CLI 的开发单元测试 |
 | 单文件 | `scripts/validate_task_flow.py` | 实际任务 CLI 的隔离流程回放 |

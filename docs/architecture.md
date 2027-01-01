@@ -9,7 +9,7 @@
 | 组员 | 模块 | 模块编号 | 功能点 | 模块写集 |
 | --- | --- | --- | ---: | ---: |
 | [任务工具](../角色卡/任务工具/role-card.md) | 组员管理 | `team` | 6 | [3 个文件](../角色卡/任务工具/feature-map.md#team) |
-| [任务工具](../角色卡/任务工具/role-card.md) | 任务执行 | `tasks` | 2 | [8 个文件](../角色卡/任务工具/feature-map.md#tasks) |
+| [任务工具](../角色卡/任务工具/role-card.md) | 任务执行 | `tasks` | 5 | [9 个文件](../角色卡/任务工具/feature-map.md#tasks) |
 | [任务工具](../角色卡/任务工具/role-card.md) | 项目地图与审计 | `map` | 4 | [7 个文件](../角色卡/任务工具/feature-map.md#map) |
 | [任务工具](../角色卡/任务工具/role-card.md) | 需求白板 | `whiteboard` | 3 | [4 个文件](../角色卡/任务工具/feature-map.md#whiteboard) |
 | [技能规范](../角色卡/技能规范/role-card.md) | 技能入口 | `entry` | 2 | [3 个文件](../角色卡/技能规范/feature-map.md#entry) |
@@ -31,6 +31,7 @@
 - 围绕用户目标组织场景、方案、技术契约与风险分析。需求与实施方案分别放在 `docs/communication/` 和 `docs/planning/`，项目决策以[工程法案](project-rules.md)为准。
 - 通过 [team.py](../scripts/team.py) 读取成员和校验清单，使用 [personnel.py](../scripts/personnel.py) 处理成员变更、归属、冲突和管理文档。组长维护角色资料的权限与表中组员执行任务时的模块写集分别校验。
 - 通过 [task_ops.py](../scripts/task_ops.py) 以 `schedulerRoleId=leader` 组织任务。一个执行节点对应一位组员的一个模块、一个功能点和具体写集。实施、测试、返工与交接都要核对候选及证据。验收组员使用 `acceptanceAuthority` 独立登记。
+- [agent_dispatch.py](../scripts/agent_dispatch.py) 从项目任务记录查出组员的长期智能体和等待顺序。组长通过宿主续接同一个实例，释放后重新派发队首，确认实例失效才撤销并恢复。参见[调度协议](../references/task-operations.md#长期智能体与队列)。
 - [coordination_store.py](../scripts/coordination_store.py) 单独写入任务记录，组长不手工改写记录或报告。命令示例见[人事工具](../references/team-formation.md)。
 
 ## 实现约束

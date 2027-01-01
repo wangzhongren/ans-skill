@@ -47,6 +47,9 @@ section1:
     path: scripts/task_ops.py
     purpose: 任务操作 CLI、认证和状态门禁
   - type: 单文件
+    path: scripts/agent_dispatch.py
+    purpose: 组员智能体绑定、跨任务排队和失效交接
+  - type: 单文件
     path: scripts/coordination_store.py
     purpose: 任务记录原子读写、渲染与事件校验
   - type: 单文件

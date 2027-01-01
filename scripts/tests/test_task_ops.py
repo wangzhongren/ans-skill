@@ -105,7 +105,7 @@ class TaskOpsTests(unittest.TestCase):
   if accept:self.accept_plan()
  def op(self,command,request=None):
   request=dict(request or {})
-  if command in {'dispatch','revise','recover'}:request['schedulerToken']=self.scheduler
+  if command in {'dispatch','revise','recover','agent-status','expire-agent','cancel-queue'}:request['schedulerToken']=self.scheduler
   if command in {'accept-plan','verify'}:request['acceptanceToken']=self.acceptance
   if command == 'verify':
    state=self.state(request['nodeId']);approval=self.op('status')['state']['planAcceptance']
@@ -124,7 +124,263 @@ class TaskOpsTests(unittest.TestCase):
  def complete(self,a,report='complete'):
   self.op('run-check',{**a,'checkId':'ok'})
   self.op('report',{**a,'reportId':report,'kind':'complete','summary':'done','changedPaths':['src/'+a['nodeId']+'.py']})
-  self.op('verify',{'nodeId':a['nodeId']})
+  return self.op('verify',{'nodeId':a['nodeId']})
+
+ def use_task(self,task):
+  if not hasattr(self,'schedulers'):self.schedulers={}
+  self.schedulers[self.task]=self.scheduler
+  self.task=self.plan['taskId']=task
+  if task in self.schedulers:self.scheduler=self.schedulers[task]
+  else:self.initialize()
+
+ def test_project_agent_binding_and_consent(self):
+  self.config['roles']['a']['autoDispatch']=False
+  self.use_task('manual')
+  before=Store(self.root,self.task).document.read_bytes()
+  missing=self.op('dispatch',{'nodeId':'a'})
+  self.assertEqual((missing['status'],missing['agentAction']),('needs-worker','create'))
+  self.assertNotIn('assignment',missing)
+  self.assertEqual(Store(self.root,self.task).document.read_bytes(),before)
+  def consent(worker):
+   scope=dict(taskId=self.task,nodeId='a',roleId='a',workerId=worker,operation='implement',
+              writeSet=['src/a.py'],planRevision=1,attemptNumber=1)
+   return dict(nodeId='a',consent=scope,approvedConsentSha256=sha(encoded(scope)))
+  first=self.op('dispatch',{**consent('host-1'),'workerId':'host-1'})
+  self.assertEqual(first['agentAction'],'bind')
+  self.op('stop',{**first['assignment'],'summary':'Stopped'})
+  self.use_task('next')
+  with self.assertRaisesRegex(Rejected,'Consent does not match'):
+   self.op('dispatch',{**consent('candidate'),'workerId':'candidate'})
+  fresh=self.op('dispatch',{**consent('host-1'),'workerId':'candidate'})
+  self.assertEqual((fresh['agentAction'],fresh['assignment']['workerId']),('reuse','host-1'))
+  self.assertNotIn('candidate',json.dumps(fresh))
+  self.assertNotEqual(first['assignment']['token'],fresh['assignment']['token'])
+  with self.assertRaises(Rejected):self.op('ack',first['assignment'])
+  for command in ('ack','stop','report','run-check','git'):
+   for wrong in (dict(taskId='manual'),dict(roleId='b')):
+    with self.assertRaisesRegex(Rejected,'task or role mismatch'):
+     self.op(command,{**fresh['assignment'],'action':'commit',**wrong})
+  self.op('ack',fresh['assignment'])
+
+ def test_agent_fifo_across_tasks_and_release(self):
+  first=self.dispatch()
+  self.use_task('z-waiting')
+  queued=self.op('dispatch',{'nodeId':'a','workerId':'ignored'})
+  self.assertEqual((queued['status'],queued['position'],queued['workerId']),('queued',1,first['workerId']))
+  self.assertNotIn('assignment',queued)
+  before=Store(self.root,self.task).document.read_bytes()
+  self.assertEqual(self.op('dispatch',{'nodeId':'a'}),queued)
+  self.assertEqual(Store(self.root,self.task).document.read_bytes(),before)
+  self.assertEqual((self.state()['attemptNumber'],self.state()['active']),(0,False))
+  self.use_task('a-waiting')
+  self.assertEqual(self.op('dispatch',{'nodeId':'a'})['position'],2)
+  self.use_task('case')
+  released=self.complete(first)
+  self.assertEqual(released['nextQueued']['taskId'],'z-waiting')
+  self.assertNotIn('token',json.dumps(released))
+  self.use_task('a-waiting')
+  self.assertEqual(self.op('dispatch',{'nodeId':'a'})['position'],2)
+  self.use_task('z-waiting')
+  board=self.root/'docs/communication/whiteboards/z-waiting-r1.html'
+  original=board.read_bytes();board.write_bytes(original+b'changed')
+  with self.assertRaisesRegex(Rejected,'whiteboard'):self.op('dispatch',{'nodeId':'a'})
+  board.write_bytes(original)
+  actual=self.op('dispatch',{'nodeId':'a'})['assignment']
+  self.assertEqual((actual['workerId'],actual['attemptId']),(first['workerId'],'a-1'))
+  result=self.op('stop',{**actual,'summary':'Finished pending work'})
+  self.assertEqual((result['nextQueued']['taskId'],result['nextQueued']['position']),('a-waiting',1))
+  self.use_task('a-waiting')
+  self.assertIsNone(self.op('cancel-queue',{'nodeId':'a'})['nextQueued'])
+  self.assertEqual((self.state()['status'],self.state()['attemptNumber']),('pending',0))
+
+ def test_expired_agent_restores_context_and_revokes_credentials(self):
+  old=self.dispatch()
+  self.op('run-check',{**old,'checkId':'ok'})
+  progress={**old,'kind':'progress','reportId':'progress','summary':'First file ready'}
+  self.op('report',progress)
+  expire=dict(nodeId='a',workerId=old['workerId'],attemptId=old['attemptId'],reason='Host retired',confirmedStopped=True)
+  self.use_task('later')
+  self.op('dispatch',{'nodeId':'a'})
+  with self.assertRaises(Rejected):self.op('expire-agent',expire)
+  self.use_task('case')
+  for bad in [dict(confirmedStopped=1),dict(reason=' '),dict(workerId='other'),dict(attemptId='a-2')]:
+   with self.assertRaises(Rejected):self.op('expire-agent',{**expire,**bad})
+  expired=self.op('expire-agent',expire)
+  self.assertEqual(expired['nextQueued']['taskId'],'case')
+  self.assertEqual(expired['handoff']['latestReport']['summary'],'First file ready')
+  self.assertEqual(expired['handoff']['evidence'][0]['attemptId'],old['attemptId'])
+  before=Store(self.root,self.task).document.read_bytes()
+  for command in ['ack','report','run-check','stop']:
+   with self.subTest(command=command), self.assertRaises(Rejected):self.op(command,{**progress,'checkId':'ok'})
+  request=self.op('dispatch',{'nodeId':'a'})
+  self.assertEqual((request['status'],request['agentAction']),('needs-worker','restore'))
+  self.assertEqual(request['handoff']['expiryReason'],'Host retired')
+  for hidden in [old['token'],self.scheduler,self.acceptance,'CredentialHash','environmentSnapshot','argv']:
+   self.assertNotIn(hidden,json.dumps(request))
+  with self.assertRaises(Rejected):self.op('dispatch',{'nodeId':'a','workerId':old['workerId']})
+  self.assertEqual(before,Store(self.root,self.task).document.read_bytes())
+  self.use_task('later')
+  self.assertEqual(self.op('dispatch',{'nodeId':'a','workerId':'spare'})['position'],2)
+  self.use_task('case')
+  recovery=self.op('dispatch',{'nodeId':'a','workerId':'restored'})
+  self.assertEqual(recovery['agentAction'],'restore')
+  self.assertEqual(recovery['assignment']['attemptId'],'a-2')
+  self.assertNotEqual(recovery['assignment']['token'],old['token'])
+  self.assertEqual(self.state()['checkEvidence'],{})
+  with self.assertRaises(Rejected):self.op('report',progress)
+  self.op('ack',recovery['assignment'])
+  self.assertEqual(self.complete(recovery['assignment'])['nextQueued']['taskId'],'later')
+
+ def test_agent_retry_preserves_own_context_after_intervening_task(self):
+  old=self.dispatch()
+  self.op('run-check',{**old,'checkId':'ok'})
+  self.op('report',{**old,'kind':'complete','summary':'Original output','reportId':'r'})
+  self.op('verify',dict(nodeId='a',verdict='needs-work',summary='Original rework finding',
+           criteriaResults=[dict(criterionId='C1',verdict='needs-work',summary='Missing detail',evidence=[])]))
+  self.use_task('intervening')
+  self.op('dispatch',dict(nodeId='a'))
+  self.use_task('case')
+  self.op('stop',{**old,'summary':'Original stopped'})
+  retry=dict(nodeId='a',retryReason='Fix original finding')
+  self.assertEqual(self.op('dispatch',retry)['position'],2)
+  self.use_task('intervening')
+  middle=self.dispatch()
+  self.complete(middle)
+  self.op('expire-agent',dict(nodeId='a',workerId=middle['workerId'],reason='Intervening host retired',
+                              confirmedStopped=True))
+  self.use_task('case')
+  status=self.op('agent-status',dict(nodeId='a'))
+  restored=self.op('dispatch',{**retry,'workerId':'new-host'})
+  self.assertEqual(status['handoff'],restored['handoff'])
+  context=restored['handoff']
+  self.assertEqual(context['taskId'],'case')
+  self.assertEqual(context['latestReport']['summary'],'Original output')
+  self.assertEqual(context['acceptance']['summary'],'Original rework finding')
+  self.assertEqual(context['evidence'][0]['attemptId'],old['attemptId'])
+  self.assertEqual(context['expiryReason'],'Intervening host retired')
+
+ def test_agent_queue_revision_and_busy_retry(self):
+  old=self.dispatch()
+  self.op('report',{**old,'kind':'complete','summary':'Ready','reportId':'r'})
+  self.use_task('waiting')
+  self.assertEqual(self.op('dispatch',{'nodeId':'a'})['status'],'queued')
+  self.use_task('case')
+  self.op('verify',dict(nodeId='a',verdict='needs-work',summary='Fix the output',
+           criteriaResults=[dict(criterionId='C1',verdict='needs-work',summary='Missing check',evidence=[])]))
+  self.assertEqual(self.op('agent-status',{'nodeId':'a'})['active']['status'],'blocked')
+  self.op('expire-agent',dict(nodeId='a',workerId=old['workerId'],attemptId=old['attemptId'],
+                              reason='Host was closed',confirmedStopped=True))
+  with self.assertRaisesRegex(Rejected,'Retry'):
+   self.op('dispatch',dict(nodeId='a',workerId='retry'))
+  restored=self.op('dispatch',dict(nodeId='a',workerId='retry',retryReason='Rebuild from corrected source'))
+  self.assertEqual(restored['handoff']['acceptance']['summary'],'Fix the output')
+  self.use_task('waiting')
+  self.put('docs/design.md','D2 replaces D1')
+  self.op('revise',dict(affected=['a'],reason='New output',version='D2'))
+  self.assertEqual(self.op('agent-status',{'nodeId':'a'})['queue'],[])
+  self.assertEqual(self.state()['status'],'pending')
+  with self.assertRaisesRegex(Rejected,'accept-plan'):self.op('dispatch',{'nodeId':'a'})
+
+ def test_project_agent_lock_and_identity(self):
+  self.put('docs/scheduling/notes.md','# Notes\nThe marker `<!-- ANS-TASK-EVENTS-V1` identifies generated tasks.')
+  self.put('docs/scheduling/not-a-task/state.json','{}')
+  for command in ['agent-status','cancel-queue','expire-agent']:
+   with self.assertRaisesRegex(Rejected,'Scheduler credential'):
+    operate(self.root,self.task,command,dict(nodeId='a',schedulerToken=self.acceptance))
+  with Store(self.root,'_team').locked(), self.assertRaisesRegex(Rejected,'coordinator'):
+   with Store(self.root,'_team').locked(timeout=0.025):self.fail('Lock was not exclusive')
+  first=self.dispatch()
+  self.complete(first)
+  with self.assertRaisesRegex(Rejected,'another role'):
+   self.op('dispatch',dict(nodeId='b',workerId=first['workerId']))
+  self.op('expire-agent',dict(nodeId='a',workerId=first['workerId'],reason='Retired',confirmedStopped=True))
+  held=Store(self.root,self.task).document.read_bytes()
+  with self.assertRaisesRegex(Rejected,'Expired'):
+   self.op('report',{**first,'reportId':'stale','kind':'progress','summary':'Late report'})
+  with self.assertRaisesRegex(Rejected,'Expired'):
+   self.op('dispatch',dict(nodeId='b',workerId=first['workerId']))
+  self.assertEqual(held,Store(self.root,self.task).document.read_bytes())
+
+ def test_agent_truncated_task_cannot_hide_an_active_worker(self):
+  from personnel import task_records
+  self.dispatch()
+  page=Store(self.root,self.task).document
+  self.use_task('second')
+  page.write_bytes(page.read_bytes().split(b'<!-- ANS-TASK-EVENTS-V1')[0])
+  with self.assertRaisesRegex(Rejected,'incomplete'):
+   self.op('dispatch',dict(nodeId='a',workerId='other'))
+  with self.assertRaisesRegex(Rejected,'incomplete'):
+   list(task_records(self.root))
+  page.write_bytes(b'<!-- ANS-TASK-EVENTS-V1')
+  with self.assertRaisesRegex(Rejected,'incomplete'):
+   list(task_records(self.root))
+
+ def test_agent_concurrent_first_dispatch_binds_once_and_queues_the_rest(self):
+  from concurrent.futures import ThreadPoolExecutor
+  from threading import Barrier
+  for task in ('next','other','last','case'):self.use_task(task)
+  barrier=Barrier(len(self.schedulers))
+  def dispatch(job):
+   task,scheduler=job
+   barrier.wait(timeout=5)
+   return operate(self.root,task,'dispatch',dict(schedulerToken=scheduler,nodeId='a',workerId='host-'+task))
+  with ThreadPoolExecutor(max_workers=len(self.schedulers)) as pool:
+   results=list(pool.map(dispatch,self.schedulers.items()))
+  first,=[r['assignment'] for r in results if 'assignment' in r]
+  self.assertEqual(first['agentAction'],'bind')
+  waiting=[r for r in results if r['status']=='queued']
+  self.assertEqual(sorted(r['position'] for r in waiting),[1,2,3])
+  self.assertEqual({r['workerId'] for r in waiting},{first['workerId']})
+  status=self.op('agent-status',dict(nodeId='a'))
+  self.assertEqual(status['active']['taskId'],first['taskId'])
+  self.assertEqual([r['taskId'] for r in status['queue']],
+                   [r['taskId'] for r in sorted(waiting,key=lambda r:r['position'])])
+
+ def legacy_agent(self,worker,active):
+  store=Store(self.root,self.task);bundle=store.load();state=bundle['state']['nodes'][0]
+  token='legacy-'+worker
+  state.update(active=active,attemptId='a-1',attemptNumber=1,workerId=worker,
+               assignmentCredentialHash=sha(token.encode()),status='running' if active else 'blocked')
+  store.commit(bundle,'assigned','Simulated assignment made before durable binding','a')
+  return dict(nodeId='a',workerId=worker,attemptId='a-1',token=token)
+
+ def test_agent_legacy_conflicts_can_stop_without_duplicate_dispatch(self):
+  first=self.legacy_agent('legacy-1',True)
+  self.use_task('secondary')
+  second=self.legacy_agent('legacy-2',True)
+  self.use_task('third')
+  with self.assertRaisesRegex(Rejected,'Multiple active'):self.op('dispatch',dict(nodeId='a',workerId='third'))
+  self.use_task('case')
+  self.assertIn('agentWarning',self.op('stop',{**first,'summary':'Stop old copy'}))
+  self.use_task('secondary')
+  self.assertEqual(self.op('agent-status',dict(nodeId='a'))['workerId'],second['workerId'])
+  self.op('stop',{**second,'summary':'Stop second copy'})
+  self.use_task('case');self.brief()
+  self.use_task('third')
+  self.assertEqual(self.op('dispatch',dict(nodeId='a'))['assignment']['workerId'],'legacy-2')
+
+ def test_agent_legacy_idle_history_never_revives_an_old_host(self):
+  self.legacy_agent('legacy-1',False)
+  self.use_task('secondary')
+  self.legacy_agent('legacy-2',False)
+  self.use_task('third')
+  def assert_restore():
+   result=self.op('dispatch',dict(nodeId='a'))
+   self.assertEqual((result['status'],result['agentAction']),('needs-worker','restore'))
+   for worker in ('legacy-1','legacy-2'):
+    with self.assertRaisesRegex(Rejected,'new workerId'):
+     self.op('dispatch',dict(nodeId='a',workerId=worker))
+  assert_restore()
+  new=self.op('dispatch',dict(nodeId='a',workerId='new'))['assignment']
+  self.assertEqual(new['agentAction'],'restore')
+  self.op('stop',{**new,'summary':'Stopped new copy'})
+  self.use_task('secondary');self.brief()
+  self.assertEqual(self.op('agent-status',dict(nodeId='a'))['workerId'],'new')
+  self.op('expire-agent',dict(nodeId='a',workerId='new',confirmedStopped=True,reason='Retired'))
+  self.use_task('case');self.brief()
+  self.use_task('fourth')
+  assert_restore()
+
  def test_whiteboard_required_for_each_plan_and_pinned_to_presented_content(self):
   self.task='walkthrough';self.plan['taskId']=self.task;self.initialize(accept=False)
   self.accept_plan(brief=False)
@@ -476,6 +732,7 @@ class TaskOpsTests(unittest.TestCase):
     self.assertEqual(result['status'],'check-failed')
     if name=='timeout':self.assertEqual(result['evidence']['exitCode'],124)
     else:self.assertFalse(result['evidence']['candidateUnchanged'])
+    self.op('stop',{**a,'summary':'Release the role before the next independent failure case'})
  def test_transitive_ancestor_log_loss_invalidates_complete(self):
   a=self.dispatch();self.complete(a);b=self.dispatch('b');self.complete(b,'b-complete')
   self.assertTrue(self.op('status')['state']['taskComplete'])

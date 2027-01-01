@@ -4,6 +4,8 @@
 
 [coordination_store.py](../../scripts/coordination_store.py) 对任务记录加锁并写入事件与状态。更新模块清单后应重新核对版本，不能沿用已失效的证据。
 
+[agent_dispatch.py](../../scripts/agent_dispatch.py) 在项目锁内汇总已校验的任务记录，定位组员原有智能体、活动指派和等待顺序。派发、返工及失效重建见[任务执行流程](docs/feature/task-authority.md#长期智能体)。实际唤醒和新建由组长通过宿主执行。
+
 [项目地图](../../scripts/project_map.py)按模块写集确认归属，按功能点核心文件表建立反向索引。组长可通过 [`open-project-map`](docs/feature/map/open.md) 刷新并打开地图，从文件找到关联功能和只读依赖。`project-map --check` 返回同一份数据，逐功能检查缺表、重复、越界和路径问题。
 
 [需求白板](../../references/whiteboard.md)供组长准备、展示并登记客户讲解。派发前任务工具校验当前版本的记录和白板摘要，拒绝缺失、被替换或过期的记录。

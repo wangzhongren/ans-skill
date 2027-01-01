@@ -119,7 +119,10 @@ python3 /path/to/skill/scripts/task_ops.py --root /path/to/project --task repair
 | `whiteboard` / `open-whiteboard` | [准备白板或打开讲解](whiteboard.md)。带任务编号时需 `schedulerToken`，返回当前计划对应的白板路径、摘要和版本 |
 | `record-briefing` | 实际讲解后提交 `schedulerToken`、`planRevision`、`whiteboardSha256` 和沟通出处 `reference`。记录绑定本次任务与白板，更新 `stateRevision` |
 | `accept-plan` | `acceptanceToken`、当前整数 `stateRevision`、`planRevision`、`criteria`、`customerApproval`、`requiredNodes`、`independentTests`；记录计划预检 |
-| `dispatch` | `schedulerToken`、`nodeId`、`workerId`；非自动派发还须 `consent` 或 `consentPath` 及 `approvedConsentSha256`；失败/阻塞重试须 `retryReason`；返回一次性工作 `assignment` |
+| `agent-status` | `schedulerToken`、`nodeId`。按节点的组员查跨任务绑定、活动指派 `active`、等待队列 `queue` 和交接资料 `handoff` |
+| `dispatch` | `schedulerToken`、`nodeId`。首次绑定或失效重建时传 `workerId`，已有绑定可省略。非自动派发还须 `consent` 或 `consentPath` 及 `approvedConsentSha256`。失败或阻塞重试须 `retryReason`。按返回的 `status` 区分签发、排队与等待宿主 |
+| `cancel-queue` | `schedulerToken`、`nodeId`。撤销本任务节点的等待请求，保留必需节点和执行历史 |
+| `expire-agent` | `schedulerToken`、`nodeId`、当前 `workerId`、`reason` 和 `confirmedStopped: true`。有活动指派时必须由所属任务的原节点操作，并带匹配的 `attemptId` |
 | `ack` | 工作 assignment 中的 `nodeId`、`attemptId`、`workerId`、`token`、`revisions`；确认实际分配版本 |
 | `run-check` | 上述已确认 assignment 加 `checkId`；实际执行批准命令，返回检查 `evidence` |
 | `report` | 上述 assignment 加 `reportId`、`kind`（`progress/issue/complete`）、`summary`，涉及改动时带 `changedPaths`；重复相同报告去重，旧批次/越界反馈拒绝并留历史 |
@@ -187,13 +190,65 @@ python3 /path/to/skill/scripts/task_ops.py --root /path/to/project --task repair
 
 退出码：0 操作成功（含相同报告去重）；2 拒绝或错误；3 已认证但拒收的反馈；4 批准检查真实失败或改变候选。非零结果可能已记录失败事件，先查状态再决定重试。
 
+## 长期智能体与队列
+
+组长先查 `agent-status`，再按[宿主操作](group-leadership.md#复用组员智能体)核对原智能体是否还可续接。绑定按项目和 `roleId` 共享，跨任务、模块和 CLI 重启有效。`workerId` 是宿主可寻址的非秘密实例标识，一个实例只能服务一位组员。角色名称、节点编号或每次生成的临时串都不能代替它。保持项目的任务记录一起迁移，勿手改或移走在办记录。
+
+升级时只从可校验的任务 Markdown 读取占用，旧 JSON 目录只供查阅。先停用旧调度入口并核对宿主运行清单。旧版 v2 记录能唯一定位的实例优先续接。有多个旧实例仍活动时先逐个确认停止。多个旧空闲 ID 无法区分时，核实没有旧执行者仍在工作，再按 `restore` 交接给新实例。不要按任务文件的最后修改时间选人。
+
+```sh
+python scripts/task_ops.py --root ./project --task repair-export agent-status --request -
+python scripts/task_ops.py --root ./project --task repair-export dispatch --request -
+```
+
+两个命令分别从受保护的标准输入读取请求。已有绑定且允许自动派发时，可分别传入下列结构，示例占位符由可信端在内存中替换。
+
+```json
+{"schedulerToken":"<本任务的调度凭证>","nodeId":"repair"}
+```
+
+| `dispatch` 结果 | 组长下一步 |
+| --- | --- |
+| `status=needs-worker` | 尚未签发。`agentAction=create` 时先查宿主有无可接回的原组员。`restore` 时先读交接。准备好唯一的待命实例后，带实际 `workerId` 重新派发 |
+| `status=queued` | 保存返回的 `taskId`、`nodeId` 和从 1 开始的 `position`。等待不占写集、不计尝试次数、不发工作凭证。同一节点重复请求保留原顺序 |
+| `status=ok` 且有 `assignment` | `agentAction` 为首次绑定 `bind`、复用 `reuse` 或恢复 `restore`。只把本批次指派交给 `assignment.workerId`。已有绑定时即使旧调用方传入其他候选 ID，也以实际返回值为准。明确授权必须匹配实际执行者 |
+
+排队和等待宿主也可返回退出码 0。只认本次成功签发的 `assignment`。`agent-status` 返回的动作表示后续处理方向，不能当作已经派发。不得把工作、调度或验收凭证写到交接资料、报告摘要、失效原因、公开地图或聊天中。
+
+同时到达的派发请求先竞争项目锁，拿到锁后按登记顺序入队。`dispatch` 最多等 5 秒获取项目锁。若返回 `Another coordinator operation is active`，先重查状态再重试。登记成功以 `queued` 和位置为准。并发容量和文件冲突按整个项目的活动指派检查。旧记录冲突时仍可停止原指派，收到 `agentWarning` 应先核对冲突记录。
+
+### 忙碌、返工和释放
+
+例如组员正在做 A，B 和 C 依次申请这名组员。即便 B 和 C 的文件不同也要排队。A 的 `report complete`、缺证、返工要求和暂停都不会释放预约。原执行者可在当前批次补证。返工先确认停止并 `stop`，再带具体 `retryReason` 申请新批次，沿用原智能体并遵守队列顺序。
+
+`stop` 或 `verify` 通过后，组长根据 `nextQueued` 找到 B，用 **B 自己的调度凭证** 重调 `dispatch`。重新检查白板、预检、依赖、容量、授权和文件范围。通过后唤醒原智能体并要求重新 `ack`。C 不可插队。若 B 暂时不再需要，B 的调度方用 `cancel-queue` 撤销等待，再查队首。修订后按新计划重新讲解、预检与申请。组长重启或错过通知时通过 `agent-status` 复查，CLI 没有常驻派工进程。
+
+### 失效与上下文恢复
+
+确认宿主旧实例已经停止且不能续接，才可执行 `expire-agent`。不能根据排队时长、对话轮次结束或一次调用超时判断失效。活动指派示例请求如下。
+
+```json
+{
+  "schedulerToken": "<原任务的调度凭证>",
+  "nodeId": "repair",
+  "workerId": "session-7-worker-3",
+  "attemptId": "repair-1",
+  "reason": "宿主已确认原会话终止，原工作区仍保留",
+  "confirmedStopped": true
+}
+```
+
+撤销后旧执行凭证失效。在办节点优先恢复。组长按 `handoff` 核对原任务、版本、边界、模块与功能点、文件、进度、检查证据和失效原因。若 A 的返工排在 B 后，重派 A 时优先取 A 自己上次的报告、检查批次和验收意见。失败或返工仍需提供 `retryReason`。
+
+结合现有工作区与当前计划准备交接，确认新宿主 ID，再按相同节点重新 `dispatch`。新实例只能使用新批次的范围和凭证。`recover` 只读取已有任务记录，不能代替智能体换绑，也不能恢复宿主私有对话或找回秘密。
+
 ## 计划与依赖
 
 计划记录任务 ID、实际需求/设计版本、阶段节点、具体所有者、精确 `writeSet`、相关不变 `readSet`、产物、批准检查和前置节点。只包含当前任务；不为图好看而把整个角色绑为不可拆依赖。Harness、fixture 及影响结果的相关输入列入读取集合，避免它们变后旧证据仍看似有效。
 
 独立验收在首次派发前按同一版已确认策划方案核对目标与完成标准、全部必需节点和所需独立测试覆盖，并固定当前计划快照。需求、设计或依赖修订后预检过期；重新核对前不继续派发、验收或放行依赖。新增角色、节点范围、检查或标准需要审核配置与新任务，不借修订扩权。
 
-调度每次派发先检查已确认方案与实施指令、角色授权或明确配置预授权、边界、当前依赖和写入碰撞，再预留具体范围。成功后可信启动端才将该次工作凭证交对应角色的新固定上下文。工具不是代理启动器；启动失败须先核对并确认旧写入者停止，不能直接再开一个重复写入者。
+调度每次派发先检查已确认方案与实施指令、角色授权或明确配置预授权、边界、当前依赖和写入碰撞，再预留具体范围。成功后可信端才将该次工作凭证交对应组员的长期智能体。宿主唤醒失败时先核对原实例状态，避免产生第二个写入者。
 
 ## 实际检查与三种验收结论
 
@@ -252,6 +307,8 @@ Dashboard 继续只读展示同一记录；云端一个项目 Key 和管理员�
 
 在仓库根目录运行 `python3 -m unittest discover -s scripts/tests -v` 检查全仓库。Windows 可用 `python -m unittest discover -s scripts/tests -p test_task_ops.py -v` 单独运行任务工具回归。该套件使用本地临时目录和真实子进程。Windows 账户没有符号链接创建权限时，测试改用 NTFS 目录联接，临时目录所在卷需支持联接和访问控制列表。
 
-真实 CLI 由独立测试角色检查。隔离 Timer 回放脚本为 [validate_task_flow.py](../scripts/validate_task_flow.py)，输入与现有源码保持只读；支持 TypeScript stripping 的实际 Node 路径由运行方提供。回放不是浏览器、DOM 或 TypeScript 编译验证。
+只验证长期智能体时运行 `python -m unittest discover -s scripts/tests -p test_role_authority_flow.py -k AgentSchedulingCLIFlowTests -v`。独立测试组员使用模拟宿主编号，经真实 CLI 检查派发、返工、跨任务队列、撤销、交接和逐次授权。宿主唤醒与创建须单独观察。完整测试方法见[回归说明](../角色卡/测试/docs/validation/regression.md)。
+
+隔离 Timer 回放脚本为 [validate_task_flow.py](../scripts/validate_task_flow.py)，输入与现有源码保持只读；支持 TypeScript stripping 的实际 Node 路径由运行方提供。回放不是浏览器、DOM 或 TypeScript 编译验证。
 
 既有分权接口与本轮新增接口的核对状态分别见本文开头及[D1](../docs/design/2026-10-20_design_workflow-fixes.md)。以下是2026-10-19既有工作事实，不作为本轮修复的通过结论。[开发者原报告](../角色卡/任务工具/docs/change/2026-10-19_change_task-authority.md)已记录 49 项单测和隔离 timer 回放通过；回放使用子进程、标准输入 JSON 调用真实 CLI，并使用独立测试角色。固定测试的实际命令、受测候选、结果和限制以其[原报告](../角色卡/测试/docs/change/2026-10-19_change_role-authority-split-validation.md)为准，当前正在整理最终证据；独立验收尚未给终验结论。开发自测和接口说明不代替独立 QA 或最终验收。

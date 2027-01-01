@@ -13,7 +13,7 @@
 
 ## 系统功能导航
 
-[组员管理](feature-map.md#team)负责建卡、人员变更、模块移交、文档和基础配置。[任务执行](feature-map.md#tasks)负责派发和独立验收校验。[项目地图与审计](feature-map.md#map)从功能点定位文件，也可从文件反查功能与负责人。精确写集与核心文件表见 [member.json](member.json)。
+[组员管理](feature-map.md#team)负责建卡、人员变更、模块移交、文档和基础配置。[任务执行](feature-map.md#tasks)维护每名组员的长期智能体绑定、等待顺序、失效交接、派发和独立验收校验。[项目地图与审计](feature-map.md#map)从功能点定位文件，也可从文件反查功能与负责人。精确写集与核心文件表见 [member.json](member.json)。
 
 [需求白板](feature-map.md#whiteboard)供组长向客户演示问题和方案。派发前由任务工具核对当前版本的白板讲解记录。
 

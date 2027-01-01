@@ -65,11 +65,14 @@
 
 ## 任务执行 `tasks`
 
-`FLOW-TASKS` 把已批准的任务分配给组员，跟踪执行版本和验收证据。 · 核对计划 → 派发节点 → 复核结果
+`FLOW-TASKS` 按组员复用长期智能体，串行处理同一组员的任务，跟踪恢复、执行版本和验收证据。 · 核对计划 → 查找组员智能体 → 排队或派发节点 → 复核结果
 
 | 功能点 | 流程标识、说明与主要步骤 |
 | --- | --- |
+| [绑定与复用组员智能体](docs/feature/task-authority.md#长期智能体) `binding` | `FLOW-TASKS-BINDING` 按组员编号跨任务查找原智能体，同一实例只服务一位组员。 · 读取项目任务记录 → 核对活动指派与绑定 → 首次绑定或复用 |
 | [按模块和功能点派发](../../scripts/task_ops.py) `dispatch` | `FLOW-TASKS-DISPATCH` 派发前核对客户白板讲解、授权、依赖和模块写集，限制本次可修改的文件。 · 核对讲解与授权 → 核对依赖和写集 → 签发指派或拒绝 |
+| [管理组员等待队列](docs/feature/task-authority.md#组员队列) `queue` | `FLOW-TASKS-QUEUE` 忙时按请求顺序登记节点，释放后提示队首重新申请。 · 登记或查找排队位置 → 释放预约或撤销等待 → 重新校验队首 |
+| [撤销失效绑定与恢复上下文](docs/feature/task-authority.md#失效恢复) `restore` | `FLOW-TASKS-RESTORE` 确认原实例停止后撤销旧授权，按交接资料恢复中断的工作。 · 确认失效与所属批次 → 撤销旧绑定并提取交接 → 绑定新实例并重新确认 |
 | [核对版本和验收证据](../../scripts/task_ops.py) `acceptance` | `FLOW-TASKS-ACCEPTANCE` 检查验收身份、候选版本和执行证据是否匹配。 · 确认验收身份 → 比对候选与证据 → 记录状态或拒绝 |
 
 <!-- ANS-CORE-FILES -->
@@ -77,11 +80,27 @@
 
 | 功能点 | 核心文件 | 函数或章节 | 职责 | 类型 |
 | --- | --- | --- | --- | --- |
+| 绑定与复用组员智能体 | [`scripts/agent_dispatch.py`](../../scripts/agent_dispatch.py) | `project_agents` | 汇总已校验任务中的绑定、占用和等待顺序 | 实现 |
+| 绑定与复用组员智能体 | [`scripts/agent_dispatch.py`](../../scripts/agent_dispatch.py) | `agent_status` | 按节点所属组员返回绑定、活动工作与交接资料 | 实现 |
+| 绑定与复用组员智能体 | [`scripts/personnel.py`](../../scripts/personnel.py) | `task_records` | 只读枚举项目内带事件校验的任务记录 | 只读依赖 |
+| 绑定与复用组员智能体 | [`scripts/agent_dispatch.py`](../../scripts/agent_dispatch.py) | `record_binding` | 把实际宿主身份对应的顺序和本次角色资料固定在任务记录中 | 实现 |
+| 绑定与复用组员智能体 | [`scripts/tests/test_task_ops.py`](../../scripts/tests/test_task_ops.py) | `test_project_agent_binding_and_consent` | 验证复用时的实际执行者和逐批授权 | 测试 |
+| 绑定与复用组员智能体 | [`scripts/tests/test_task_ops.py`](../../scripts/tests/test_task_ops.py) | `test_agent_legacy_idle_history_never_revives_an_old_host` | 验证旧任务无关更新不会切换或恢复旧实例 | 测试 |
 | 按模块和功能点派发 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `operate` | 处理派发，核对版本、依赖与授权并签发指派 | 入口 |
 | 按模块和功能点派发 | [`scripts/team.py`](../../scripts/team.py) | `bind_node` | 读取选中模块的写集并限制任务文件 | 只读依赖 |
 | 按模块和功能点派发 | [`scripts/whiteboard.py`](../../scripts/whiteboard.py) | `require_briefing` | 确认客户已听取当前版本的方案讲解 | 只读依赖 |
 | 按模块和功能点派发 | [`scripts/coordination_store.py`](../../scripts/coordination_store.py) | `Store.commit` | 保存指派事件和更新后的任务状态 | 实现 |
 | 按模块和功能点派发 | [`scripts/tests/test_task_ops.py`](../../scripts/tests/test_task_ops.py) | `test_dispatch_requires_explicit_consent_without_auto` | 验证未开启自动派发时必须提供明确授权 | 测试 |
+| 管理组员等待队列 | [`scripts/agent_dispatch.py`](../../scripts/agent_dispatch.py) | `queue_dispatch` | 登记本次计划的等待位置，重复申请保留原顺序 | 实现 |
+| 管理组员等待队列 | [`scripts/agent_dispatch.py`](../../scripts/agent_dispatch.py) | `cancel_queue` | 撤销等待并返回新的队首 | 实现 |
+| 管理组员等待队列 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `operate` | 在停止或验收通过后返回队首，签发前重新校验 | 入口 |
+| 管理组员等待队列 | [`scripts/coordination_store.py`](../../scripts/coordination_store.py) | `Store.locked` | 短暂等待项目锁，串行登记同时到达的派发请求 | 实现 |
+| 管理组员等待队列 | [`scripts/tests/test_task_ops.py`](../../scripts/tests/test_task_ops.py) | `test_agent_fifo_across_tasks_and_release` | 验证跨任务顺序和释放后的派发 | 测试 |
+| 管理组员等待队列 | [`scripts/tests/test_task_ops.py`](../../scripts/tests/test_task_ops.py) | `test_agent_concurrent_first_dispatch_binds_once_and_queues_the_rest` | 并发首次派发时只签发一次，其余请求入队 | 测试 |
+| 撤销失效绑定与恢复上下文 | [`scripts/agent_dispatch.py`](../../scripts/agent_dispatch.py) | `expire_agent` | 核对原实例和停止确认，撤销旧指派并保留恢复顺序 | 实现 |
+| 撤销失效绑定与恢复上下文 | [`scripts/agent_dispatch.py`](../../scripts/agent_dispatch.py) | `handoff` | 按允许字段提取版本、进度、返工原因与证据索引 | 实现 |
+| 撤销失效绑定与恢复上下文 | [`scripts/tests/test_task_ops.py`](../../scripts/tests/test_task_ops.py) | `test_expired_agent_restores_context_and_revokes_credentials` | 核对恢复资料和旧凭证失效 | 测试 |
+| 撤销失效绑定与恢复上下文 | [`scripts/tests/test_task_ops.py`](../../scripts/tests/test_task_ops.py) | `test_agent_retry_preserves_own_context_after_intervening_task` | 验证返工交接不会被中间任务的进度覆盖 | 测试 |
 | 核对版本和验收证据 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `authority_valid` | 核验独立验收角色及其资料 | 校验 |
 | 核对版本和验收证据 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `evidence_valid` | 比对当前候选、报告、运行环境和检查日志 | 校验 |
 | 核对版本和验收证据 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `acceptance_results` | 逐项核对验收结果和证据引用 | 实现 |
@@ -93,6 +112,7 @@
 **模块文件写集**
 
 - [`scripts/task_ops.py`](../../scripts/task_ops.py)
+- [`scripts/agent_dispatch.py`](../../scripts/agent_dispatch.py)
 - [`scripts/coordination_store.py`](../../scripts/coordination_store.py)
 - [`scripts/tests/test_task_ops.py`](../../scripts/tests/test_task_ops.py)
 - [`scripts/validate_task_flow.py`](../../scripts/validate_task_flow.py)

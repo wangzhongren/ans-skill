@@ -46,6 +46,18 @@
               "type": "dependency",
               "symbol": "authenticate",
               "purpose": "定位被测的组员身份校验"
+            },
+            {
+              "path": "scripts/tests/test_role_authority_flow.py",
+              "type": "test",
+              "symbol": "test_agent_creation_and_rework",
+              "purpose": "核对首次派发与返工复用原智能体"
+            },
+            {
+              "path": "scripts/tests/test_role_authority_flow.py",
+              "type": "test",
+              "symbol": "test_consent_is_per_attempt_on_reuse",
+              "purpose": "核对授权只适用于当前执行者和批次"
             }
           ]
         },
@@ -83,6 +95,18 @@
               "type": "dependency",
               "symbol": "operate",
               "purpose": "定位受测命令和任务状态转换"
+            },
+            {
+              "path": "scripts/tests/test_role_authority_flow.py",
+              "type": "test",
+              "symbol": "test_cross_task_fifo_and_release",
+              "purpose": "跨任务验证等待顺序和队首释放"
+            },
+            {
+              "path": "scripts/tests/test_role_authority_flow.py",
+              "type": "test",
+              "symbol": "test_expired_worker_is_revoked_and_context_restored",
+              "purpose": "验证旧凭证撤销和新实例的上下文恢复"
             }
           ]
         }

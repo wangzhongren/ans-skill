@@ -25,10 +25,14 @@
 | 验证角色授权与派发 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_init_does_not_mint_acceptance_and_rejects_override_or_equal_secret` | 验证组长与验收凭证分离 | 测试 |
 | 验证角色授权与派发 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_credentials_are_not_role_names_scopes_or_project_keys` | 验证角色名、写集和项目密钥不能代替任务凭证 | 测试 |
 | 验证角色授权与派发 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `authenticate` | 定位被测的组员身份校验 | 只读依赖 |
+| 验证角色授权与派发 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_agent_creation_and_rework` | 核对首次派发与返工复用原智能体 | 测试 |
+| 验证角色授权与派发 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_consent_is_per_attempt_on_reuse` | 核对授权只适用于当前执行者和批次 | 测试 |
 | 验证执行、报告和复验 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_real_developer_builder_test_flow_and_event_producers` | 验证开发、装配、测试和报告的执行者 | 测试 |
 | 验证执行、报告和复验 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_needs_work_cannot_be_bypassed_without_stop_and_retry` | 核对返工后的停止和重试要求 | 测试 |
 | 验证执行、报告和复验 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_revision_invalidates_preflight_and_cannot_delete_dependencies_to_bypass` | 核对版本修订后的依赖和重新预检 | 测试 |
 | 验证执行、报告和复验 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `operate` | 定位受测命令和任务状态转换 | 只读依赖 |
+| 验证执行、报告和复验 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_cross_task_fifo_and_release` | 跨任务验证等待顺序和队首释放 | 测试 |
+| 验证执行、报告和复验 | [`scripts/tests/test_role_authority_flow.py`](../../scripts/tests/test_role_authority_flow.py) | `test_expired_worker_is_revoked_and_context_restored` | 验证旧凭证撤销和新实例的上下文恢复 | 测试 |
 <!-- ANS-CORE-FILES-END -->
 
 **模块文件写集**

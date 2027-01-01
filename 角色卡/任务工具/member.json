@@ -265,14 +265,16 @@
       "moduleId": "tasks",
       "moduleName": "任务执行",
       "flowId": "FLOW-TASKS",
-      "description": "把已批准的任务分配给组员，跟踪执行版本和验收证据。",
+      "description": "按组员复用长期智能体，串行处理同一组员的任务，跟踪恢复、执行版本和验收证据。",
       "flow": [
         "核对计划",
-        "派发节点",
+        "查找组员智能体",
+        "排队或派发节点",
         "复核结果"
       ],
       "writeSet": [
         "scripts/task_ops.py",
+        "scripts/agent_dispatch.py",
         "scripts/coordination_store.py",
         "scripts/tests/test_task_ops.py",
         "scripts/validate_task_flow.py",
@@ -282,6 +284,55 @@
         "角色卡/任务工具/docs/feature/task-authority.md"
       ],
       "features": [
+        {
+          "featureId": "binding",
+          "featureName": "绑定与复用组员智能体",
+          "flowId": "FLOW-TASKS-BINDING",
+          "description": "按组员编号跨任务查找原智能体，同一实例只服务一位组员。",
+          "flow": [
+            "读取项目任务记录",
+            "核对活动指派与绑定",
+            "首次绑定或复用"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/agent_dispatch.py",
+              "type": "implementation",
+              "symbol": "project_agents",
+              "purpose": "汇总已校验任务中的绑定、占用和等待顺序"
+            },
+            {
+              "path": "scripts/agent_dispatch.py",
+              "type": "implementation",
+              "symbol": "agent_status",
+              "purpose": "按节点所属组员返回绑定、活动工作与交接资料"
+            },
+            {
+              "path": "scripts/personnel.py",
+              "type": "dependency",
+              "symbol": "task_records",
+              "purpose": "只读枚举项目内带事件校验的任务记录"
+            },
+            {
+              "path": "scripts/agent_dispatch.py",
+              "type": "implementation",
+              "symbol": "record_binding",
+              "purpose": "把实际宿主身份对应的顺序和本次角色资料固定在任务记录中"
+            },
+            {
+              "path": "scripts/tests/test_task_ops.py",
+              "type": "test",
+              "symbol": "test_project_agent_binding_and_consent",
+              "purpose": "验证复用时的实际执行者和逐批授权"
+            },
+            {
+              "path": "scripts/tests/test_task_ops.py",
+              "type": "test",
+              "symbol": "test_agent_legacy_idle_history_never_revives_an_old_host",
+              "purpose": "验证旧任务无关更新不会切换或恢复旧实例"
+            }
+          ]
+        },
         {
           "featureId": "dispatch",
           "featureName": "按模块和功能点派发",
@@ -322,6 +373,92 @@
               "type": "test",
               "symbol": "test_dispatch_requires_explicit_consent_without_auto",
               "purpose": "验证未开启自动派发时必须提供明确授权"
+            }
+          ]
+        },
+        {
+          "featureId": "queue",
+          "featureName": "管理组员等待队列",
+          "flowId": "FLOW-TASKS-QUEUE",
+          "description": "忙时按请求顺序登记节点，释放后提示队首重新申请。",
+          "flow": [
+            "登记或查找排队位置",
+            "释放预约或撤销等待",
+            "重新校验队首"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/agent_dispatch.py",
+              "type": "implementation",
+              "symbol": "queue_dispatch",
+              "purpose": "登记本次计划的等待位置，重复申请保留原顺序"
+            },
+            {
+              "path": "scripts/agent_dispatch.py",
+              "type": "implementation",
+              "symbol": "cancel_queue",
+              "purpose": "撤销等待并返回新的队首"
+            },
+            {
+              "path": "scripts/task_ops.py",
+              "type": "entry",
+              "symbol": "operate",
+              "purpose": "在停止或验收通过后返回队首，签发前重新校验"
+            },
+            {
+              "path": "scripts/coordination_store.py",
+              "type": "implementation",
+              "symbol": "Store.locked",
+              "purpose": "短暂等待项目锁，串行登记同时到达的派发请求"
+            },
+            {
+              "path": "scripts/tests/test_task_ops.py",
+              "type": "test",
+              "symbol": "test_agent_fifo_across_tasks_and_release",
+              "purpose": "验证跨任务顺序和释放后的派发"
+            },
+            {
+              "path": "scripts/tests/test_task_ops.py",
+              "type": "test",
+              "symbol": "test_agent_concurrent_first_dispatch_binds_once_and_queues_the_rest",
+              "purpose": "并发首次派发时只签发一次，其余请求入队"
+            }
+          ]
+        },
+        {
+          "featureId": "restore",
+          "featureName": "撤销失效绑定与恢复上下文",
+          "flowId": "FLOW-TASKS-RESTORE",
+          "description": "确认原实例停止后撤销旧授权，按交接资料恢复中断的工作。",
+          "flow": [
+            "确认失效与所属批次",
+            "撤销旧绑定并提取交接",
+            "绑定新实例并重新确认"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/agent_dispatch.py",
+              "type": "implementation",
+              "symbol": "expire_agent",
+              "purpose": "核对原实例和停止确认，撤销旧指派并保留恢复顺序"
+            },
+            {
+              "path": "scripts/agent_dispatch.py",
+              "type": "implementation",
+              "symbol": "handoff",
+              "purpose": "按允许字段提取版本、进度、返工原因与证据索引"
+            },
+            {
+              "path": "scripts/tests/test_task_ops.py",
+              "type": "test",
+              "symbol": "test_expired_agent_restores_context_and_revokes_credentials",
+              "purpose": "核对恢复资料和旧凭证失效"
+            },
+            {
+              "path": "scripts/tests/test_task_ops.py",
+              "type": "test",
+              "symbol": "test_agent_retry_preserves_own_context_after_intervening_task",
+              "purpose": "验证返工交接不会被中间任务的进度覆盖"
             }
           ]
         },

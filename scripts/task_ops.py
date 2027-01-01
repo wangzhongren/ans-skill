@@ -13,6 +13,7 @@ import subprocess
 import sys
 # A standalone preflight must not create bytecode beside a copied tool module.
 sys.dont_write_bytecode = True
+import agent_dispatch as agents
 import team
 import whiteboard
 from team import boundary_paths
@@ -356,6 +357,11 @@ def candidate(root, bundle, planned):
     return sha(encoded({p:file_hash(root,p) for p in sorted(paths)}))
 
 
+def assignment_scope(task, node, request):
+    require(request.get('taskId', task) == task and request.get('roleId', node['roleId']) == node['roleId'],
+            'Assignment task or role mismatch')
+
+
 def authenticate(state, request, acknowledged=True):
     require(state.get('attemptId') == request.get('attemptId') and state.get('workerId') == request.get('workerId'), 'Stale attempt or wrong worker')
     token = request.get('token', '')
@@ -632,6 +638,7 @@ def git_operation(root, bundle, config, request, store):
         return {'status': 'ok', 'git': {**git_identity(root), 'porcelain': git_run(root, ['status', '--porcelain=v1']).stdout.strip()}}
     if action == 'commit':
         planned, state = node_pair(bundle, request.get('nodeId'))
+        assignment_scope(store.task, planned, request)
         authenticate(state, request)
         current_inputs(root, bundle, planned, config)
         paths = request.get('paths')
@@ -682,8 +689,10 @@ def operate(root, task, command, request):
         return preflight_role(root, read(root, request.get('configPath', '.ans/project.json')))
     store = Store(root,task); root=store.root
     store.derive = lambda bundle: status(root, bundle)['state']['taskComplete']
-    # A staffing change must not race a new activation between scan and commit.
-    team_lock = Store(root, '_team').locked() if command in {'init', 'dispatch'} and task != '_team' else nullcontext()
+    # Always take the project lock before a task lock when reading or changing agent reservations.
+    shared = {'init', 'dispatch', 'revise', 'stop', 'verify', 'report', *agents.COMMANDS}
+    wait = 5 if command == 'dispatch' else 0
+    team_lock = Store(root, '_team').locked(timeout=wait) if command in shared and task != '_team' else nullcontext()
     with team_lock, store.locked():
         if command == 'init':
             require(not store.document.exists(), 'Task already initialized')
@@ -708,12 +717,26 @@ def operate(root, task, command, request):
         if command == 'status':
             return status(root, bundle)
         require(bundle['state'].get('schemaVersion') == 2, 'Legacy task is read-only; initialize a new reviewed v2 task')
-        if command in {'dispatch','revise','recover','record-briefing', *whiteboard.COMMANDS}:
+        if command in {'dispatch','revise','recover','record-briefing', *whiteboard.COMMANDS, *agents.COMMANDS}:
             credential(bundle['state'].get('schedulerCredentialHash'), request.get('schedulerToken'), 'Scheduler credential required')
             store.producer = {'roleId': 'scheduler', 'kind': 'scheduler'}
         if command == 'recover':
             return status(root, bundle)
+        if command in agents.COMMANDS:
+            planned, state = node_pair(bundle, request.get('nodeId'))
+            assignment_scope(task, planned, request)
+            index = agents.project_agents(root, planned['roleId'], task, planned['nodeId'])
+            # Stale plans cannot dispatch; their scheduler must still be able to withdraw a reservation.
+            if command == 'cancel-queue':
+                return agents.cancel_queue(index, store, bundle, planned, state)
+            if command == 'expire-agent' and index.active:
+                return agents.expire_agent(index, store, bundle, planned, state, {}, request)
         config=config_for(root,bundle); roles_valid(root,config)
+        if command in agents.COMMANDS:
+            role = config['roles'][planned['roleId']]
+            if command == 'agent-status':
+                return agents.agent_status(index, task, planned, role)
+            return agents.expire_agent(index, store, bundle, planned, state, role, request)
         if command in whiteboard.COMMANDS or command == 'record-briefing':
             for node in bundle['plan']['nodes']:
                 current_inputs(root, bundle, node, config)
@@ -827,6 +850,8 @@ def operate(root, task, command, request):
             require(affected==all_ids or request.get('unaffectedReason'), 'Explain why other stages are unaffected')
             ref=bundle['plan'][document];digest=file_hash(root,ref['path']);require(digest and digest!=ref['sha256'],'Design document must actually change')
             old_digest=ref['sha256'];ref.update(version=request['version'],sha256=digest);bundle['plan']['planRevision']+=1
+            for current in bundle['state']['nodes']:
+                agents.clear_queue(current)
             for nid in affected:
                 planned,state=node_pair(bundle,nid)
                 planned['revisions'][document]=request['version'];planned['documentHashes'][document]=digest
@@ -843,25 +868,28 @@ def operate(root, task, command, request):
             return store.commit(bundle,'design-revised' if document=='design' else 'requirement-change-accepted',request['reason'],extra={'affected':sorted(affected),'unaffectedReason':request.get('unaffectedReason')})
         planned,state=node_pair(bundle,node_id);role=config['roles'][planned['roleId']]
         if command in {'ack','stop','run-check','report'}:
+            assignment_scope(task, planned, request)
             store.producer = producer(planned, state)
         if command == 'dispatch':
             accepted_plan(root, bundle, config)
             whiteboard.require_briefing(root, bundle, plan_snapshot(bundle))
             current_inputs(root,bundle,planned,config)
             require(not state['active'] and state['status']!='verified','Stage already active or verified')
-            capacity=config.get('maxConcurrentWorkers',4)
-            require(type(capacity) is int and capacity>0,'Invalid worker capacity')
-            require(sum(bool(n.get('active')) for n in bundle['state']['nodes'])<capacity,'Worker capacity exhausted')
-            if state['status'] in {'failed','blocked'}:require(request.get('retryReason'),'Retry requires a concrete changed condition')
-            require(isinstance(request.get('workerId'),str) and request['workerId'],'workerId required')
-            require(request['workerId'].strip().casefold() not in team.leaders(config),
-                    'Leader cannot be assigned as a worker')
-            for other in bundle['state']['nodes']:
-                if other.get('active'):
-                    require(other['workerId']!=request['workerId'],'Worker is locked to another active stage')
-                    op,_=node_pair(bundle,other['nodeId']);require(not set(op['writeSet']) & set(planned['writeSet']),'Concurrent write conflict')
+            assignment_scope(task, planned, request)
+            previous_status = state.get('agentQueue', {}).get('previousStatus', state['status'])
+            if previous_status in {'failed', 'blocked'}:
+                require(isinstance(request.get('retryReason'), str) and request['retryReason'].strip(),
+                        'Retry requires a concrete changed condition')
             for dep in planned.get('dependsOn', []):
                 valid_pass(root, bundle, dep, config)
+            index = agents.project_agents(root, planned['roleId'], task, planned['nodeId'])
+            worker = index.resolve(request, config)
+            waiting = index.waiting(task, planned)
+            if not waiting:
+                index.check_capacity(config, planned)
+                if not worker:
+                    return dict(agents.location(task, planned), status='needs-worker', agentAction=index.action,
+                                handoff=agents.handoff(index, role))
             authorization={'kind':'configuration','sha256':bundle['plan']['configHash']}
             if role.get('autoDispatch') is not True:
                 consent_path=request.get('consentPath')
@@ -873,19 +901,26 @@ def operate(root, task, command, request):
                     require(consent_path,'Customer consent required: automatic dispatch is not authorized')
                     consent=read(root,consent_path)
                     require(file_hash(root,consent_path)==request.get('approvedConsentSha256'),'Consent hash not approved')
-                expected={'taskId':task,'nodeId':node_id,'roleId':planned['roleId'],'workerId':request['workerId'],'operation':planned['operation'],'writeSet':planned['writeSet'],'planRevision':bundle['plan']['planRevision'],'attemptNumber':state['attemptNumber']+1}
+                expected={'taskId':task,'nodeId':node_id,'roleId':planned['roleId'],'workerId':worker,'operation':planned['operation'],'writeSet':planned['writeSet'],'planRevision':bundle['plan']['planRevision'],'attemptNumber':state['attemptNumber']+1}
                 require(all(consent.get(k)==v for k,v in expected.items()),'Consent does not match this activation')
                 authorization={'kind':'explicit-consent','sha256':request['approvedConsentSha256']}
                 if consent_path:
                     authorization['path']=consent_path
-            if state.get('attemptId'):state.setdefault('previousAttempts',[]).append({'attemptId':state['attemptId'],'workerId':state['workerId'],'assignmentCredentialHash':state['assignmentCredentialHash']})
+            if waiting:
+                return agents.queue_dispatch(index, store, bundle, planned, state)
+            action = 'bind' if index.action == 'create' else index.action
+            if state.get('assignmentCredentialHash'):
+                state.setdefault('previousAttempts',[]).append({'attemptId':state['attemptId'],'workerId':state['workerId'],'assignmentCredentialHash':state['assignmentCredentialHash']})
+            state.pop('agentQueue', None)
             state.pop('acceptance', None);state.pop('latestReport', None)
             token=secrets.token_urlsafe(32);state['attemptNumber']+=1
-            state.update(attemptId=node_id+'-'+str(state['attemptNumber']),workerId=request['workerId'],assignmentCredentialHash=sha(token.encode()),status='running',active=True,pauseRequested=False,acknowledgedRevisions=None,checkEvidence={},authorization=authorization)
+            state.update(attemptId=node_id+'-'+str(state['attemptNumber']),workerId=worker,assignmentCredentialHash=sha(token.encode()),status='running',active=True,pauseRequested=False,acknowledgedRevisions=None,checkEvidence={},authorization=authorization)
             state['assignedRevisions']=dict(planned['revisions']);state['reason']='Awaiting worker revision acknowledgment'
-            result=store.commit(bundle,'assigned','Authorized worker assignment',node_id)
+            agents.record_binding(index, state, planned, role, bundle['plan']['planRevision'], action)
+            result=store.commit(bundle,'assigned','Authorized worker assignment: '+action,node_id)
+            result.update(agentAction=action, handoff=agents.handoff(index, role))
             result['assignment']={'taskId':task,'nodeId':node_id,'roleId':planned['roleId'],'attemptId':state['attemptId'],'workerId':state['workerId'],'token':token,'revisions':state['assignedRevisions'],'writeSet':planned['writeSet'],'card':role['card'],'boundary':role['boundary']}
-            result['assignment'].update(team.identity(planned))
+            result['assignment'].update(team.identity(planned), agentAction=action)
             return result
         if command == 'ack':
             authenticate(state,request,False);current_inputs(root,bundle,planned,config)
@@ -895,7 +930,8 @@ def operate(root, task, command, request):
         if command == 'stop':
             authenticate(state,request,False);require(request.get('summary'),'Stop acknowledgment requires a summary')
             state.update(active=False,status='pending' if state.get('pauseRequested') else 'blocked',pauseRequested=False,reason=request['summary'])
-            return store.commit(bundle,'stopped',request['summary'],node_id)
+            hint = agents.release_hint(root, planned, state, role, bundle['plan']['planRevision'])
+            return dict(store.commit(bundle,'stopped',request['summary'],node_id), **hint)
         if command == 'run-check':
             require(state.get('acceptance', {}).get('verdict') != 'needs-work', 'Needs-work requires stop and a new authorized attempt')
             authenticate(state,request);current_inputs(root,bundle,planned,config)
@@ -932,6 +968,8 @@ def operate(root, task, command, request):
             report_id=request.get('reportId');require(isinstance(report_id,str) and report_id,'reportId required')
             known=[state,*state.get('previousAttempts',[])]
             require(any(a.get('attemptId')==request.get('attemptId') and a.get('workerId')==request.get('workerId') and secrets.compare_digest(a.get('assignmentCredentialHash',''),sha(str(request.get('token','')).encode())) for a in known),'Unknown worker report')
+            require(request['workerId'].casefold() not in agents.project_agents(root, planned['roleId']).expired,
+                    'Expired agent cannot report')
             store.producer = {'roleId': planned['roleId'], 'nodeId': node_id, 'workerId': request['workerId'], 'attemptId': request['attemptId']}
             digest=sha(encoded({k:v for k,v in request.items() if k!='token'}))
             receipts=bundle['state']['reportReceipts']
@@ -981,7 +1019,8 @@ def operate(root, task, command, request):
                 state.update(status='blocked', reason=request['summary'])
             else:
                 state.update(status='awaiting-verification', reason=request['summary'])
-            return store.commit(bundle, 'verification-'+verdict, request['summary'], node_id)
+            hint = agents.release_hint(root, planned, state, role, bundle['plan']['planRevision']) if verdict == 'pass' else {}
+            return dict(store.commit(bundle, 'verification-'+verdict, request['summary'], node_id), **hint)
         raise Rejected('Unknown command')
 
 
@@ -992,7 +1031,7 @@ def main(argv=None):
             stream.reconfigure(encoding=encoding)
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,required=True);parser.add_argument('--task')
-    parser.add_argument('command',choices=[*team.COMMANDS,*whiteboard.COMMANDS,'record-briefing','init','status','recover','dispatch','ack','run-check','report','stop','revise','accept-plan','verify','preflight-role','git'])
+    parser.add_argument('command',choices=[*team.COMMANDS,*whiteboard.COMMANDS,*agents.COMMANDS,'record-briefing','init','status','recover','dispatch','ack','run-check','report','stop','revise','accept-plan','verify','preflight-role','git'])
     parser.add_argument('--request',type=Path,help='Request file, or - to read JSON from standard input; keep worker tokens private')
     parser.add_argument('--check', action='store_true', help='project-map only: print the complete JSON audit without writing HTML')
     args=parser.parse_args(argv)

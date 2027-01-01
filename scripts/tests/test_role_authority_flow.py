@@ -4,9 +4,12 @@ Set ANS_QA_LOG_DIR to retain isolated projects and redacted JSONL CLI transcript
 No production operate()/developer test helper is imported.
 """
 import hashlib
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -23,6 +26,48 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+@contextmanager
+def link_fixture(link, target):
+    """Test genuine links, including on Windows accounts without symlink privilege."""
+    directory = target.is_dir()
+    try:
+        link.symlink_to(target, target_is_directory=directory)
+    except OSError as exc:
+        if os.name != 'nt' or exc.winerror != 1314:
+            raise
+        import _winapi
+        # For a prohibited file leaf the junction occupies that exact pathname.
+        # The CLI must reject it as a link before trying to read the file.
+        _winapi.CreateJunction(str(target if directory else target.parent), str(link))
+        directory = True
+    try:
+        yield
+    finally:
+        if os.name == 'nt' and directory:
+            link.rmdir()
+        else:
+            link.unlink()
+
+
+def windows_file_permissions(path):
+    """Read DACL entries directly, without relying on localized account names."""
+    import ctypes
+    api = ctypes.WinDLL('advapi32', use_last_error=True)
+    descriptor = ctypes.c_void_p()
+    status = api.GetNamedSecurityInfoW(str(path), 1, 4, None, None, None, None, ctypes.byref(descriptor))
+    if status:
+        raise ctypes.WinError(status)
+    sddl = ctypes.c_wchar_p()
+    try:
+        if not api.ConvertSecurityDescriptorToStringSecurityDescriptorW(
+                descriptor, 1, 4, ctypes.byref(sddl), None):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return sddl.value
+    finally:
+        ctypes.windll.kernel32.LocalFree(sddl)
+        ctypes.windll.kernel32.LocalFree(descriptor)
+
+
 def redacted(value):
     if isinstance(value, dict):
         return {k: ('<redacted>' if any(s in k.lower() for s in ('token', 'credential')) else redacted(v)) for k, v in value.items()}
@@ -31,27 +76,20 @@ def redacted(value):
     return value
 
 
-class RoleAuthorityCLIFlowTests(unittest.TestCase):
+class TaskCLIProject(unittest.TestCase):
+    """Shared isolated project and CLI calls. Current scheduling needs no old Git object."""
+
     @classmethod
     def setUpClass(cls):
         cls.retained = os.environ.get('ANS_QA_LOG_DIR')
-        cls.scratch = Path(tempfile.mkdtemp(prefix='ans-independent-qa-', dir=cls.retained)).resolve()
-        cls.old = cls.scratch / 'baseline'
-        cls.old.mkdir()
-        manifest = {'baseline': BASELINE, 'files': {}, 'commands': []}
-        for name in ('task_ops.py', 'coordination_store.py'):
-            argv = ['git', 'show', BASELINE + ':scripts/' + name]
-            proc = subprocess.run(argv, cwd=REPO, capture_output=True, check=True)
-            (cls.old / name).write_bytes(proc.stdout)
-            manifest['commands'].append({'argv': argv, 'exitCode': proc.returncode})
-            manifest['files'][name] = digest(proc.stdout)
-        (cls.scratch / 'baseline-manifest.json').write_text(json.dumps(manifest, indent=2))
-        print('Independent QA artifacts: ' + str(cls.scratch), flush=True)
-
-    @classmethod
-    def tearDownClass(cls):
-        if not cls.retained:
-            shutil.rmtree(cls.scratch)
+        if cls.retained:
+            cls.scratch = Path(tempfile.mkdtemp(prefix='ans-independent-qa-', dir=cls.retained)).resolve()
+            print('Independent QA artifacts: ' + str(cls.scratch), flush=True)
+        else:
+            # TemporaryDirectory also handles Git's read-only objects on Windows.
+            project = tempfile.TemporaryDirectory(prefix='ans-independent-qa-')
+            cls.addClassCleanup(project.cleanup)
+            cls.scratch = Path(project.name).resolve()
 
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix=self._testMethodName + '-', dir=self.scratch))
@@ -102,7 +140,7 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
     def put(self, path, text):
         target = self.root / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text)
+        target.write_text(text, encoding='utf-8')
         return target
 
     def hash(self, path):
@@ -120,13 +158,13 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
     def cli(self, command, request=None, code=0, old=False, env=None, prefix=None):
         script = self.old / 'task_ops.py' if old else CLI
         argv = (prefix or [sys.executable, str(script)]) + ['--root', str(self.root), '--task', self.task, command, '--request', '-']
-        proc = subprocess.run(argv, input=json.dumps(request or {}), text=True, capture_output=True,
+        proc = subprocess.run(argv, input=json.dumps(request or {}), encoding='utf-8', capture_output=True,
                               cwd=REPO, env=env, timeout=25)
         try:
             result = json.loads(proc.stdout)
         except ValueError:
             result = {'unparsedStdout': proc.stdout}
-        with self.transcript.open('a') as log:
+        with self.transcript.open('a', encoding='utf-8') as log:
             log.write(json.dumps({'argv': argv, 'request': redacted(request or {}), 'exitCode': proc.returncode,
                                   'stdout': redacted(result), 'stderr': proc.stderr}, ensure_ascii=False) + '\n')
         self.assertEqual(proc.returncode, code, (command, redacted(result), proc.stderr))
@@ -207,6 +245,22 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
         self.verify(node)
         return assignment
 
+
+class RoleAuthorityCLIFlowTests(TaskCLIProject):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.old = cls.scratch / 'baseline'
+        cls.old.mkdir()
+        manifest = {'baseline': BASELINE, 'files': {}, 'commands': []}
+        for name in ('task_ops.py', 'coordination_store.py'):
+            argv = ['git', 'show', BASELINE + ':scripts/' + name]
+            proc = subprocess.run(argv, cwd=REPO, capture_output=True, check=True)
+            (cls.old / name).write_bytes(proc.stdout)
+            manifest['commands'].append({'argv': argv, 'exitCode': proc.returncode})
+            manifest['files'][name] = digest(proc.stdout)
+        (cls.scratch / 'baseline-manifest.json').write_text(json.dumps(manifest, indent=2))
+
     def registered_project(self, custom=False):
         """Declare fixture roles independently of role IDs and grant only their docs."""
         definitions = {}
@@ -214,7 +268,7 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
         for role_id in ['developer', 'builder', 'tester', 'acceptance', 'scheduler', 'planning']:
             if role_id in bindings:
                 binding = bindings[role_id]
-                root = str(Path(binding['card']).parent)
+                root = Path(binding['card']).parent.as_posix()
             else:
                 root = 'role-cards/' + role_id
                 binding = {'card': root + '/role-card.md', 'boundary': root + '/boundary.md'}
@@ -223,13 +277,13 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
             if custom and role_id == 'developer':
                 root = '角色卡/能力甲'
                 for key, name in [('card', 'identity.md'), ('boundary', 'scope.md')]:
-                    content = (self.root / binding[key]).read_text()
+                    content = (self.root / binding[key]).read_text(encoding='utf-8')
                     binding[key] = root + '/' + name
                     self.put(binding[key], content)
             core = [root + '/' + name for name in ['feature-map.md', 'memo.md', 'functional-description.md']]
             for path in core:
                 self.put(path, '# fixture work document')
-            boundary = (self.root / binding['boundary']).read_text()
+            boundary = (self.root / binding['boundary']).read_text(encoding='utf-8')
             for path in core + [root + '/docs/design/', root + '/docs/change/']:
                 boundary += '\n| scope | `' + path + '` | fixture owner |'
             if role_id == 'scheduler':
@@ -263,11 +317,11 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
         argv = [sys.executable, str(CLI), '--root', str(self.root), 'preflight-role', '--request', '-']
         payload = {'configPath': '.ans/project.json'} if request is None else request
         before = self.project_tree()
-        result = subprocess.run(argv, input=json.dumps(payload), text=True, capture_output=True,
+        result = subprocess.run(argv, input=json.dumps(payload), encoding='utf-8', capture_output=True,
                                 cwd=REPO, timeout=25)
         self.assertEqual(self.project_tree(), before, 'Preflight itself changed the project tree')
         parsed = json.loads(result.stdout)
-        with self.transcript.open('a') as stream:
+        with self.transcript.open('a', encoding='utf-8') as stream:
             stream.write(json.dumps({'argv': argv, 'request': redacted(payload), 'exitCode': result.returncode,
                                      'stdout': redacted(parsed), 'stderr': result.stderr}, ensure_ascii=False) + '\n')
         self.assertEqual(result.returncode, code, redacted(parsed))
@@ -413,19 +467,18 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
                 role['writeFiles'] = [path]
                 self.plan['nodes'][0]['writeSet'] = [path]
                 self.reject('init', self.request_init())
-        target = self.put('outside.md', 'fixture only')
+        target = self.put('outside/fixture.md', 'fixture only')
         leaf = self.root / 'role-cards/developer/docs/design/link.md'
         leaf.parent.mkdir(parents=True, exist_ok=True)
-        leaf.symlink_to(target)
-        role['writeFiles'] = [leaf.relative_to(self.root).as_posix()]
-        self.plan['nodes'][0]['writeSet'] = role['writeFiles']
-        self.reject('init', self.request_init(), message='symlink')
-        leaf.unlink()
+        with link_fixture(leaf, target):
+            role['writeFiles'] = [leaf.relative_to(self.root).as_posix()]
+            self.plan['nodes'][0]['writeSet'] = role['writeFiles']
+            self.reject('init', self.request_init(), message='symlink')
         parent = self.root / 'role-cards/developer/docs/design/linked'
-        parent.symlink_to(self.root, target_is_directory=True)
-        role['writeFiles'] = [parent.relative_to(self.root).as_posix() + '/future.md']
-        self.plan['nodes'][0]['writeSet'] = role['writeFiles']
-        self.reject('init', self.request_init(), message='symlink')
+        with link_fixture(parent, target.parent):
+            role['writeFiles'] = [parent.relative_to(self.root).as_posix() + '/future.md']
+            self.plan['nodes'][0]['writeSet'] = role['writeFiles']
+            self.reject('init', self.request_init(), message='symlink')
 
     def test_v2_different_query_path_preserves_verify_dependency_and_completion(self):
         self.initialize()
@@ -458,14 +511,21 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
         reference = evidence['environmentSnapshot']
         path = self.root / reference['path']
         self.assertEqual(evidence['environmentVersion'], 2)
-        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
-        self.assertEqual(path.parent.stat().st_mode & 0o777, 0o700)
-        self.assertEqual(path.parent.parent.stat().st_mode & 0o777, 0o700)
-        snapshot = json.loads(path.read_text())
+        for entry in (path, path.parent, path.parent.parent):
+            if os.name == 'nt':
+                acl = windows_file_permissions(entry)
+                if entry.is_dir():
+                    self.assertTrue(acl.startswith('D:P'), acl)
+                # Full access exclusively for SYSTEM, administrators and owner rights.
+                self.assertCountEqual(re.findall(r'\(A;[A-Z]*;FA;;;([^)]+)\)', acl), ['SY', 'BA', 'OW'])
+                self.assertEqual(acl.count('('), 3)
+            else:
+                self.assertEqual(entry.stat().st_mode & 0o777, 0o600 if entry == path else 0o700)
+        snapshot = json.loads(path.read_bytes())
         self.assertIn('NODE_OPTIONS', snapshot['absentKeys'])
         self.assertNotIn('QA_UNTRACKED_PRIVATE', snapshot['values'])
         self.assertEqual(snapshot['values']['QA_DECLARED_PRIVATE'], 'synthetic-private-marker')
-        public = self.record.read_text() + json.dumps(self.snapshot())
+        public = self.record.read_text(encoding='utf-8') + json.dumps(self.snapshot())
         self.assertNotIn('synthetic-private-marker', public)
         self.assertNotIn('synthetic-untracked-marker', public)
         self.assertNotIn('declaredEnvironment"', public)
@@ -517,30 +577,49 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
         self.assertTrue(self.state()['currentAcceptanceValid'])
 
     def test_v2_selected_executable_symlink_target_change_and_inflight_mutation_fail(self):
-        first = self.put('tools/first', '#!/bin/sh\nprintf fixture-ok\n')
-        second = self.put('tools/second', '#!/bin/sh\nprintf fixture-ok\n')
-        first.chmod(0o755)
-        second.chmod(0o755)
         selected = self.root / 'tools/selected'
-        selected.symlink_to(first)
-        self.config['roles']['developer']['checks']['check']['argv'] = [str(selected)]
-        self.initialize()
-        self.finish('a')
-        selected.unlink()
-        selected.symlink_to(second)
+        if os.name == 'nt':
+            # A directory junction selects one of two byte-identical native programs.
+            first = self.root / 'tools/first/probe.exe'
+            second = self.root / 'tools/second/probe.exe'
+            for executable in (first, second):
+                executable.parent.mkdir(parents=True)
+                shutil.copyfile(Path(os.environ['SystemRoot']) / 'System32/findstr.exe', executable)
+            targets = (first.parent, second.parent)
+            argv = [str(selected / 'probe.exe'), '/L', 'output', r'src\a.txt']
+        else:
+            first = self.put('tools/first', '#!/bin/sh\nprintf fixture-ok\n')
+            second = self.put('tools/second', '#!/bin/sh\nprintf fixture-ok\n')
+            first.chmod(0o755)
+            second.chmod(0o755)
+            targets = (first, second)
+            argv = [str(selected)]
+        self.config['roles']['developer']['checks']['check']['argv'] = argv
+        with link_fixture(selected, targets[0]):
+            self.initialize()
+            self.finish('a')
         self.assertEqual(digest(first.read_bytes()), digest(second.read_bytes()))
-        self.assertFalse(self.state()['currentAcceptanceValid'])
-        self.reject('dispatch', {'schedulerToken': self.scheduler, 'nodeId': 'b', 'workerId': 'different-executable'})
-        selected.unlink()
-        selected.symlink_to(first)
-        self.assertTrue(self.state()['currentAcceptanceValid'])
+        with link_fixture(selected, targets[1]):
+            self.assertFalse(self.state()['currentAcceptanceValid'])
+            self.reject('dispatch', {'schedulerToken': self.scheduler, 'nodeId': 'b', 'workerId': 'different-executable'})
+        with link_fixture(selected, targets[0]):
+            self.assertTrue(self.state()['currentAcceptanceValid'])
         self.setUp()
-        executable = self.put('tools/self-changing', '#!/bin/sh\nprintf "# mutation\\n" >> "$0"\n')
-        executable.chmod(0o755)
-        self.config['roles']['developer']['checks']['check']['argv'] = [str(executable)]
+        check = self.config['roles']['developer']['checks']['check']
+        if os.name == 'nt':
+            # A running .exe is locked. The child changes the winning PATH entry instead.
+            (self.root / 'tools').mkdir()
+            python = Path(sys.executable)
+            check['env'] = {'PATH': os.pathsep.join(['tools', str(python.parent)])}
+            check['argv'] = [python.name, '-c', 'import sys,pathlib;pathlib.Path("tools",sys.argv[1]).write_bytes(b"changed")', python.name]
+        else:
+            executable = self.put('tools/self-changing', '#!/bin/sh\nprintf "# mutation\\n" >> "$0"\n')
+            executable.chmod(0o755)
+            check['argv'] = [str(executable)]
         self.initialize()
         assignment = self.dispatch()
         result = self.cli('run-check', {**assignment, 'checkId': 'check'}, code=4)
+        self.assertEqual(result['evidence']['exitCode'], 0)
         self.assertFalse(result['evidence']['environmentUnchanged'])
         self.report(assignment)
         self.reject('verify', self.verify_request())
@@ -552,13 +631,20 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
             result = subprocess.run(['git', 'show', 'd95d006:scripts/' + name], cwd=REPO,
                                     capture_output=True, check=True)
             (legacy / name).write_bytes(result.stdout)
-        self.initialize()
-        assignment = self.dispatch()
-        evidence = self.cli('run-check', {**assignment, 'checkId': 'check'},
-                            prefix=[sys.executable, str(legacy / 'task_ops.py')])['evidence']
+        # This producer predates whiteboards and correctly refuses newer task pages.
+        # Let it generate the entire historical attempt, then resume in the current CLI.
+        prefix = [sys.executable, str(legacy / 'task_ops.py')]
+        initialized = self.cli('init', self.request_init(), prefix=prefix)
+        self.assertEqual(initialized['schedulerToken'], self.scheduler)
+        self.cli('accept-plan', self.approval_request(), prefix=prefix)
+        assignment = self.cli('dispatch', {'schedulerToken': self.scheduler, 'nodeId': 'a',
+                                           'workerId': 'worker-a'}, prefix=prefix)['assignment']
+        self.cli('ack', assignment, prefix=prefix)
+        evidence = self.cli('run-check', {**assignment, 'checkId': 'check'}, prefix=prefix)['evidence']
         self.assertNotIn('environmentVersion', evidence)
         self.report(assignment)
         self.verify()
+        self.assertTrue(self.state()['currentAcceptanceValid'])
         before = self.record.read_bytes()
         query = {**os.environ, 'PATH': str(self.root / 'legacy-query') + os.pathsep + os.environ.get('PATH', os.defpath)}
         state = self.cli('status', env=query)['state']
@@ -597,8 +683,8 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
         self.config['acceptanceAuthority'] = saved
         result = self.initialize(False)
         self.assertEqual(set(result), {'status', 'stateRevision', 'eventId', 'schedulerToken'})
-        self.assertNotIn(self.acceptance, self.record.read_text())
-        self.assertNotIn(self.scheduler, self.record.read_text())
+        self.assertNotIn(self.acceptance, self.record.read_text(encoding='utf-8'))
+        self.assertNotIn(self.scheduler, self.record.read_text(encoding='utf-8'))
 
     def test_credentials_are_not_role_names_scopes_or_project_keys(self):
         self.initialize(False)
@@ -651,7 +737,7 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
             self.verify(node)
             self.assertFalse(self.state(node)['active'])
         self.assertTrue(self.snapshot()['taskComplete'])
-        raw = self.record.read_text()
+        raw = self.record.read_text(encoding='utf-8')
         self.assertIn('| t | tester | verified |', raw)
         self.assertNotIn('coordinatorTokenHash', raw)
         self.assertNotIn('"tokenHash"', raw)
@@ -696,7 +782,7 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
         self.ready(fresh)
         self.verify()
         self.assertEqual([x['verdict'] for x in self.state()['acceptanceHistory']], ['needs-work', 'pass'])
-        raw = self.record.read_text()
+        raw = self.record.read_text(encoding='utf-8')
         self.assertNotIn('"tokenHash"', raw)
         self.assertNotIn('coordinatorTokenHash', raw)
 
@@ -772,23 +858,32 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
         self.verify()
 
     def test_environment_snapshot_uses_merged_path_cwd_and_detects_binary_change(self):
-        probe = self.put('tools/probe', '#!/bin/sh\nexec ' + sys.executable + ' -c \'import os,json;print(json.dumps({"cwd":os.getcwd(),"flag":os.getenv("QA_FLAG"),"bytecode":os.getenv("PYTHONDONTWRITEBYTECODE")}))\'\n')
-        probe.chmod(0o755)
+        self.put('tools/observe.py', 'import os,json\nprint(json.dumps({"cwd":os.getcwd(),'
+                 '"flag":os.getenv("QA_FLAG"),"bytecode":os.getenv("PYTHONDONTWRITEBYTECODE")}))\n')
+        if os.name == 'nt':
+            probe = self.root / 'tools/probe.exe'
+            shutil.copyfile(Path(os.environ['SystemRoot']) / 'System32/cmd.exe', probe)
+            argv = ['probe', '/d', '/c', sys.executable, 'tools/observe.py']
+        else:
+            probe = self.put('tools/probe', '#!/bin/sh\nexec ' + shlex.quote(sys.executable) + ' tools/observe.py\n')
+            probe.chmod(0o755)
+            argv = ['probe']
         check = self.config['roles']['developer']['checks']['check']
-        check.update(argv=['probe'], env={'PATH': 'tools', 'QA_FLAG': 'merged-environment', 'PYTHONDONTWRITEBYTECODE': '0'})
+        check.update(argv=argv, env={'PATH': 'tools', 'QA_FLAG': 'merged-environment', 'PYTHONDONTWRITEBYTECODE': '0'})
         self.initialize()
         a = self.dispatch()
         evidence = self.ready(a)['evidence']
-        observed = json.loads((self.root / evidence['path']).read_text())
+        observed = json.loads((self.root / evidence['path']).read_bytes())
         self.assertEqual(observed, {'cwd': str(self.root), 'flag': 'merged-environment', 'bytecode': '1'})
         self.assertEqual(evidence['environment']['executable'], str(probe))
-        self.assertEqual(evidence['environment']['executableHash'], self.hash('tools/probe'))
+        self.assertEqual(evidence['environment']['executableHash'], digest(probe.read_bytes()))
         actual = {**os.environ, **check['env'], 'PYTHONDONTWRITEBYTECODE': '1'}
         variables = {key: actual.get(key) for key in ['PATH', 'PYTHONPATH', 'NODE_PATH', 'NODE_OPTIONS', 'LANG', 'LC_ALL', 'TZ', 'PYTHONDONTWRITEBYTECODE']}
         variables.update({key: actual[key] for key in check['env']})
         self.assertEqual(evidence['environment']['variablesHash'], digest(json.dumps(variables, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()))
         before = self.state()['currentCandidate']
-        probe.write_text(probe.read_text() + '# binary changed\n')
+        with probe.open('ab') as output:
+            output.write(b'# binary changed\n')
         self.assertEqual(before, self.state()['currentCandidate'])
         self.reject('verify', self.verify_request(), message='environment')
 
@@ -952,23 +1047,28 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
         for leaf in ['plan.json', 'state.json']:
             path = self.root / 'docs/scheduling/qa-task' / leaf
             saved = path.read_bytes()
-            outside = self.root.parent / (self.root.name + '-' + leaf)
+            outside = self.root.parent / (self.root.name + '-outside') / leaf
+            outside.parent.mkdir(exist_ok=True)
             outside.write_bytes(saved)
             path.unlink()
-            path.symlink_to(outside)
-            self.reject('status', {}, message='symlink')
-            path.unlink()
+            with link_fixture(path, outside):
+                self.reject('status', {}, message='symlink')
             path.write_bytes(saved)
 
     def test_lock_atomic_failure_recover_and_duplicate_report_are_safe(self):
-        import fcntl
         self.initialize()
         a = self.dispatch()
         lock = self.root / '.ans/runtime/qa-task/.lock'
         with lock.open('a+b') as handle:
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if os.name == 'nt':
+                import msvcrt
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
             self.reject('report', {**a, 'reportId': 'locked', 'kind': 'progress', 'summary': 'locked'}, message='active')
-            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+            # Closing the descriptor releases the process lock on both platforms.
         # Inject only os.replace failure in a subprocess running the real CLI via runpy.
         injection = ('import os,runpy,sys;from unittest.mock import patch;'
                      'sys.path.insert(0,' + repr(str(CLI.parent)) + ');'
@@ -1041,7 +1141,7 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
         self.task = 'local-task'
         self.plan['taskId'] = self.task
         self.initialize()
-        git(original, 'add', '--', 'docs/scheduling/local-task.md')
+        git(original, 'add', '--', 'docs/scheduling/local-task.md', 'docs/communication/whiteboards/local-task-r1.html')
         git(original, 'commit', '-qm', 'local independent task')
 
         self.root = clone
@@ -1049,7 +1149,7 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
         self.task = 'other-task'
         self.plan['taskId'] = self.task
         self.initialize()
-        git(clone, 'add', '--', 'docs/scheduling/other-task.md')
+        git(clone, 'add', '--', 'docs/scheduling/other-task.md', 'docs/communication/whiteboards/other-task-r1.html')
         git(clone, 'commit', '-qm', 'other independent task')
         git(clone, 'fetch', '-q', str(original), 'HEAD')
         git(clone, 'merge', '-q', '--no-ff', 'FETCH_HEAD', '-m', 'merge separate tasks')
@@ -1070,6 +1170,206 @@ class RoleAuthorityCLIFlowTests(unittest.TestCase):
         self.root = clone
         self.transcript = clone / 'cli-transcript.jsonl'
         self.reject('status', {}, message='invalid task event')
+
+
+class AgentSchedulingCLIFlowTests(TaskCLIProject):
+    """Each call is a new process. The worker identity must survive across calls and tasks."""
+
+    def setUp(self):
+        super().setUp()
+        # Distinct files ensure FIFO is per member, not merely a write collision.
+        paths = ['src/a.txt', 'src/z.txt', 'src/c.txt']
+        self.config['roles']['developer']['writeFiles'] = paths
+        self.put('role-cards/developer/boundary.md', '# Section 1\n' +
+                 ''.join('| file | `' + path + '` | developer |\n' for path in paths))
+        self.put('role-cards/developer/member.json', json.dumps({
+            'roleId': 'developer', 'roleName': 'developer',
+            'modules': [{'moduleId': 'draft', 'moduleName': '草稿', 'writeSet': paths,
+                         'features': [{'featureId': 'save', 'featureName': '保存草稿',
+                                       'coreFiles': [{'path': paths[0], 'type': 'entry', 'purpose': '保存入口'}]}]}]}))
+        self.plan['nodes'][0].update(moduleId='draft', featureId='save')
+
+    def select(self, task):
+        self.task = task
+        self.scheduler = 'fixture-scheduler-' + task + '-' + 's' * 40
+
+    def start(self, task, path='src/a.txt', accept=True):
+        self.select(task)
+        self.put(path, 'fixture content for ' + task)
+        self.plan['taskId'] = task
+        self.plan['nodes'][0]['writeSet'] = [path]
+        self.plan['nodes'][-1]['readSet'][0] = path
+        self.initialize(accept=accept)
+
+    def request(self, **options):
+        return {'schedulerToken': self.scheduler, 'nodeId': 'a', **options}
+
+    def assign(self, action, worker='host-a', **options):
+        result = self.cli('dispatch', self.request(**options))
+        self.assertEqual((result['status'], result['agentAction']), ('ok', action))
+        assignment = result['assignment']
+        self.assertEqual((assignment['workerId'], assignment['agentAction']), (worker, action))
+        self.cli('ack', assignment)
+        return assignment
+
+    def assert_waiting(self, result, action=None, position=None):
+        self.assertEqual(result['status'], 'queued' if position else 'needs-worker')
+        self.assertEqual((result['taskId'], result['nodeId'], result['roleId']), (self.task, 'a', 'developer'))
+        if position:
+            self.assertEqual(result['position'], position)
+        else:
+            self.assertEqual(result['agentAction'], action)
+        self.assertTrue('assignment' not in result and 'token' not in result)
+        self.assertFalse(self.state()['active'])
+
+    def test_agent_creation_and_rework(self):
+        self.start('first', accept=False)
+        self.reject('dispatch', self.request())
+        self.approve()
+        status = self.cli('agent-status', self.request())
+        self.assertEqual(status['agentAction'], 'create')
+        self.assertIsNone(status['workerId'])
+        self.assert_waiting(self.cli('dispatch', self.request()), 'create')
+        self.assertEqual(self.state()['attemptNumber'], 0)
+        original = self.assign('bind', workerId='host-a')
+        self.reject('dispatch', self.request(workerId='other'))
+        self.ready(original)
+        self.verify(verdict='needs-work')
+        self.assertEqual(self.cli('agent-status', self.request())['active']['taskId'], 'first')
+        self.cli('stop', {**original, 'summary': 'Stopped to address review'})
+        self.reject('dispatch', self.request())
+        retry = self.assign('reuse', retryReason='Review issue corrected')
+        self.assertNotEqual(original['attemptId'], retry['attemptId'])
+        self.assertFalse(original['token'] == retry['token'])
+        self.reject('run-check', {**original, 'checkId': 'check'})
+        self.ready(retry)
+        self.verify()
+        # An idle worker is still bound and cannot work as another member.
+        self.reject('dispatch', self.request(nodeId='b', workerId='host-a'))
+        self.assertEqual(self.cli('agent-status', self.request())['agentAction'], 'reuse')
+        retired = self.cli('expire-agent', self.request(workerId='host-a', confirmedStopped=True,
+                                                       reason='Idle host context closed'))
+        self.assertEqual(retired['handoff']['acceptance']['verdict'], 'pass')
+        self.assertEqual(self.cli('agent-status', self.request())['agentAction'], 'restore')
+        self.assertTrue(self.state()['currentAcceptanceValid'])
+
+    def test_cross_task_fifo_and_release(self):
+        self.start('first')
+        active = self.assign('bind', workerId='host-a')
+        self.start('z-next', 'src/z.txt')
+        self.assert_waiting(self.cli('dispatch', self.request(workerId='another')), position=1)
+        self.start('c-last', 'src/c.txt', accept=False)
+        self.cli('accept-plan', self.approval_request())
+        # Even an already busy member may only queue a briefed task.
+        self.reject('dispatch', self.request())
+        self.approve()
+        self.assert_waiting(self.cli('dispatch', self.request()), position=2)
+        self.assert_waiting(self.cli('dispatch', self.request()), position=2)
+        self.assertEqual(self.state()['attemptNumber'], 0)
+        queue = self.cli('agent-status', self.request())['queue']
+        self.assertEqual([(q['taskId'], q['position']) for q in queue], [('z-next', 1), ('c-last', 2)])
+        self.reject('cancel-queue', self.request(schedulerToken=self.acceptance))
+        self.select('first')
+        self.ready(active)
+        self.assertEqual(self.verify()['nextQueued']['taskId'], 'z-next')
+        self.select('c-last')
+        self.assert_waiting(self.cli('dispatch', self.request()), position=2)
+        self.select('z-next')
+        second = self.assign('reuse')
+        self.assertEqual(second['writeSet'], ['src/z.txt'])
+        self.assertFalse(active['token'] == second['token'])
+        released = self.cli('stop', {**second, 'summary': 'Isolated work stopped'})
+        self.assertEqual(released['nextQueued']['taskId'], 'c-last')
+        self.select('c-last')
+        self.assertIsNone(self.cli('cancel-queue', self.request())['nextQueued'])
+        self.assertEqual(self.cli('agent-status', self.request())['queue'], [])
+        self.assertEqual(self.state()['attemptNumber'], 0)
+
+    def test_expired_worker_is_revoked_and_context_restored(self):
+        self.start('lost')
+        original = self.assign('bind', workerId='host-a')
+        self.ready(original)
+        self.verify(verdict='missing-evidence')
+        expire = self.request(workerId='host-a', attemptId=original['attemptId'],
+                              reason='Host confirmed the original context has closed', confirmedStopped=True)
+        self.start('waiting', 'src/z.txt')
+        self.assert_waiting(self.cli('dispatch', self.request()), position=1)
+        self.reject('expire-agent', {**expire, 'schedulerToken': self.scheduler})
+        self.select('lost')
+        for bad in ({'schedulerToken': self.acceptance}, {'workerId': 'another'},
+                    {'attemptId': 'old'}, {'confirmedStopped': False}, {'reason': ''}):
+            with self.subTest(field=next(iter(bad))):
+                self.reject('expire-agent', {**expire, **bad})
+        self.reject('agent-status', self.request(schedulerToken=original['token']))
+        expired = self.cli('expire-agent', expire)
+        self.assertEqual(expired['agentAction'], 'restore')
+        self.assertEqual(expired['nextQueued']['taskId'], 'lost')
+        handoff = expired['handoff']
+        for field in ('roleId', 'moduleId', 'featureId', 'workerId', 'attemptId', 'card',
+                      'boundary', 'writeSet', 'revisions', 'taskId', 'nodeId'):
+            self.assertEqual(handoff[field], original[field], field)
+        self.assertEqual(handoff['latestReport']['summary'], 'actual current candidate done')
+        self.assertEqual(handoff['acceptance']['verdict'], 'missing-evidence')
+        self.assertEqual(handoff['expiryReason'], expire['reason'])
+        evidence = handoff['evidence'][0]
+        self.assertEqual(evidence['sha256'], self.hash(evidence['path']))
+        with self.subTest(handoff='evidence producer'):
+            self.assertEqual(evidence.get('attemptId'), original['attemptId'])
+        status = self.cli('agent-status', self.request())
+        self.assertIsNone(status['active'])
+        self.assertEqual([q['taskId'] for q in status['queue']], ['lost', 'waiting'])
+        self.reject('dispatch', self.request(workerId='host-a'))
+        pending = self.cli('dispatch', self.request())
+        self.assert_waiting(pending, 'restore')
+        self.assertEqual(self.state()['attemptNumber'], 1)
+        self.reject('run-check', {**original, 'checkId': 'check'})
+        result = self.cli('dispatch', self.request(workerId='host-new'))
+        fresh = result['assignment']
+        self.assertEqual((result['agentAction'], fresh['workerId']), ('restore', 'host-new'))
+        self.assertNotEqual(fresh['attemptId'], original['attemptId'])
+        self.assertFalse(fresh['token'] == original['token'])
+        for payload in (status, pending, result):
+            self.assertEqual(payload['handoff']['latestReport'], handoff['latestReport'])
+            serialized = json.dumps(payload['handoff'])
+            self.assertFalse('assignmentCredentialHash' in serialized or 'environmentSnapshot' in serialized)
+            for secret in (self.scheduler, self.acceptance, original['token'], fresh['token']):
+                self.assertFalse(secret in serialized, 'Handoff disclosed a private credential')
+        self.cli('ack', fresh)
+        for command, extra in [('ack', {}), ('stop', {'summary': 'late'}),
+                               ('report', {'reportId': 'late', 'kind': 'progress', 'summary': 'late'}),
+                               ('run-check', {'checkId': 'check'})]:
+            with self.subTest(command=command):
+                self.reject(command, {**original, **extra})
+        self.assertEqual(self.state()['checkEvidence'], {})
+        self.report(fresh)
+        self.reject('verify', self.verify_request())
+        self.cli('run-check', {**fresh, 'checkId': 'check'})
+        self.report(fresh, 'supplement')
+        self.assertEqual(self.verify()['nextQueued']['taskId'], 'waiting')
+        self.select('waiting')
+        self.assign('reuse', worker='host-new')
+
+    def test_consent_is_per_attempt_on_reuse(self):
+        self.config['roles']['developer']['autoDispatch'] = False
+        self.start('manual')
+
+        def consent(attempt):
+            receipt = {'taskId': self.task, 'nodeId': 'a', 'roleId': 'developer', 'workerId': 'host-a',
+                       'operation': 'implement', 'writeSet': ['src/a.txt'], 'planRevision': 1,
+                       'attemptNumber': attempt}
+            path = f'.ans/consent-{attempt}.json'
+            self.put(path, json.dumps(receipt))
+            return {'consentPath': path, 'approvedConsentSha256': self.hash(path)}
+
+        self.reject('dispatch', self.request(workerId='host-a'))
+        first = consent(1)
+        original = self.assign('bind', workerId='host-a', **first)
+        self.cli('stop', {**original, 'summary': 'Worker stopped for manual review'})
+        retry = {'retryReason': 'Review complete'}
+        self.reject('dispatch', self.request(**retry))
+        self.reject('dispatch', self.request(**retry, **first))
+        second = self.assign('reuse', **retry, **consent(2))
+        self.assertEqual(second['attemptId'], 'a-2')
 
 
 if __name__ == '__main__':
