@@ -1,6 +1,6 @@
 # ANS 项目架构与团队分工
 
-组长负责需求、架构、人事和调度。[项目地图](project-map.html)按组员列出模块。点击模块行查看功能点和文件写集，或在「模块写集」中按组员筛选、按文件路径搜索。
+组长负责需求、架构、人事和调度。从[项目工作台](workspace/index.html)切换到项目地图、需求白板、团队成员、任务看板和审计报告。[独立地图](project-map.html)也可按组员列出模块，点击模块行查看功能点和文件写集。
 
 每个模块在所属组员的 `member.json` 中声明精确的 `writeSet`。模块下的每个功能点用 [`coreFiles`](../references/team-formation.md#功能点核心文件表) 把流程关联到实际文件、函数或章节。下表的链接可同时查看核心文件表与模块写集。多个功能可引用同一文件，跨模块依赖为只读。任务只能选取所属模块写集内已获授权的文件。
 
@@ -12,6 +12,7 @@
 | [任务工具](../角色卡/任务工具/role-card.md) | 任务执行 | `tasks` | 5 | [9 个文件](../角色卡/任务工具/feature-map.md#tasks) |
 | [任务工具](../角色卡/任务工具/role-card.md) | 项目地图与审计 | `map` | 4 | [7 个文件](../角色卡/任务工具/feature-map.md#map) |
 | [任务工具](../角色卡/任务工具/role-card.md) | 需求白板 | `whiteboard` | 3 | [4 个文件](../角色卡/任务工具/feature-map.md#whiteboard) |
+| [任务工具](../角色卡/任务工具/role-card.md) | 工作台管理 | `workspace` | 3 | [3 个文件](../角色卡/任务工具/feature-map.md#workspace) |
 | [技能规范](../角色卡/技能规范/role-card.md) | 技能入口 | `entry` | 2 | [3 个文件](../角色卡/技能规范/feature-map.md#entry) |
 | [技能规范](../角色卡/技能规范/role-card.md) | 组员协作与文件边界 | `team-rules` | 3 | [8 个文件](../角色卡/技能规范/feature-map.md#team-rules) |
 | [技能规范](../角色卡/技能规范/role-card.md) | 五层框架与接口规范 | `architecture` | 2 | [4 个文件](../角色卡/技能规范/feature-map.md#architecture) |
@@ -19,7 +20,8 @@
 | [技能规范](../角色卡/技能规范/role-card.md) | 功能文档与工程记录 | `documentation` | 2 | [8 个文件](../角色卡/技能规范/feature-map.md#documentation) |
 | [技能规范](../角色卡/技能规范/role-card.md) | 旧版查看工具指南 | `viewers` | 2 | [3 个文件](../角色卡/技能规范/feature-map.md#viewers) |
 | [技能规范](../角色卡/技能规范/role-card.md) | 中英文介绍页 | `site` | 3 | [7 个文件](../角色卡/技能规范/feature-map.md#site) |
-| [测试](../角色卡/测试/role-card.md) | 任务 CLI 集成验证 | `cli` | 2 | [1 个文件](../角色卡/测试/feature-map.md#cli) |
+| [技能规范](../角色卡/技能规范/role-card.md) | 工作台界面 | `workspace-ui` | 7 | [4 个文件](../角色卡/技能规范/feature-map.md#workspace-ui) |
+| [测试](../角色卡/测试/role-card.md) | 任务 CLI 集成验证 | `cli` | 3 | [2 个文件](../角色卡/测试/feature-map.md#cli) |
 | [测试](../角色卡/测试/role-card.md) | 回归计划与结果记录 | `regression` | 2 | [4 个文件](../角色卡/测试/feature-map.md#regression) |
 | [验收](../角色卡/验收/role-card.md) | 验收基线与标准 | `criteria` | 2 | [2 个文件](../角色卡/验收/feature-map.md#criteria) |
 | [验收](../角色卡/验收/role-card.md) | 证据复核与验收结论 | `verdict` | 2 | [3 个文件](../角色卡/验收/feature-map.md#verdict) |
@@ -33,6 +35,12 @@
 - 通过 [task_ops.py](../scripts/task_ops.py) 以 `schedulerRoleId=leader` 组织任务。一个执行节点对应一位组员的一个模块、一个功能点和具体写集。实施、测试、返工与交接都要核对候选及证据。验收组员使用 `acceptanceAuthority` 独立登记。
 - [agent_dispatch.py](../scripts/agent_dispatch.py) 从项目任务记录查出组员的长期智能体和等待顺序。组长通过宿主续接同一个实例，释放后重新派发队首，确认实例失效才撤销并恢复。参见[调度协议](../references/task-operations.md#长期智能体与队列)。
 - [coordination_store.py](../scripts/coordination_store.py) 单独写入任务记录，组长不手工改写记录或报告。命令示例见[人事工具](../references/team-formation.md)。
+
+## 工作台的数据流
+
+1. [任务入口](../scripts/task_ops.py)识别工作台命令。[页面管理](../scripts/workspace.py)负责核验组长凭证、处理菜单和自定义内容，并检查输出路径。
+2. [快照采集](../scripts/workspace_data.py)复用项目地图的归属检查、白板的已保存内容、任务记录校验和组员派发索引。浏览器只读展示本次构建时的结果。生成工作台不会登记讲解或签发任务。
+3. [页面模板](../assets/workspace/index.html)内嵌样式、交互程序和快照，支持直接从磁盘打开。[浏览器接口](../references/workspace.md#页面接口)供自定义页面读数据、请求跳转。写入由工具在项目目录内完成。
 
 ## 实现约束
 

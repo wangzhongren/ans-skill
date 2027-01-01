@@ -16,6 +16,7 @@ sys.dont_write_bytecode = True
 import agent_dispatch as agents
 import team
 import whiteboard
+import workspace
 from team import boundary_paths
 from coordination_store import Store, Rejected, atomic, encoded, external_file_hash, file_hash, is_link, now, private_directory, safe, sha
 
@@ -675,6 +676,9 @@ def git_operation(root, bundle, config, request, store):
 
 
 def operate(root, task, command, request):
+    if command in workspace.COMMANDS:
+        require(task is None, 'Workspace commands do not take --task')
+        return workspace.operate_workspace(root, command, request, status)
     if command in whiteboard.COMMANDS and task is None:
         root = Path(root).resolve()
         require(root.is_dir() and isinstance(request, dict), 'Project root and JSON object required')
@@ -1031,7 +1035,7 @@ def main(argv=None):
             stream.reconfigure(encoding=encoding)
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,required=True);parser.add_argument('--task')
-    parser.add_argument('command',choices=[*team.COMMANDS,*whiteboard.COMMANDS,*agents.COMMANDS,'record-briefing','init','status','recover','dispatch','ack','run-check','report','stop','revise','accept-plan','verify','preflight-role','git'])
+    parser.add_argument('command',choices=[*team.COMMANDS,*whiteboard.COMMANDS,*agents.COMMANDS,*workspace.COMMANDS,'record-briefing','init','status','recover','dispatch','ack','run-check','report','stop','revise','accept-plan','verify','preflight-role','git'])
     parser.add_argument('--request',type=Path,help='Request file, or - to read JSON from standard input; keep worker tokens private')
     parser.add_argument('--check', action='store_true', help='project-map only: print the complete JSON audit without writing HTML')
     args=parser.parse_args(argv)
@@ -1041,7 +1045,7 @@ def main(argv=None):
             require(args.command == 'project-map' and isinstance(request, dict), '--check requires project-map')
             request['check'] = True
         require(args.root.is_dir(),'Project root missing')
-        require(args.command in (*team.COMMANDS, *whiteboard.COMMANDS, 'preflight-role') or args.task is not None, '--task required for task commands')
+        require(args.command in (*team.COMMANDS, *whiteboard.COMMANDS, *workspace.COMMANDS, 'preflight-role') or args.task is not None, '--task required for task commands')
         result=operate(args.root,args.task,args.command,request)
         print(json.dumps(result,ensure_ascii=False,indent=2))
         if result.get('status') in {'rejected', 'open-failed'}:

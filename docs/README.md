@@ -1,6 +1,6 @@
 # 项目文档
 
-[交互式项目地图](project-map.html) · [当前架构与组员分工](architecture.md) · [项目工程法案](project-rules.md) · [组长职责](../references/group-leadership.md) · [人事工具](../references/team-formation.md)
+[项目工作台](workspace/index.html) · [工作台与页面接口](../references/workspace.md) · [交互式项目地图](project-map.html) · [当前架构与组员分工](architecture.md) · [项目工程法案](project-rules.md) · [组长职责](../references/group-leadership.md) · [人事工具](../references/team-formation.md)
 
 ## 组长工作资料
 

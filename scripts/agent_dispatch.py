@@ -70,13 +70,13 @@ class AgentIndex:
         return worker
 
 
-def project_agents(root, role_id, task_id=None, node_id=None):
+def project_agents(root, role_id, task_id=None, node_id=None, *, records=None):
     """Read only validated event pages. Legacy active assignments still reserve their roles."""
     index = AgentIndex(role_id)
     assignments = []
     waiting = []
     legacy = {}
-    for record in task_records(root, verified_only=True):
+    for record in task_records(root, verified_only=True) if records is None else records:
         plan, state = record['plan'], record['state']
         task = plan['taskId']
         for entry in state.get('expiredAgents', []):

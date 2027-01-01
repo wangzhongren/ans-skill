@@ -17,6 +17,8 @@
 
 [需求白板](feature-map.md#whiteboard)供组长向客户演示问题和方案。派发前由任务工具核对当前版本的白板讲解记录。
 
+[工作台管理](feature-map.md#workspace)负责五个内置页面的只读数据、离线构建和组长管理命令。页面结构、样式和浏览器交互交给[技能规范组员](../技能规范/feature-map.md#workspace-ui)。
+
 ## 必读资料
 
 1. [本角色边界](boundary.md)：Markdown Section 1 是唯一写入授权；[同名 YAML](boundary.yaml)是同步副本。

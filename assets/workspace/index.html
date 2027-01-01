@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- ANS workspace v1 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src about:; img-src data:; form-action 'none'">
+<title>ANS 工作台</title>
+<style>__WORKSPACE_CSS__</style>
+</head>
+<body>
+<div id="workspace">
+  <aside id="sidebar" aria-label="工作台菜单">
+    <div class="brand">
+      <svg viewBox="0 0 28 30" width="28" height="30" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+        <path d="M14 1 26 8V22L14 29 2 22V8Z M2 8l12 7 12-7M14 15v14M8 4.5l12 7v7L14 22l-6-3.5v-7l12-7"/>
+      </svg>
+      <strong>ANS</strong><span>工作台</span>
+      <button id="close-nav" class="tool compact-only" aria-label="关闭菜单"></button>
+    </div>
+    <nav id="menu" aria-label="页面导航"></nav>
+    <div class="offline"><span class="dot"></span>本地快照 <button id="help" class="tool" aria-label="工作台说明" title="工作台说明"></button></div>
+  </aside>
+  <div id="scrim" hidden></div>
+  <div id="panel">
+    <header id="appbar">
+      <button class="tool" id="toggle" aria-expanded="true" aria-controls="sidebar"></button>
+      <span class="divider"></span>
+      <div id="context"><span id="project"></span><span class="slash">/</span><span id="group"></span></div>
+      <div id="actions"></div>
+      <button class="tool" id="fullscreen" aria-label="进入全屏" title="进入全屏"></button>
+    </header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<noscript>请在浏览器中启用 JavaScript 以使用离线工作台。</noscript>
+<script id="workspace-data" type="application/json">__WORKSPACE_JSON__</script>
+<script>__WORKSPACE_JS__</script>
+</body>
+</html>

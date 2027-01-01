@@ -4,9 +4,15 @@
 
 组长兼任策划、统筹调度与项目管理，维护实现架构、工程法案、角色资料、项目文档及受限基础配置。调用[人事工具](references/team-formation.md)调整或归档组员、维护功能点与移交模块。组长只能读取源码和测试，禁止自授执行权限、直接修改程序或改写独立证据。宿主负责隔离直接写入。
 
+## 项目工作台
+
+用户要求“打开工作台”时，组长在技能目录运行 `python scripts/task_ops.py --root <项目目录> open-workspace`。打开某一页用 `open-page --request -`，指定 `pageId`。五个内置页分别为项目地图 `project-map`、需求白板 `whiteboard`、团队成员 `members`、任务看板 `tasks` 和审计报告 `audit`。只更新离线快照用 `build-workspace`。打开失败时提供返回的本地链接。
+
+组长用 `list-pages` 查菜单，按[工作台指南](references/workspace.md)使用 `create-page`、`update-page`、`update-page-data`、`update-menu` 和 `remove-page` 管理自定义展示。通过私密标准输入提交 `leaderToken`。自定义 HTML 只在隔离页面中运行。查看白板与登记讲解是两个独立步骤。
+
 ## 项目审计
 
-用户要求“打开项目地图”时，组长从技能目录运行 `python scripts/task_ops.py --root <项目目录> open-project-map`，刷新地图并调用默认浏览器。若 `opened` 为 `false`，把返回的本地链接交给用户。只生成页面时用 `project-map`，只读核对用 `project-map --check`。无需初始化团队，检查结果不改变权限。见[项目地图与审计](references/team-formation.md#项目地图与审计)。
+需要独立地图时，组长从技能目录运行 `python scripts/task_ops.py --root <项目目录> open-project-map`，刷新地图并调用默认浏览器。若 `opened` 为 `false`，把返回的本地链接交给用户。只生成页面时用 `project-map`，只读核对用 `project-map --check`。无需初始化团队，检查结果不改变权限。见[项目地图与审计](references/team-formation.md#项目地图与审计)。
 
 创建或维护角色卡时，在 `member.json` 中为模块和每个功能点分别填写用途与结果 `description`、项目内唯一的流程标识 `flowId` 和有序步骤 `flow`。改名或移交时保留流程标识。详见[组员清单示例](references/team-formation.md#创建组员)。
 

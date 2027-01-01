@@ -8,14 +8,15 @@
       "moduleId": "cli",
       "moduleName": "任务 CLI 集成验证",
       "flowId": "FLOW-CLI",
-      "description": "用集成场景验证任务命令的授权、执行、返工和复验行为。",
+      "description": "用集成场景验证任务命令、工作台、组长授权和返工复验行为。",
       "flow": [
         "准备隔离项目",
         "执行命令",
         "核对状态和证据"
       ],
       "writeSet": [
-        "scripts/tests/test_role_authority_flow.py"
+        "scripts/tests/test_role_authority_flow.py",
+        "scripts/tests/test_workspace_cli.py"
       ],
       "features": [
         {
@@ -107,6 +108,55 @@
               "type": "test",
               "symbol": "test_expired_worker_is_revoked_and_context_restored",
               "purpose": "验证旧凭证撤销和新实例的上下文恢复"
+            }
+          ]
+        },
+        {
+          "featureId": "workspace",
+          "featureName": "验证工作台与页面管理",
+          "flowId": "FLOW-CLI-WORKSPACE",
+          "description": "通过真实命令验证五个内置页、自定义内容、访问限制与数据来源。",
+          "flow": [
+            "准备隔离项目",
+            "调用工作台命令",
+            "核对输出和边界"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/tests/test_workspace_cli.py",
+              "type": "test",
+              "symbol": "test_offline_build_and_open",
+              "purpose": "核对内置页面、离线入口和打开流程"
+            },
+            {
+              "path": "scripts/tests/test_workspace_cli.py",
+              "type": "test",
+              "symbol": "test_page_lifecycle_and_menu",
+              "purpose": "创建、更新和移除页面并确认菜单顺序"
+            },
+            {
+              "path": "scripts/tests/test_workspace_cli.py",
+              "type": "test",
+              "symbol": "test_leader_authorization_and_page_boundaries",
+              "purpose": "核对身份、内置页与路径限制"
+            },
+            {
+              "path": "scripts/tests/test_workspace_cli.py",
+              "type": "test",
+              "symbol": "test_task_activity_queue_briefing_and_audit",
+              "purpose": "核对占用、队列、白板和审计数据"
+            },
+            {
+              "path": "scripts/tests/test_workspace_cli.py",
+              "type": "test",
+              "symbol": "test_damaged_task_and_data_isolation",
+              "purpose": "检查异常记录和敏感数据隔离"
+            },
+            {
+              "path": "scripts/tests/test_workspace_cli.py",
+              "type": "test",
+              "symbol": "test_workspace_respects_a_previously_reserved_task_file",
+              "purpose": "保护已在任务中预留的文件"
             }
           ]
         }

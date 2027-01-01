@@ -14,7 +14,7 @@
 
 | 模块 | 功能点 | 写集文件数 |
 | --- | --- | ---: |
-| [任务 CLI 集成验证](feature-map.md#cli) `cli` | 验证角色授权与派发、验证执行、报告和复验 | 1 |
+| [任务 CLI 集成验证](feature-map.md#cli) `cli` | 验证角色授权、派发与复验、工作台与页面管理 | 2 |
 | [回归计划与结果记录](feature-map.md#regression) `regression` | 选择回归场景、记录复现与未测范围 | 4 |
 
 [功能点编号与文件链接](feature-map.md) · [精确写集](member.json) · [职责与交接](functional-description.md)

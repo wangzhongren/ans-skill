@@ -1,6 +1,6 @@
 ---
 name: ans-governed-construction
-description: Organize implementation, fixes and refactors as a team leader and named members, with module file scopes, feature-level assignments, five-layer code and evidence-based acceptance. Use for role-governed development and member recruitment in new or existing projects. Skip ordinary writing and read-only questions.
+description: Organize implementation, fixes and refactors as a team leader and named members, with module file scopes, feature-level assignments, five-layer code and evidence-based acceptance. Use for governed development, recruitment, the ANS offline workspace, project maps, whiteboards, audits and custom workspace pages. Skip unrelated writing and read-only questions.
 ---
 
 # ANS Governed Construction
@@ -21,9 +21,15 @@ The leader owns planning, scheduling and project management, including implement
 
 Use the [host procedure](references/group-leadership.md#复用组员智能体) even for direct assignments. Create an agent only on first use or after confirmed loss. If the old agent might still be working, pause. Once stopped, revoke the stale assignment with `expire-agent` before rebuilding from the sanitized handoff and current scope. Never carry credentials between attempts. Creating a card or running the CLI cannot wake an agent. If the host lacks an independent context, report the pending work. Never impersonate a member or fabricate a test.
 
+## Project workspace
+
+Run `python scripts/task_ops.py --root <project> open-workspace` from the skill directory to open the ANS workspace. Use `open-page --request -` with `pageId` set to `project-map`, `whiteboard`, `members`, `tasks` or `audit` for a specific view. Use `build-workspace` to refresh the offline snapshot without launching a browser. If opening fails, provide the returned local URL. Viewing a whiteboard never registers a briefing.
+
+Follow the [workspace guide](references/workspace.md) for `list-pages` and leader-only `create-page`, `update-page`, `update-page-data`, `update-menu` and `remove-page`. Use private stdin for `leaderToken`. Keep custom HTML in the isolated page interface. Never edit generated files, built-in data, task records or verification results to change what the workspace shows.
+
 ## Project audit
 
-When the user asks to open the project map, the team leader runs `python scripts/task_ops.py --root <project> open-project-map` from the skill directory. This refreshes `docs/project-map.html` and requests the default browser to open it. If `opened` is false, give the user the returned local link. Use `project-map` to generate the page without launching a browser and `project-map --check` for a read-only JSON audit. See [map scope and findings](references/team-formation.md#项目地图与审计). An audit does not assign ownership or authorize execution.
+For a standalone project map, the team leader runs `python scripts/task_ops.py --root <project> open-project-map` from the skill directory. This refreshes `docs/project-map.html` and requests the default browser to open it. If `opened` is false, give the user the returned local link. Use `project-map` to generate the page without launching a browser and `project-map --check` for a read-only JSON audit. See [map scope and findings](references/team-formation.md#项目地图与审计). An audit does not assign ownership or authorize execution.
 
 For each module and feature in `member.json`, record its purpose and outcome in `description`, a project-wide unique `flowId`, and ordered steps in `flow`. Keep the flow ID when renaming or transferring work. See the [member example](references/team-formation.md#创建组员).
 

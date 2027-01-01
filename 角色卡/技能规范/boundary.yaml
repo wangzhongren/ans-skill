@@ -143,6 +143,18 @@ section1:
   - type: 单文件
     path: 角色卡/技能规范/docs/feature/public-landing-page.md
     purpose: 宣传页用途、页面与复制流程、发布办法及设计历史链接
+  - type: 单文件
+    path: assets/workspace/index.html
+    purpose: 本地工作台页面结构与数据入口
+  - type: 单文件
+    path: assets/workspace/style.css
+    purpose: 分组菜单、页面布局和响应式样式
+  - type: 单文件
+    path: assets/workspace/runtime.js
+    purpose: 页面路由、内置视图与自定义页面隔离
+  - type: 单文件
+    path: references/workspace.md
+    purpose: 工作台与自定义页面使用指南
   notes:
   - 未列路径默认只读。实际可写文件取本表、`member.json` 所选模块写集、项目配置与当次指派的交集。带日期的历史记录仅供追溯。
-  - 只维护清单中的技能说明、规范、介绍页及发布声明。组长维护角色定义和权限。未经单独授权不得操作账户、推送、部署、修改工具或测试。
+  - 只维护清单中的技能说明、规范、工作台页面、介绍页及发布声明。组长维护角色定义和权限。未经单独授权不得操作账户、推送、部署、修改工具或测试。

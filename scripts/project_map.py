@@ -202,7 +202,7 @@ def member_row(root, role, config, report):
     return row, scopes
 
 
-def build_map(root, extra):
+def build_map(root, extra, *, exclude_workspace=False):
     issues = []
 
     def report(severity, code, message, **details):
@@ -291,7 +291,7 @@ def build_map(root, extra):
             report('error', 'invalid-root', '不能扫描越界、链接或私有目录。')
     sources = [r for r in sorted(roots) if not any(r.startswith(p+'/') for p in roots)]
     for path in source_files(root, sources, report):
-        if path != OUTPUT:
+        if path != OUTPUT and not (exclude_workspace and team.file_key(path).startswith('docs/workspace/')):
             record(path)['scanned'] = True
     indexed = sorted(files.values(), key=lambda obj: team.file_key(obj['path']))
     unowned = missing = 0
@@ -338,14 +338,20 @@ def project_map(root, request):
         team.require(target.is_file() and target.stat().st_nlink == 1 and
                      target.read_text(encoding='utf-8').startswith(MARKER+'\n'),
                      'Refusing to overwrite a non-generated project map')
-    template = TEMPLATE.read_text(encoding='utf-8')
-    team.require(template.startswith(MARKER+'\n') and template.count('__MAP_JSON__') == 1, 'Invalid project map template')
-    # Prevent a card name or path from closing the embedded JSON script element.
-    data = json.dumps(result, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
-    page = template.replace('__MAP_JSON__', data).encode('utf-8')
+    page = render_map(result).encode('utf-8')
     if not target.exists() or target.read_bytes() != page:
         atomic(target, page)
     return {k: result[k] for k in ('status', 'summary', 'sourceRoots')} | {'map': OUTPUT}
+
+
+def render_map(result, *, workspace=False):
+    template = TEMPLATE.read_text(encoding='utf-8')
+    team.require(template.startswith(MARKER+'\n') and template.count('__MAP_JSON__') == 1, 'Invalid project map template')
+    if workspace:
+        # A srcdoc frame resolves links relative to docs/workspace/index.html.
+        template = template.replace('<head>', '<head><base href="../">', 1)
+    data = json.dumps(result, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    return template.replace('__MAP_JSON__', data)
 
 
 def open_project_map(root, request):
@@ -355,8 +361,10 @@ def open_project_map(root, request):
     return launch_page(root, OUTPUT, result, '地图')
 
 
-def launch_page(root, output, result, title):
+def launch_page(root, output, result, title, *, fragment=''):
     url = safe(root, output).as_uri()
+    if fragment:
+        url += '#'+fragment
     try:
         opened = bool(webbrowser.open_new_tab(url))
     except (webbrowser.Error, OSError):

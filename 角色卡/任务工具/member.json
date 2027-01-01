@@ -860,6 +860,177 @@
           ]
         }
       ]
+    },
+    {
+      "moduleId": "workspace",
+      "moduleName": "工作台管理",
+      "flowId": "FLOW-WORKSPACE",
+      "description": "构建离线工作台，汇总项目资料，校验组长对页面和菜单的变更。",
+      "flow": [
+        "读取项目",
+        "核对页面与权限",
+        "生成离线文件"
+      ],
+      "writeSet": [
+        "scripts/workspace.py",
+        "scripts/workspace_data.py",
+        "scripts/tests/test_workspace.py"
+      ],
+      "features": [
+        {
+          "featureId": "build",
+          "featureName": "构建与打开工作台",
+          "flowId": "FLOW-WORKSPACE-BUILD",
+          "description": "统一生成菜单、页面入口和可直接打开的工作台。",
+          "flow": [
+            "解析命令",
+            "读取页面定义",
+            "构建与打开"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/task_ops.py",
+              "type": "dependency",
+              "symbol": "operate",
+              "purpose": "把工作台命令交给专用处理函数"
+            },
+            {
+              "path": "scripts/workspace.py",
+              "type": "entry",
+              "symbol": "operate_workspace",
+              "purpose": "接收工作台命令与参数"
+            },
+            {
+              "path": "scripts/workspace.py",
+              "type": "implementation",
+              "symbol": "build_workspace",
+              "purpose": "组织离线工作台的构建流程"
+            },
+            {
+              "path": "scripts/workspace.py",
+              "type": "implementation",
+              "symbol": "render_index",
+              "purpose": "在主页面嵌入样式、交互程序和项目快照"
+            },
+            {
+              "path": "assets/workspace/index.html",
+              "type": "dependency",
+              "symbol": "id=\"workspace-data\"",
+              "purpose": "工作台数据插入位置"
+            },
+            {
+              "path": "scripts/tests/test_workspace.py",
+              "type": "test",
+              "symbol": "test_blank_project_and_routes",
+              "purpose": "验证空项目构建与本地页面定位"
+            }
+          ]
+        },
+        {
+          "featureId": "snapshot",
+          "featureName": "汇总五个内置页面的数据",
+          "flowId": "FLOW-WORKSPACE-SNAPSHOT",
+          "description": "只读提取分工、白板、任务和审计问题，供同一工作台查看。",
+          "flow": [
+            "扫描角色和文件",
+            "核对任务与白板",
+            "提取展示字段"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/workspace_data.py",
+              "type": "entry",
+              "symbol": "collect_workspace",
+              "purpose": "汇总五个内置页面使用的数据"
+            },
+            {
+              "path": "scripts/workspace_data.py",
+              "type": "implementation",
+              "symbol": "read_tasks",
+              "purpose": "读取任务并区分可用记录与损坏记录"
+            },
+            {
+              "path": "scripts/workspace_data.py",
+              "type": "implementation",
+              "symbol": "collect_boards",
+              "purpose": "准备讨论稿和各任务版本的白板"
+            },
+            {
+              "path": "scripts/project_map.py",
+              "type": "dependency",
+              "symbol": "build_map",
+              "purpose": "读取文件归属、核心文件和审计结果"
+            },
+            {
+              "path": "scripts/agent_dispatch.py",
+              "type": "dependency",
+              "symbol": "project_agents",
+              "purpose": "查找绑定、在办节点及等待位置"
+            },
+            {
+              "path": "scripts/whiteboard.py",
+              "type": "dependency",
+              "symbol": "read_page",
+              "purpose": "读取白板数据并保留原件"
+            },
+            {
+              "path": "scripts/tests/test_workspace.py",
+              "type": "test",
+              "symbol": "test_verified_tasks_busy_queue_and_original_whiteboard",
+              "purpose": "验证任务共享队列与原白板内容"
+            }
+          ]
+        },
+        {
+          "featureId": "pages",
+          "featureName": "管理自定义页面与菜单",
+          "flowId": "FLOW-WORKSPACE-PAGES",
+          "description": "按组长授权维护分组、排序、页面数据和 HTML，保护内置内容。",
+          "flow": [
+            "核验组长",
+            "校验变更",
+            "写入菜单和页面"
+          ],
+          "coreFiles": [
+            {
+              "path": "scripts/workspace.py",
+              "type": "entry",
+              "symbol": "edit_pages",
+              "purpose": "校验页面、数据和菜单变更"
+            },
+            {
+              "path": "scripts/workspace.py",
+              "type": "implementation",
+              "symbol": "publish",
+              "purpose": "检查输出路径并写入生成文件"
+            },
+            {
+              "path": "scripts/tests/test_workspace.py",
+              "type": "test",
+              "symbol": "test_custom_pages_and_menu_roundtrip",
+              "purpose": "验证页面、菜单和数据经重建后保持一致"
+            },
+            {
+              "path": "scripts/tests/test_workspace.py",
+              "type": "test",
+              "symbol": "test_malformed_role_never_masks_other_workspace_reservations",
+              "purpose": "验证单个角色配置异常不影响其他文件的写入保护"
+            },
+            {
+              "path": "scripts/tests/test_workspace.py",
+              "type": "test",
+              "symbol": "test_transaction_rolls_back_after_an_io_error",
+              "purpose": "验证写入出错时恢复先前内容"
+            },
+            {
+              "path": "references/workspace.md",
+              "type": "dependency",
+              "symbol": "自定义页面",
+              "purpose": "查看页面定义和更新方法"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

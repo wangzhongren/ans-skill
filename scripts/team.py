@@ -538,6 +538,14 @@ def recruit(root, member):
             'roleDefinition': {**refs, 'requiredWorkDocuments': required}}
 
 
+def require_leader(root, token):
+    auth = safe(root, '.ans/leader.json')
+    require(auth.is_file(), 'Run init-team first')
+    expected = json.loads(auth.read_text(encoding='utf-8'))['leaderHash']
+    require(isinstance(token, str) and secrets.compare_digest(sha(token.encode()), expected),
+            'Leader credential required')
+
+
 def operate_team(root, command, request):
     root = Path(root).resolve()
     require(root.is_dir() and isinstance(request, dict), 'Project root and JSON object required')
@@ -557,9 +565,5 @@ def operate_team(root, command, request):
             token = secrets.token_urlsafe(32)
             atomic(auth, json.dumps({'leaderHash': sha(token.encode())}).encode())
             return {'status': 'created', 'leaderToken': token}
-        require(auth.is_file(), 'Run init-team first')
-        token = request.get('leaderToken')
-        expected = json.loads(auth.read_text(encoding='utf-8'))['leaderHash']
-        require(isinstance(token, str) and secrets.compare_digest(sha(token.encode()), expected),
-                'Leader credential required')
+        require_leader(root, request.get('leaderToken'))
         return manage(root, command, {k: v for k, v in request.items() if k != 'leaderToken'})

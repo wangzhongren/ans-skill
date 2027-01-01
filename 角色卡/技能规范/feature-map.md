@@ -248,6 +248,55 @@
 - [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml)
 - [`角色卡/技能规范/docs/feature/public-landing-page.md`](docs/feature/public-landing-page.md)
 
+<a id="workspace-ui"></a>
+
+## 工作台界面 `workspace-ui`
+
+`FLOW-WORKSPACE-UI` 通过分组菜单浏览项目资料，在隔离环境中展示自定义页面。 · 打开页面 → 切换视图 → 定位关联信息
+
+| 功能点 | 流程标识、说明与主要步骤 |
+| --- | --- |
+| [切换菜单与定位页面](../../assets/workspace/index.html) `navigation` | `FLOW-WORKSPACE-UI-NAVIGATION` 按菜单顺序和地址参数打开相应视图，支持直接访问。 · 读取菜单 → 解析地址 → 切换视图 |
+| [按功能或文件浏览地图](../../assets/workspace/runtime.js) `map` | `FLOW-WORKSPACE-UI-MAP` 复用地图中的模块写集、流程和文件反向查询。 · 打开地图 → 选择模块或文件 → 查看相关功能 |
+| [切换白板并讲解](../../assets/workspace/runtime.js) `board` | `FLOW-WORKSPACE-UI-BOARD` 在讨论稿和任务版本之间切换，保留讲解与批注操作。 · 选择白板 → 演示方案 → 导出记录 |
+| [查看团队成员与占用](../../assets/workspace/runtime.js) `members` | `FLOW-WORKSPACE-UI-MEMBERS` 按组员查找负责的模块、绑定和等待情况。 · 选择组员 → 核对在办工作 → 查看相关模块 |
+| [查看任务看板](../../assets/workspace/runtime.js) `tasks` | `FLOW-WORKSPACE-UI-TASKS` 根据任务和节点状态查看执行进展，追溯相关白板。 · 筛选工作 → 查看节点 → 核对对应白板 |
+| [筛选审计报告](../../assets/workspace/runtime.js) `audit` | `FLOW-WORKSPACE-UI-AUDIT` 按问题定位到文件、角色或记录，确认需要处理的范围。 · 查看汇总 → 筛选问题 → 定位来源 |
+| [展示自定义 HTML 和数据](../../assets/workspace/runtime.js) `custom` | `FLOW-WORKSPACE-UI-CUSTOM` 按模板呈现页面数据，为自定义 HTML 提供隔离环境和只读接口。 · 读取定义 → 选择模板 → 隔离呈现与跳转 |
+
+<!-- ANS-CORE-FILES -->
+**功能点核心文件表**
+
+| 功能点 | 核心文件 | 函数或章节 | 职责 | 类型 |
+| --- | --- | --- | --- | --- |
+| 切换菜单与定位页面 | [`assets/workspace/index.html`](../../assets/workspace/index.html) | `id="workspace-data"` | 加载当前项目和菜单 | 入口 |
+| 切换菜单与定位页面 | [`assets/workspace/runtime.js`](../../assets/workspace/runtime.js) | `renderRoute` | 解析目标页面和定位参数 | 实现 |
+| 切换菜单与定位页面 | [`assets/workspace/style.css`](../../assets/workspace/style.css) | — | 适配桌面侧栏和小屏导航 | 实现 |
+| 切换菜单与定位页面 | [`references/workspace.md`](../../references/workspace.md) | `打开工作台` | 说明离线入口和页面定位 | 文档 |
+| 按功能或文件浏览地图 | [`assets/workspace/runtime.js`](../../assets/workspace/runtime.js) | `renderMap` | 载入地图并应用定位参数 | 入口 |
+| 按功能或文件浏览地图 | [`assets/project-map/index.html`](../../assets/project-map/index.html) | `showDrawer` | 显示原地图的文件与功能详情 | 只读依赖 |
+| 切换白板并讲解 | [`assets/workspace/runtime.js`](../../assets/workspace/runtime.js) | `renderBoard` | 呈现所选任务或讨论稿 | 入口 |
+| 切换白板并讲解 | [`assets/whiteboard/index.html`](../../assets/whiteboard/index.html) | `id="present"` | 沿用原白板的讲解入口 | 只读依赖 |
+| 查看团队成员与占用 | [`assets/workspace/runtime.js`](../../assets/workspace/runtime.js) | `renderMembers` | 展示成员职责及智能体状态 | 入口 |
+| 查看团队成员与占用 | [`scripts/workspace_data.py`](../../scripts/workspace_data.py) | `collect_workspace` | 提供组员和任务快照 | 只读依赖 |
+| 查看任务看板 | [`assets/workspace/runtime.js`](../../assets/workspace/runtime.js) | `renderTasks` | 显示任务、节点和执行状态 | 入口 |
+| 查看任务看板 | [`scripts/workspace_data.py`](../../scripts/workspace_data.py) | `read_tasks` | 提供可展示的任务字段 | 只读依赖 |
+| 筛选审计报告 | [`assets/workspace/runtime.js`](../../assets/workspace/runtime.js) | `renderAudit` | 汇总并筛选项目问题 | 入口 |
+| 筛选审计报告 | [`scripts/project_map.py`](../../scripts/project_map.py) | `build_map` | 提供归属与核心文件检查结果 | 只读依赖 |
+| 展示自定义 HTML 和数据 | [`assets/workspace/runtime.js`](../../assets/workspace/runtime.js) | `renderCustom` | 选择数据、架构或 HTML 模板 | 入口 |
+| 展示自定义 HTML 和数据 | [`assets/workspace/runtime.js`](../../assets/workspace/runtime.js) | `renderData` | 将同结构记录渲染为表格，保留复杂 JSON 层次 | 实现 |
+| 展示自定义 HTML 和数据 | [`assets/workspace/runtime.js`](../../assets/workspace/runtime.js) | `renderArchitecture` | 显示实际节点和连接关系 | 实现 |
+| 展示自定义 HTML 和数据 | [`assets/workspace/runtime.js`](../../assets/workspace/runtime.js) | `createAPI` | 提供当前数据、项目资料和受控跳转 | 实现 |
+| 展示自定义 HTML 和数据 | [`references/workspace.md`](../../references/workspace.md) | `页面接口` | 列出可调用的接口和数据范围 | 文档 |
+<!-- ANS-CORE-FILES-END -->
+
+**模块文件写集**
+
+- [`assets/workspace/index.html`](../../assets/workspace/index.html)
+- [`assets/workspace/style.css`](../../assets/workspace/style.css)
+- [`assets/workspace/runtime.js`](../../assets/workspace/runtime.js)
+- [`references/workspace.md`](../../references/workspace.md)
+
 ## 历史参考
 
 [旧版管理分工记录](docs/change/2026-10-22_change_five-role-model.md)

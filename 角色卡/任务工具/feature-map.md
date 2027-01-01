@@ -213,6 +213,50 @@
 - [`scripts/tests/test_whiteboard.py`](../../scripts/tests/test_whiteboard.py)
 - [`references/whiteboard.md`](../../references/whiteboard.md)
 
+<a id="workspace"></a>
+
+## 工作台管理 `workspace`
+
+`FLOW-WORKSPACE` 构建离线工作台，汇总项目资料，校验组长对页面和菜单的变更。 · 读取项目 → 核对页面与权限 → 生成离线文件
+
+| 功能点 | 流程标识、说明与主要步骤 |
+| --- | --- |
+| [构建与打开工作台](../../scripts/workspace.py) `build` | `FLOW-WORKSPACE-BUILD` 统一生成菜单、页面入口和可直接打开的工作台。 · 解析命令 → 读取页面定义 → 构建与打开 |
+| [汇总五个内置页面的数据](../../scripts/workspace_data.py) `snapshot` | `FLOW-WORKSPACE-SNAPSHOT` 只读提取分工、白板、任务和审计问题，供同一工作台查看。 · 扫描角色和文件 → 核对任务与白板 → 提取展示字段 |
+| [管理自定义页面与菜单](../../scripts/workspace.py) `pages` | `FLOW-WORKSPACE-PAGES` 按组长授权维护分组、排序、页面数据和 HTML，保护内置内容。 · 核验组长 → 校验变更 → 写入菜单和页面 |
+
+<!-- ANS-CORE-FILES -->
+**功能点核心文件表**
+
+| 功能点 | 核心文件 | 函数或章节 | 职责 | 类型 |
+| --- | --- | --- | --- | --- |
+| 构建与打开工作台 | [`scripts/task_ops.py`](../../scripts/task_ops.py) | `operate` | 把工作台命令交给专用处理函数 | 只读依赖 |
+| 构建与打开工作台 | [`scripts/workspace.py`](../../scripts/workspace.py) | `operate_workspace` | 接收工作台命令与参数 | 入口 |
+| 构建与打开工作台 | [`scripts/workspace.py`](../../scripts/workspace.py) | `build_workspace` | 组织离线工作台的构建流程 | 实现 |
+| 构建与打开工作台 | [`scripts/workspace.py`](../../scripts/workspace.py) | `render_index` | 在主页面嵌入样式、交互程序和项目快照 | 实现 |
+| 构建与打开工作台 | [`assets/workspace/index.html`](../../assets/workspace/index.html) | `id="workspace-data"` | 工作台数据插入位置 | 只读依赖 |
+| 构建与打开工作台 | [`scripts/tests/test_workspace.py`](../../scripts/tests/test_workspace.py) | `test_blank_project_and_routes` | 验证空项目构建与本地页面定位 | 测试 |
+| 汇总五个内置页面的数据 | [`scripts/workspace_data.py`](../../scripts/workspace_data.py) | `collect_workspace` | 汇总五个内置页面使用的数据 | 入口 |
+| 汇总五个内置页面的数据 | [`scripts/workspace_data.py`](../../scripts/workspace_data.py) | `read_tasks` | 读取任务并区分可用记录与损坏记录 | 实现 |
+| 汇总五个内置页面的数据 | [`scripts/workspace_data.py`](../../scripts/workspace_data.py) | `collect_boards` | 准备讨论稿和各任务版本的白板 | 实现 |
+| 汇总五个内置页面的数据 | [`scripts/project_map.py`](../../scripts/project_map.py) | `build_map` | 读取文件归属、核心文件和审计结果 | 只读依赖 |
+| 汇总五个内置页面的数据 | [`scripts/agent_dispatch.py`](../../scripts/agent_dispatch.py) | `project_agents` | 查找绑定、在办节点及等待位置 | 只读依赖 |
+| 汇总五个内置页面的数据 | [`scripts/whiteboard.py`](../../scripts/whiteboard.py) | `read_page` | 读取白板数据并保留原件 | 只读依赖 |
+| 汇总五个内置页面的数据 | [`scripts/tests/test_workspace.py`](../../scripts/tests/test_workspace.py) | `test_verified_tasks_busy_queue_and_original_whiteboard` | 验证任务共享队列与原白板内容 | 测试 |
+| 管理自定义页面与菜单 | [`scripts/workspace.py`](../../scripts/workspace.py) | `edit_pages` | 校验页面、数据和菜单变更 | 入口 |
+| 管理自定义页面与菜单 | [`scripts/workspace.py`](../../scripts/workspace.py) | `publish` | 检查输出路径并写入生成文件 | 实现 |
+| 管理自定义页面与菜单 | [`scripts/tests/test_workspace.py`](../../scripts/tests/test_workspace.py) | `test_custom_pages_and_menu_roundtrip` | 验证页面、菜单和数据经重建后保持一致 | 测试 |
+| 管理自定义页面与菜单 | [`scripts/tests/test_workspace.py`](../../scripts/tests/test_workspace.py) | `test_malformed_role_never_masks_other_workspace_reservations` | 验证单个角色配置异常不影响其他文件的写入保护 | 测试 |
+| 管理自定义页面与菜单 | [`scripts/tests/test_workspace.py`](../../scripts/tests/test_workspace.py) | `test_transaction_rolls_back_after_an_io_error` | 验证写入出错时恢复先前内容 | 测试 |
+| 管理自定义页面与菜单 | [`references/workspace.md`](../../references/workspace.md) | `自定义页面` | 查看页面定义和更新方法 | 只读依赖 |
+<!-- ANS-CORE-FILES-END -->
+
+**模块文件写集**
+
+- [`scripts/workspace.py`](../../scripts/workspace.py)
+- [`scripts/workspace_data.py`](../../scripts/workspace_data.py)
+- [`scripts/tests/test_workspace.py`](../../scripts/tests/test_workspace.py)
+
 ## 历史参考
 
 开发变更和证据见[分权变更记录](docs/change/2026-10-19_change_task-authority.md)。开发单测不等于固定测试或最终验收。

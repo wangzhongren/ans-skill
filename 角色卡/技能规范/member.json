@@ -2,7 +2,7 @@
   "roleId": "技能规范",
   "roleName": "技能规范角色",
   "group": "技能维护组",
-  "description": "维护技能入口、开发规则、协作说明和中英文介绍页，确保使用者能按实际工具行为完成任务。",
+  "description": "维护技能入口、开发规则、协作说明、离线工作台和中英文介绍页，确保使用者能按实际工具行为完成任务。",
   "modules": [
     {
       "moduleId": "entry",
@@ -674,6 +674,229 @@
               "type": "doc",
               "symbol": "代码位置与发布流程",
               "purpose": "记录静态资源范围与发布流程"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "workspace-ui",
+      "moduleName": "工作台界面",
+      "flowId": "FLOW-WORKSPACE-UI",
+      "description": "通过分组菜单浏览项目资料，在隔离环境中展示自定义页面。",
+      "flow": [
+        "打开页面",
+        "切换视图",
+        "定位关联信息"
+      ],
+      "writeSet": [
+        "assets/workspace/index.html",
+        "assets/workspace/style.css",
+        "assets/workspace/runtime.js",
+        "references/workspace.md"
+      ],
+      "features": [
+        {
+          "featureId": "navigation",
+          "featureName": "切换菜单与定位页面",
+          "flowId": "FLOW-WORKSPACE-UI-NAVIGATION",
+          "description": "按菜单顺序和地址参数打开相应视图，支持直接访问。",
+          "flow": [
+            "读取菜单",
+            "解析地址",
+            "切换视图"
+          ],
+          "coreFiles": [
+            {
+              "path": "assets/workspace/index.html",
+              "type": "entry",
+              "symbol": "id=\"workspace-data\"",
+              "purpose": "加载当前项目和菜单"
+            },
+            {
+              "path": "assets/workspace/runtime.js",
+              "type": "implementation",
+              "symbol": "renderRoute",
+              "purpose": "解析目标页面和定位参数"
+            },
+            {
+              "path": "assets/workspace/style.css",
+              "type": "implementation",
+              "purpose": "适配桌面侧栏和小屏导航"
+            },
+            {
+              "path": "references/workspace.md",
+              "type": "doc",
+              "symbol": "打开工作台",
+              "purpose": "说明离线入口和页面定位"
+            }
+          ]
+        },
+        {
+          "featureId": "map",
+          "featureName": "按功能或文件浏览地图",
+          "flowId": "FLOW-WORKSPACE-UI-MAP",
+          "description": "复用地图中的模块写集、流程和文件反向查询。",
+          "flow": [
+            "打开地图",
+            "选择模块或文件",
+            "查看相关功能"
+          ],
+          "coreFiles": [
+            {
+              "path": "assets/workspace/runtime.js",
+              "type": "entry",
+              "symbol": "renderMap",
+              "purpose": "载入地图并应用定位参数"
+            },
+            {
+              "path": "assets/project-map/index.html",
+              "type": "dependency",
+              "symbol": "showDrawer",
+              "purpose": "显示原地图的文件与功能详情"
+            }
+          ]
+        },
+        {
+          "featureId": "board",
+          "featureName": "切换白板并讲解",
+          "flowId": "FLOW-WORKSPACE-UI-BOARD",
+          "description": "在讨论稿和任务版本之间切换，保留讲解与批注操作。",
+          "flow": [
+            "选择白板",
+            "演示方案",
+            "导出记录"
+          ],
+          "coreFiles": [
+            {
+              "path": "assets/workspace/runtime.js",
+              "type": "entry",
+              "symbol": "renderBoard",
+              "purpose": "呈现所选任务或讨论稿"
+            },
+            {
+              "path": "assets/whiteboard/index.html",
+              "type": "dependency",
+              "symbol": "id=\"present\"",
+              "purpose": "沿用原白板的讲解入口"
+            }
+          ]
+        },
+        {
+          "featureId": "members",
+          "featureName": "查看团队成员与占用",
+          "flowId": "FLOW-WORKSPACE-UI-MEMBERS",
+          "description": "按组员查找负责的模块、绑定和等待情况。",
+          "flow": [
+            "选择组员",
+            "核对在办工作",
+            "查看相关模块"
+          ],
+          "coreFiles": [
+            {
+              "path": "assets/workspace/runtime.js",
+              "type": "entry",
+              "symbol": "renderMembers",
+              "purpose": "展示成员职责及智能体状态"
+            },
+            {
+              "path": "scripts/workspace_data.py",
+              "type": "dependency",
+              "symbol": "collect_workspace",
+              "purpose": "提供组员和任务快照"
+            }
+          ]
+        },
+        {
+          "featureId": "tasks",
+          "featureName": "查看任务看板",
+          "flowId": "FLOW-WORKSPACE-UI-TASKS",
+          "description": "根据任务和节点状态查看执行进展，追溯相关白板。",
+          "flow": [
+            "筛选工作",
+            "查看节点",
+            "核对对应白板"
+          ],
+          "coreFiles": [
+            {
+              "path": "assets/workspace/runtime.js",
+              "type": "entry",
+              "symbol": "renderTasks",
+              "purpose": "显示任务、节点和执行状态"
+            },
+            {
+              "path": "scripts/workspace_data.py",
+              "type": "dependency",
+              "symbol": "read_tasks",
+              "purpose": "提供可展示的任务字段"
+            }
+          ]
+        },
+        {
+          "featureId": "audit",
+          "featureName": "筛选审计报告",
+          "flowId": "FLOW-WORKSPACE-UI-AUDIT",
+          "description": "按问题定位到文件、角色或记录，确认需要处理的范围。",
+          "flow": [
+            "查看汇总",
+            "筛选问题",
+            "定位来源"
+          ],
+          "coreFiles": [
+            {
+              "path": "assets/workspace/runtime.js",
+              "type": "entry",
+              "symbol": "renderAudit",
+              "purpose": "汇总并筛选项目问题"
+            },
+            {
+              "path": "scripts/project_map.py",
+              "type": "dependency",
+              "symbol": "build_map",
+              "purpose": "提供归属与核心文件检查结果"
+            }
+          ]
+        },
+        {
+          "featureId": "custom",
+          "featureName": "展示自定义 HTML 和数据",
+          "flowId": "FLOW-WORKSPACE-UI-CUSTOM",
+          "description": "按模板呈现页面数据，为自定义 HTML 提供隔离环境和只读接口。",
+          "flow": [
+            "读取定义",
+            "选择模板",
+            "隔离呈现与跳转"
+          ],
+          "coreFiles": [
+            {
+              "path": "assets/workspace/runtime.js",
+              "type": "entry",
+              "symbol": "renderCustom",
+              "purpose": "选择数据、架构或 HTML 模板"
+            },
+            {
+              "path": "assets/workspace/runtime.js",
+              "type": "implementation",
+              "symbol": "renderData",
+              "purpose": "将同结构记录渲染为表格，保留复杂 JSON 层次"
+            },
+            {
+              "path": "assets/workspace/runtime.js",
+              "type": "implementation",
+              "symbol": "renderArchitecture",
+              "purpose": "显示实际节点和连接关系"
+            },
+            {
+              "path": "assets/workspace/runtime.js",
+              "type": "implementation",
+              "symbol": "createAPI",
+              "purpose": "提供当前数据、项目资料和受控跳转"
+            },
+            {
+              "path": "references/workspace.md",
+              "type": "doc",
+              "symbol": "页面接口",
+              "purpose": "列出可调用的接口和数据范围"
             }
           ]
         }

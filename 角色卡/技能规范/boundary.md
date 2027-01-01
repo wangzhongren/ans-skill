@@ -51,7 +51,11 @@
 | 单文件 | `site/sitemap.xml` | 实际公开页面的站点地图 |
 | 单文件 | `.github/workflows/pages.yml` | 仅将 site 静态文件发布到 GitHub Pages 的声明 |
 | 单文件 | `角色卡/技能规范/docs/feature/public-landing-page.md` | 宣传页用途、页面与复制流程、发布办法及设计历史链接 |
+| 单文件 | `assets/workspace/index.html` | 本地工作台页面结构与数据入口 |
+| 单文件 | `assets/workspace/style.css` | 分组菜单、页面布局和响应式样式 |
+| 单文件 | `assets/workspace/runtime.js` | 页面路由、内置视图与自定义页面隔离 |
+| 单文件 | `references/workspace.md` | 工作台与自定义页面使用指南 |
 
 未列路径默认只读。实际可写文件取本表、`member.json` 所选模块写集、项目配置与当次指派的交集。带日期的历史记录仅供追溯。
 
-只维护清单中的技能说明、规范、介绍页及发布声明。组长维护角色定义和权限。未经单独授权不得操作账户、推送、部署、修改工具或测试。
+只维护清单中的技能说明、规范、工作台页面、介绍页及发布声明。组长维护角色定义和权限。未经单独授权不得操作账户、推送、部署、修改工具或测试。

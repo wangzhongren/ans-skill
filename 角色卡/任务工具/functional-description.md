@@ -10,6 +10,8 @@
 
 [需求白板](../../references/whiteboard.md)供组长准备、展示并登记客户讲解。派发前任务工具校验当前版本的记录和白板摘要，拒绝缺失、被替换或过期的记录。
 
+[工作台管理](../../scripts/workspace.py)校验组长的页面操作并生成可离线打开的页面。[数据汇总](../../scripts/workspace_data.py)只读提取项目地图、白板、成员、任务与审计资料。命令和页面接口见[工作台指南](../../references/workspace.md)。
+
 维护开发单测与隔离回放，把命令、候选和输出交给独立测试组员。最终验收由验收组员负责。
 
 [功能点与文件](feature-map.md) · [模块清单](member.json) · [角色边界](boundary.md)

@@ -6,9 +6,27 @@
 
 [本仓库组长与四名组员的实际分工](docs/architecture.md) · [项目文档索引](docs/README.md) · [完整人事命令](references/team-formation.md#人员与模块变更)
 
+## ANS 项目工作台
+
+直接打开[本仓库的离线工作台](docs/workspace/index.html)，或在技能仓库执行下方命令。将 `.` 换成你的项目根目录即可查看其他项目。
+
+```sh
+python scripts/task_ops.py --root . open-workspace
+```
+
+| 页面 | 可查看的内容 |
+| --- | --- |
+| [项目地图](docs/workspace/index.html#pageId=project-map) | 从组员找到模块和功能点，按文件反查影响 |
+| [需求白板](docs/workspace/index.html#pageId=whiteboard) | 讲解问题和方案，切换已保存的任务版本，圈画或导出批注 |
+| [团队成员](docs/workspace/index.html#pageId=members) | 查看组员的分工、智能体绑定、当前占用与排队情况 |
+| [任务看板](docs/workspace/index.html#pageId=tasks) | 按任务和节点查看进展，定位已有白板 |
+| [审计报告](docs/workspace/index.html#pageId=audit) | 筛选文件归属、功能资料及任务记录问题 |
+
+工作台使用本地快照。`build-workspace` 刷新数据，`list-pages` 查看菜单，`open-page` 直达指定页面。无需联网或启动服务。组长可以创建架构图、数据页和隔离运行的 HTML 页面，单独修改菜单或数据。详见[页面管理命令和 ANS 接口](references/workspace.md)。
+
 ## 项目地图与审计
 
-可以直接对组长说“打开项目地图”，也可以在技能仓库执行以下命令，刷新并打开[项目地图](docs/project-map.html)。查看其他项目时，把 `.` 换成目标项目的根目录。
+可以直接对组长说“打开项目地图”，也可以在技能仓库执行以下命令，刷新并打开[独立项目地图](docs/project-map.html)。
 
 ```sh
 python scripts/task_ops.py --root . open-project-map
